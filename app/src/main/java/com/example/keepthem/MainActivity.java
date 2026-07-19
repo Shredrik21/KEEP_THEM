@@ -13,10 +13,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
        /*Circles*/ {
-            StatusCircleManager hotManager = new StatusCircleManager(findViewById(R.id.hotStatus), this);
-            StatusCircleManager warmManager = new StatusCircleManager(findViewById(R.id.warmStatus), this);
-            StatusCircleManager coldManager = new StatusCircleManager(findViewById(R.id.coldStatus), this);
-            StatusCircleManager dormantManager = new StatusCircleManager(findViewById(R.id.dormantStatus), this);
+            StatusCircleManager hotManager = new StatusCircleManager(findViewById(R.id.hot_status), this);
+            StatusCircleManager warmManager = new StatusCircleManager(findViewById(R.id.warm_status), this);
+            StatusCircleManager coldManager = new StatusCircleManager(findViewById(R.id.cold_status), this);
+            StatusCircleManager dormantManager = new StatusCircleManager(findViewById(R.id.dormant_status), this);
 
             hotManager.setStatus(R.color.hot_orange, 15);
             warmManager.setStatus(R.color.warm_yellow, 8);

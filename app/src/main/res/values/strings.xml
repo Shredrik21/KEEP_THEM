@@ -1,5 +1,10 @@
 <resources>
     <string name="app_name">KEEP THEM!</string>
     <string name="welcome_message">Сегодня отличный день для укрепления связей!</string>
+    <string name="contacts_button_message">Контакты</string>
+    <string name="add_contact_button_message">Добавить контакт</string>
+    <string name="statistics_button_message">Статистика</string>
+    <string name="settings_button_message">Настройки</string>
+    <string name="cute_motto">Ближе к тем, кто важен</string>
 
 </resources>
