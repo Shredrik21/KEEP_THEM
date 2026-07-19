@@ -1,0 +1,35 @@
+package com.example.keepthem;
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+import com.example.keepthem.ui.StatusCircleManager;
+import com.example.keepthem.ui.WelcomeMessageManager;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+       /*Circles*/ {
+            StatusCircleManager hotManager = new StatusCircleManager(findViewById(R.id.hotStatus), this);
+            StatusCircleManager warmManager = new StatusCircleManager(findViewById(R.id.warmStatus), this);
+            StatusCircleManager coldManager = new StatusCircleManager(findViewById(R.id.coldStatus), this);
+            StatusCircleManager dormantManager = new StatusCircleManager(findViewById(R.id.dormantStatus), this);
+
+            hotManager.setStatus(R.color.hot_orange, 15);
+            warmManager.setStatus(R.color.warm_yellow, 8);
+            coldManager.setStatus(R.color.cold_blue, 2);
+            dormantManager.setStatus(R.color.inactive_gray, 10);
+        }
+
+        /*Greetings*/{
+            TextView welcomeCard = findViewById(R.id.welcome_card);
+            WelcomeMessageManager welcomeManager = new WelcomeMessageManager(welcomeCard, this);
+
+            welcomeManager.setDefaultWelcome();
+        }
+
+    }
+}

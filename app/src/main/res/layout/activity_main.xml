@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/logo_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="80dp">
+
+        <TextView
+            android:id="@+id/logo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/app_name"
+            android:textColor="@color/brand_blue"
+            android:textSize="42sp" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/welcome_card_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:id="@+id/welcome_card"
+            android:layout_width="300dp"
+            android:layout_height="100dp"
+            android:layout_margin="24dp"
+            android:background="@drawable/welcome_card"
+            android:gravity="center"
+            android:text="@string/welcome_message"
+            android:textColor="@color/primary_text"
+            android:textSize="18sp" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/statusContainer"
+        android:layout_marginTop="-10dp"
+        android:layout_width="match_parent"
+        android:layout_marginHorizontal="80dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+        <include
+            android:id="@+id/hotStatus"
+            layout="@layout/status_indicator" />
+        <include
+            android:id="@+id/warmStatus"
+            layout="@layout/status_indicator" />
+        <include
+            android:id="@+id/coldStatus"
+            layout="@layout/status_indicator"/>
+        <include
+            android:id="@+id/dormantStatus"
+            layout="@layout/status_indicator"/>
+    </LinearLayout>
+
+
+</LinearLayout>
+
