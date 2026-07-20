@@ -1,26 +1,57 @@
-package com.example.keepthem;
+package com.example.keepthem.ui;
 
-import android.content.Context;
+import android.widget.TextView;
 
 import androidx.test.platform.app.InstrumentationRegistry;
-import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import static org.junit.Assert.*;
 
 /**
- * Instrumented test, which will execute on an Android device.
- *
- * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
+ * Unit tests for GradientText.
  */
-@RunWith(AndroidJUnit4.class)
-public class ExampleInstrumentedTest {
+public class GradientTextTest {
+
     @Test
-    public void useAppContext() {
-        // Context of the app under test.
-        Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        assertEquals("com.example.keepthem", appContext.getPackageName());
+    public void apply_withVarargs_shouldAcceptMultipleColors() {
+        // Given
+        TextView textView = new TextView(InstrumentationRegistry.getInstrumentation().getTargetContext());
+        int color1 = 0xFFFF0000; // Red
+        int color2 = 0xFF00FF00; // Green
+        int color3 = 0xFF0000FF; // Blue
+
+        // When/Then - should not throw exception
+        assertDoesNotThrow(() -> GradientText.apply(textView, color1, color2, color3));
+    }
+
+    @Test
+    public void apply_withTwoColors_shouldAccept() {
+        // Given
+        TextView textView = new TextView(InstrumentationRegistry.getInstrumentation().getTargetContext());
+        int color1 = 0xFFFF0000;
+        int color2 = 0xFF00FF00;
+
+        // When/Then
+        assertDoesNotThrow(() -> GradientText.apply(textView, color1, color2));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void apply_withOneColor_shouldThrowException() {
+        // Given
+        TextView textView = new TextView(InstrumentationRegistry.getInstrumentation().getTargetContext());
+        int color1 = 0xFFFF0000;
+
+        // When/Then
+        GradientText.apply(textView, color1);
+    }
+
+    @Test
+    public void apply_withoutColors_shouldUseDefaults() {
+        // Given
+        TextView textView = new TextView(InstrumentationRegistry.getInstrumentation().getTargetContext());
+
+        // When/Then - should not throw exception
+        assertDoesNotThrow(() -> GradientText.apply(textView));
     }
 }

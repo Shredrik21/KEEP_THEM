@@ -2,6 +2,9 @@ package com.example.keepthem;
 import android.os.Bundle;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+
+import com.example.keepthem.ui.GradientText;
 import com.example.keepthem.ui.StatusCircleManager;
 import com.example.keepthem.ui.WelcomeMessageManager;
 
@@ -29,6 +32,14 @@ public class MainActivity extends AppCompatActivity {
             WelcomeMessageManager welcomeManager = new WelcomeMessageManager(welcomeCard, this);
 
             welcomeManager.setDefaultWelcome();
+        }
+
+        /*Gradients*/{
+            TextView logo = findViewById(R.id.logo);
+            GradientText.doGradientText(logo,
+                    ContextCompat.getColor(logo.getContext(), R.color.hot_orange),
+                    ContextCompat.getColor(logo.getContext(), R.color.neon_pink),
+                    ContextCompat.getColor(logo.getContext(), R.color.brand_blue));
         }
 
     }
