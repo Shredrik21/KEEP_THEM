@@ -21,7 +21,6 @@ public class ButtonManager {
 
     private void setupButton() {
         button.setOnClickListener(v -> {
-            v.performHapticFeedback(2);
             Intent intent = new Intent(context, targetActivity);
             context.startActivity(intent);
         });
