@@ -1,4 +1,4 @@
-package com.example.keepthem.ui;
+package com.example.keepthem.frontend;
 
 import android.content.Context;
 import android.content.Intent;

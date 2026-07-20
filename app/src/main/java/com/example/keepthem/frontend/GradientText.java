@@ -1,4 +1,4 @@
-package com.example.keepthem.ui;
+package com.example.keepthem.frontend;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
 import android.widget.TextView;
@@ -26,11 +26,19 @@ public class GradientText {
         });
     }
     
-    public static void doGradientText(TextView textView) {
+    public static void doGradientTextForLogo(TextView textView) {
         doGradientText(textView,
             ContextCompat.getColor(textView.getContext(), R.color.hot_orange),
             ContextCompat.getColor(textView.getContext(), R.color.neon_pink),
             ContextCompat.getColor(textView.getContext(), R.color.brand_blue)
+        );
+    }
+
+    public static void doGradientTextForButton(TextView textView) {
+        doGradientText(textView,
+                ContextCompat.getColor(textView.getContext(), R.color.brand_blue),
+                ContextCompat.getColor(textView.getContext(), R.color.cold_blue),
+                ContextCompat.getColor(textView.getContext(), R.color.inactive_gray)
         );
     }
 }

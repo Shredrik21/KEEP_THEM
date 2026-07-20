@@ -1,4 +1,4 @@
-package com.example.keepthem.ui.activity_statistics_ui;
+package com.example.keepthem.frontend.activity_settings_ui;
 
 import android.os.Bundle;
 
@@ -6,12 +6,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.keepthem.R;
 
-public class StatisticsActivity extends AppCompatActivity {
+public class SettingsActivity  extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_statistics);
+        setContentView(R.layout.activity_settings);
     }
 }
 

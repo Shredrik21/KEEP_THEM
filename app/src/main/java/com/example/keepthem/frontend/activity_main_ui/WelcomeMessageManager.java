@@ -1,4 +1,4 @@
-package com.example.keepthem.ui.activity_main_ui;
+package com.example.keepthem.frontend.activity_main_ui;
 
 import android.content.Context;
 import android.widget.TextView;

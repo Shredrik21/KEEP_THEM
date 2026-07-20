@@ -1,17 +1,15 @@
-package com.example.keepthem;
+package com.example.keepthem.frontend.activity_main_ui;
 import android.os.Bundle;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
-import com.example.keepthem.ui.ButtonManager;
-import com.example.keepthem.ui.GradientText;
-import com.example.keepthem.ui.activity_add_contact_ui.AddContactActivity;
-import com.example.keepthem.ui.activity_contacts_ui.ContactsActivity;
-import com.example.keepthem.ui.activity_main_ui.StatusCircleManager;
-import com.example.keepthem.ui.activity_main_ui.WelcomeMessageManager;
-import com.example.keepthem.ui.activity_settings_ui.SettingsActivity;
-import com.example.keepthem.ui.activity_statistics_ui.StatisticsActivity;
+import com.example.keepthem.R;
+import com.example.keepthem.frontend.GradientText;
+import com.example.keepthem.frontend.ButtonManager;
+import com.example.keepthem.frontend.activity_add_contact_ui.AddContactActivity;
+import com.example.keepthem.frontend.activity_contacts_ui.ContactsActivity;
+import com.example.keepthem.frontend.activity_settings_ui.SettingsActivity;
+import com.example.keepthem.frontend.activity_statistics_ui.StatisticsActivity;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -27,7 +25,7 @@ public class MainActivity extends AppCompatActivity {
             StatusCircleManager dormantManager = new StatusCircleManager(findViewById(R.id.dormant_status), this);
 
             hotManager.setStatus(R.color.hot_orange, 15);
-            warmManager.setStatus(R.color.warm_yellow, 8);
+            warmManager.setStatus(R.color.neon_pink, 8);
             coldManager.setStatus(R.color.cold_blue, 2);
             dormantManager.setStatus(R.color.inactive_gray, 10);
         }
@@ -40,11 +38,13 @@ public class MainActivity extends AppCompatActivity {
         }
 
         /*Gradients*/{
-            TextView logo = findViewById(R.id.logo);
-            GradientText.doGradientText(logo,
-                    ContextCompat.getColor(logo.getContext(), R.color.hot_orange),
-                    ContextCompat.getColor(logo.getContext(), R.color.neon_pink),
-                    ContextCompat.getColor(logo.getContext(), R.color.brand_blue));
+
+            GradientText.doGradientTextForLogo(findViewById(R.id.logo));
+            GradientText.doGradientTextForButton(findViewById(R.id.contacts_button));
+            GradientText.doGradientTextForButton(findViewById(R.id.add_contact_button));
+            GradientText.doGradientTextForButton(findViewById(R.id.statistics_button));
+            GradientText.doGradientTextForButton(findViewById(R.id.settings_button));
+
         }
 
         /*Main_TextView_Buttons*/{

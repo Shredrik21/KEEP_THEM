@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
+
+        android:name=".backend.KEEP_THEM_APP"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -12,7 +14,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.KEEPTHEM">
         <activity
-            android:name=".MainActivity"
+            android:name=".frontend.activity_main_ui.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -22,10 +24,10 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.activity_contacts_ui.ContactsActivity" />
-        <activity android:name=".ui.activity_add_contact_ui.AddContactActivity" />
-        <activity android:name=".ui.activity_settings_ui.SettingsActivity" />
-        <activity android:name=".ui.activity_statistics_ui.StatisticsActivity" />
+        <activity android:name=".frontend.activity_contacts_ui.ContactsActivity" />
+        <activity android:name=".frontend.activity_add_contact_ui.AddContactActivity" />
+        <activity android:name=".frontend.activity_settings_ui.SettingsActivity" />
+        <activity android:name=".frontend.activity_statistics_ui.StatisticsActivity" />
 
         <meta-data
             android:name="preloaded_fonts"
