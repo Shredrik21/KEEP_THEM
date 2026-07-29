@@ -6,7 +6,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.keepthem.R;
 import com.example.keepthem.frontend.GradientText;
 import com.example.keepthem.frontend.ButtonManager;
-import com.example.keepthem.frontend.activity_add_contact_ui.AddContactActivity;
+import com.example.keepthem.frontend.activity_add_contact_ui.AddContactFragment;
 import com.example.keepthem.frontend.activity_contacts_ui.ContactsActivity;
 import com.example.keepthem.frontend.activity_settings_ui.SettingsActivity;
 import com.example.keepthem.frontend.activity_statistics_ui.StatisticsActivity;
@@ -49,9 +49,9 @@ public class MainActivity extends AppCompatActivity {
 
         /*Main_TextView_Buttons*/{
             new ButtonManager(findViewById(R.id.contacts_button), this, ContactsActivity.class);
-            new ButtonManager(findViewById(R.id.add_contact_button), this, AddContactActivity.class);
-            new ButtonManager(findViewById(R.id.settings_button), this, SettingsActivity.class);
+            new ButtonManager(findViewById(R.id.add_contact_button), this, new AddContactFragment(), R.id.fragment_add_contact_fragment_container_view, R.id.changeable_main_activity_container);
             new ButtonManager(findViewById(R.id.statistics_button), this, StatisticsActivity.class);
+            new ButtonManager(findViewById(R.id.settings_button), this, SettingsActivity.class);
         }
 
 

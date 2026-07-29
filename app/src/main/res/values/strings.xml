@@ -6,5 +6,12 @@
     <string name="statistics_button_message">Статистика</string>
     <string name="settings_button_message">Настройки</string>
     <string name="cute_motto">Ближе к тем, кто важен</string>
+    <string name="add_contact_name_hint">Имя контакта: </string>
 
+    <string name="add_contact_title">Добавить контакт</string>
+    <string name="add_contact_threshold_days_hint">Лимит дней: </string>
+    <string name="add_note_button_message">+ Добавить заметку</string>
+    <string name="connect_with_title">Связать с:</string>
+    <string name="notes_title">Заметки</string>
+    <string name="there_is_no_notes_yet_message">Заметок пока нет</string>
 </resources>
