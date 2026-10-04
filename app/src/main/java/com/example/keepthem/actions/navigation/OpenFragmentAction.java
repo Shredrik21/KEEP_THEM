@@ -1,5 +1,5 @@
 //Obs
-package com.example.keepthem.frontend.navigation;
+package com.example.keepthem.actions.navigation;
 
 import android.content.Context;
 import android.util.Log;
@@ -8,7 +8,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentContainerView;
 
-public class OpenFragmentAction implements NavigationAction {
+import com.example.keepthem.actions.Action;
+
+public class OpenFragmentAction implements Action {
     private static final String TAG = "OpenFragmentAction";
 
     private final Class<? extends Fragment> fragmentClass;
@@ -28,7 +30,7 @@ public class OpenFragmentAction implements NavigationAction {
     }
 
     @Override
-    public void navigate(Context context) {
+    public void execute(Context context) {
         if (!(context instanceof FragmentActivity)) {
             Log.w(TAG, "Context is not FragmentActivity");
             return;

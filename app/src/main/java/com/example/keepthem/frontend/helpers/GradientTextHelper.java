@@ -1,5 +1,5 @@
 //Obs
-package com.example.keepthem.frontend;
+package com.example.keepthem.frontend.helpers;
 import android.graphics.LinearGradient;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
@@ -30,7 +30,6 @@ public class GradientTextHelper {
                 Shader shader = switch (gradientType) {
                     case LINEAR -> new LinearGradient(0, 0, w, 0,
                             colors, null, Shader.TileMode.CLAMP);
-
                     //Unused and unchecked
                     case RADIAL -> new RadialGradient(w / 2f, h / 2f, Math.max(w, h) / 2f,
                             colors, null, Shader.TileMode.CLAMP);
@@ -44,19 +43,28 @@ public class GradientTextHelper {
                 });
     }
     
-    public static void doGradientTextForLogo(TextView textView) {
+    /*public static void doGradientTextForLogo(TextView textView) {
         doGradientText(textView, GradientType.LINEAR,
             ContextCompat.getColor(textView.getContext(), R.color.hot_orange),
             ContextCompat.getColor(textView.getContext(), R.color.neon_pink),
             ContextCompat.getColor(textView.getContext(), R.color.brand_blue)
         );
-    }
+    }*/ /**Изначнальная версия**/
 
     public static void doGradientTextForButton(TextView textView) {
         doGradientText(textView, GradientType.LINEAR,
                 ContextCompat.getColor(textView.getContext(), R.color.brand_blue),
                 ContextCompat.getColor(textView.getContext(), R.color.cold_blue),
                 ContextCompat.getColor(textView.getContext(), R.color.inactive_gray)
+        );
+    }
+
+    public static void doGradientTextForLogo(TextView textView) {
+        doGradientText(textView, GradientType.LINEAR,
+                ContextCompat.getColor(textView.getContext(), R.color.hot_orange),
+                ContextCompat.getColor(textView.getContext(), R.color.neon_pink),
+                ContextCompat.getColor(textView.getContext(), R.color.brand_violet),
+                ContextCompat.getColor(textView.getContext(), R.color.cold_blue)
         );
     }
 }

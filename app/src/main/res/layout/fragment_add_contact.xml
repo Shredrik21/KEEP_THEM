@@ -17,7 +17,7 @@
         android:layout_gravity="center"
         android:background="@drawable/add_contact_notes_border"
         app:layout_constraintBottom_toTopOf="@id/controls_container"
-        app:layout_constraintTop_toBottomOf="@id/contact_icon"
+        app:layout_constraintTop_toBottomOf="@id/contact_icon_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -287,7 +287,7 @@
         app:layout_constraintTop_toBottomOf="@id/main_fragment_container">
 
         <ImageView
-            android:id="@+id/add_contact_cancel_button"
+            android:id="@+id/add_contact_return_button"
             android:layout_width="46dp"
             android:layout_height="42dp"
             android:layout_marginStart="4dp"
@@ -314,7 +314,7 @@
 
 
     <ImageView
-        android:id="@+id/contact_icon"
+        android:id="@+id/contact_icon_button"
         android:layout_width="60dp"
         android:layout_height="60dp"
         android:layout_marginEnd="52dp"
@@ -334,13 +334,13 @@
         android:layout_height="20dp"
         android:translationY="60dp"
         android:translationX="-20dp"
-        app:layout_constraintBottom_toBottomOf="@id/contact_icon"
-        app:layout_constraintEnd_toEndOf="@id/contact_icon"
+        app:layout_constraintBottom_toBottomOf="@id/contact_icon_button"
+        app:layout_constraintEnd_toEndOf="@id/contact_icon_button"
         android:elevation="12dp"
-        app:layout_constraintTop_toTopOf="@id/contact_icon"
+        app:layout_constraintTop_toTopOf="@id/contact_icon_button"
         android:src="@drawable/ic_outline_add"
         android:background="@drawable/add_contact_icon_circle"
-        app:layout_constraintStart_toStartOf="@+id/contact_icon"
+        app:layout_constraintStart_toStartOf="@+id/contact_icon_button"
         app:tint="@color/inactive_gray" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

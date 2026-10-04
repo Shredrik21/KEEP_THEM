@@ -1,12 +1,14 @@
 //Obs
-package com.example.keepthem.frontend.navigation;
+package com.example.keepthem.actions.navigation;
 
 import android.content.Context;
 import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-public class OpenActivityAction implements NavigationAction {
+import com.example.keepthem.actions.Action;
+
+public class OpenActivityAction implements Action {
     private final Class<? extends AppCompatActivity> target;
 
     public OpenActivityAction(Class<? extends AppCompatActivity> target) {
@@ -14,7 +16,7 @@ public class OpenActivityAction implements NavigationAction {
     }
 
     @Override
-    public void navigate(Context context) {
+    public void execute(Context context) {
         context.startActivity(new Intent(context, target));
     }
 }
