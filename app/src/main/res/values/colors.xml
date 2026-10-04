@@ -13,4 +13,5 @@
         <color name="hot_orange">#FF8A00</color>
         <color name="telegram_blue">#279bd8</color>
         <color name="notes_title_background">#8AA4B0</color>
+        <color name="red_alert">#FF0000</color>
 </resources>

@@ -1,4 +1,4 @@
-package com.example.keepthem.backend.database;
+package com.example.keepthem.backend.contact.data;
 
 import androidx.room.Dao;
 import androidx.room.Delete;
@@ -6,29 +6,28 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
 
-import com.example.keepthem.backend.models.Contact;
-
 import java.util.List;
+import java.util.UUID;
 
-    @Dao
+@Dao
     public interface ContactDao {
         @Query("SELECT * FROM contacts")
-        List<Contact> getAllContacts();
+        List<ContactEntity> getAllContacts();
 
         @Query("SELECT * FROM contacts WHERE id = :id")
-        Contact getContactById(int id);
+        ContactEntity getContactById(UUID id);
 
         @Insert
-        void insertContact(Contact contact);
+        void insertContact(ContactEntity contactEntity);
 
         @Update
-        void updateContact(Contact contact);
+        void updateContact(ContactEntity contactEntity);
 
         @Delete
-        void deleteContact(Contact contact);
+        void deleteContact(ContactEntity contactEntity);
 
         @Query("DELETE FROM contacts WHERE id = :id")
-        void deleteContactById(int id);
+        void deleteContactById(UUID id);
 
 
 }

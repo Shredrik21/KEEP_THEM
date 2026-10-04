@@ -2,69 +2,43 @@ package com.example.keepthem.backend.repository;
 
 import android.content.Context;
 
-import com.example.keepthem.backend.KEEP_THEM_APP;
-import com.example.keepthem.backend.database.ContactDao;
-import com.example.keepthem.backend.database.NoteDao;
-import com.example.keepthem.backend.models.Contact;
-import com.example.keepthem.backend.models.Note;
+import com.example.keepthem.backend.contact.data.ContactDao;
+import com.example.keepthem.backend.contact.data.ContactEntity;
+import com.example.keepthem.backend.contact.data.ContactMapper;
+import com.example.keepthem.backend.contact.domain.Contact;
+import com.example.keepthem.backend.database.KEEP_THEM_DATABASE;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class ContactRepository {
-        private ContactDao contactDao;
-        private NoteDao noteDao;
+    private final ContactDao contactDao;
 
-        public ContactRepository(Context context) {
-            this.contactDao = KEEP_THEM_APP.getContactDao();
-            this.noteDao = KEEP_THEM_APP.getNoteDao();
+    public ContactRepository(Context context) {
+        this.contactDao = KEEP_THEM_DATABASE.getInstance(context).contactDao();
+    }
+    public List<Contact> getAllContacts() {
+        List<Contact> result = new ArrayList<>();
+        for (ContactEntity contactEntity : contactDao.getAllContacts()) {
+            result.add(ContactMapper.toDomain(contactEntity));
         }
-
-        public void insertContact(Contact contact) {
-            contactDao.insertContact(contact);
-        }
-
-        public List<Contact> getAllContacts() {
-            return contactDao.getAllContacts();
-        }
-
-        public Contact getContactById(int id) {
-            return contactDao.getContactById(id);
-        }
-
-        public void updateContact(Contact contact) {
-            contactDao.updateContact(contact);
-        }
-
-        public void deleteContact(Contact contact) {
-            contactDao.deleteContact(contact);
-        }
-        
-        public void deleteContactById(int id){
-            contactDao.deleteContactById(id);
-        }
-        
-        // Note methods
-        public void insertNote(Note note) {
-            noteDao.insertNote(note);
-        }
-
-        public List<Note> getAllNotes() {
-            return noteDao.getAllNotes();
-        }
-
-        public Note getNoteById(int id) {
-            return noteDao.getNoteById(id);
-        }
-
-        public void updateNote(Note note) {
-            noteDao.updateNote(note);
-        }
-
-        public void deleteNote(Note note) {
-            noteDao.deleteNote(note);
-        }
-        
-        public void deleteAllNotes() {
-            noteDao.deleteAllNotes();
-        }
+        return result;
+    }
+    public Contact getContactById(UUID id) {
+        ContactEntity contactEntity = contactDao.getContactById(id);
+        return contactEntity == null ? null : ContactMapper.toDomain(contactEntity);
+    }
+    public void insertContact(Contact contact) {
+        contactDao.insertContact(ContactMapper.toEntity(contact));
+    }
+    public void updateContact(Contact contact) {
+        contactDao.updateContact(ContactMapper.toEntity(contact));
+    }
+    public void deleteContact(Contact contact) {
+        contactDao.deleteContactById(contact.getId());
+    }
+    public void deleteContactById(UUID id) {
+        contactDao.deleteContactById(id);
+    }
 }

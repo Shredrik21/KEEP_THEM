@@ -63,7 +63,7 @@
             android:layout_marginBottom="10dp"
             android:background="@drawable/welcome_card"
             android:gravity="center"
-            android:text="@string/welcome_message"
+            android:text="@string/default_welcome_message"
             android:textColor="@color/primary_text"
             android:textSize="19sp" />
     </LinearLayout>

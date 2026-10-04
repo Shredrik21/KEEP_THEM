@@ -3,9 +3,9 @@ package com.example.keepthem.backend;
 import android.app.Application;
 import android.content.Context;
 
-import com.example.keepthem.backend.database.ContactDao;
+import com.example.keepthem.backend.contact.data.ContactDao;
 import com.example.keepthem.backend.database.KEEP_THEM_DATABASE;
-import com.example.keepthem.backend.database.NoteDao;
+import com.example.keepthem.backend.entities.NoteDao;
 
 public class KEEP_THEM_APP extends Application {
     private static Context context;
@@ -19,7 +19,6 @@ public class KEEP_THEM_APP extends Application {
         context = getApplicationContext();
         database = KEEP_THEM_DATABASE.getInstance(context);
         contactDao = database.contactDao();
-        noteDao = database.noteDao();
     }
 
     public static Context getContext() {

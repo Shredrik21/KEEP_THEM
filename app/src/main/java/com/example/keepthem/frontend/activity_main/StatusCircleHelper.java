@@ -1,5 +1,5 @@
 //Obs
-package com.example.keepthem.frontend.activity_main_ui;
+package com.example.keepthem.frontend.activity_main;
 import android.view.View;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
