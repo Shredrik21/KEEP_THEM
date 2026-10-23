@@ -22,7 +22,7 @@ public class ContactsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_contacts);
 
 
-        recyclerView = findViewById(R.id.recycler_view_contacts);
+        recyclerView = findViewById(R.id.contacts_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
     }

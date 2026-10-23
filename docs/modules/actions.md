@@ -6,4 +6,4 @@
 **Зависимости:** KEEP_THEM_APP, repository, contact/domain; androidx.fragment, appcompat.
 **Проблемы:** `CreateContactAction` не реализует `Action` (свой `Listener`); при `thresholdDays == null` NPE; сообщения смешаны EN/RU и не в `strings.xml`.
 **Планы:** фаза 2 — use cases; фаза 4 — навигационные действия удаляются (Navigation component).
-**Сверено с кодом:** 2026-10-23, чистка рефакторинга (убраны лишние импорты `CreateContactAction`). Статус — в [MODULES.md](../MODULES.md).
+**Сверено с кодом:** 2026-10-23, фаза 0b (после чистки рефакторинга). Статус — в [MODULES.md](../MODULES.md).

@@ -1,7 +1,7 @@
 # Реестр модулей
 
 > Сводка: что делает модуль, от чего зависит, насколько готов. **Статус модуля хранится только здесь**, карточки его не повторяют. Детали — в `modules/<модуль>.md`.
-> Корень пакета: `app/src/main/java/com/example/keepthem/`. Сверено с кодом 2026-10-23 (31 файл, включая незакоммиченный рефакторинг; после чистки в 0b сверить заново). Легенда: ⬜ заглушка · 🟡 частично · ✅ работает и покрыт тестами · ⛔ сломан · ⏸ отключён (полностью — в корневом `CLAUDE.md`).
+> Корень пакета: `app/src/main/java/com/example/keepthem/`. Сверено с кодом 2026-10-23, фаза 0b (30 Java-файлов после чистки рефакторинга). Легенда: ⬜ заглушка · 🟡 частично · ✅ работает и покрыт тестами · ⛔ сломан · ⏸ отключён (полностью — в корневом `CLAUDE.md`).
 
 | Модуль (пакет) | Назначение | Зависит от | Статус | Тесты | След. фаза | Детали |
 |---|---|---|---|---|---|---|
@@ -13,7 +13,7 @@
 | `actions` | Клик → действие, создание контакта, навигация | app, repository, domain | 🟡 будет заменён | нет | 1 | [actions](modules/actions.md) |
 | `frontend/activity_main` | Главный экран | actions, helpers, все экраны | 🟡 счётчики-заглушки | нет | 2 | [screen-main](modules/screen-main.md) |
 | `frontend/activity_add_contact` | Форма добавления контакта | actions | 🟡 сохраняет в Room | нет | 4 | [screen-add-contact](modules/screen-add-contact.md) |
-| `frontend/activity_contacts` | Список контактов | domain, helpers | ⛔ не собирается | нет | 0b | [screen-contacts](modules/screen-contacts.md) |
+| `frontend/activity_contacts` | Список контактов | domain, helpers | 🟡 собирается, список пуст | нет | 2 | [screen-contacts](modules/screen-contacts.md) |
 | `backend/entities` + `frontend/notes` | Заметки | — | ⏸ отключено | нет | 3 | [notes](modules/notes.md) |
 | `frontend/activity_statistics`, `activity_settings` | Статистика, настройки | — | ⬜ пустые | нет | 4 | [screens-stub](modules/screens-stub.md) |
 | `frontend/helpers` | Цвет статуса, градиент текста | domain | 🟡 | нет | — | [helpers](modules/helpers.md) |
