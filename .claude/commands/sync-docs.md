@@ -36,9 +36,8 @@ Package root: `app/src/main/java/com/example/keepthem/`.
 | `AndroidManifest.xml` | `docs/modules/app.md` and affected screen cards |
 
 3. A Java file under a package that is not in `MODULES.md` → new module: add a
-   row to `MODULES.md` and a card in the format of the existing cards in
-   `docs/modules/` (`docs/templates/module-CLAUDE.md` belongs to the old nested
-   CLAUDE.md scheme; use `docs/templates/module.md` once it exists). A package that no longer
+   row to `MODULES.md` and a card in `docs/modules/` made from
+   `docs/templates/module.md`. A package that no longer
    exists → move its row to the "Удалённые" section.
 
 ## Step 3: Report
