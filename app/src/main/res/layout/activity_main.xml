@@ -69,7 +69,7 @@
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/status_container"
+        android:id="@+id/status_container_main_activity"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="60dp"
@@ -83,19 +83,19 @@
 
         <include
             android:id="@+id/hot_status"
-            layout="@layout/status_indicator" />
+            layout="@layout/status_indicator_main_activity" />
 
         <include
             android:id="@+id/warm_status"
-            layout="@layout/status_indicator" />
+            layout="@layout/status_indicator_main_activity" />
+
+        <include
+            android:id="@+id/chilly_status"
+            layout="@layout/status_indicator_main_activity" />
 
         <include
             android:id="@+id/cold_status"
-            layout="@layout/status_indicator" />
-
-        <include
-            android:id="@+id/dormant_status"
-            layout="@layout/status_indicator" />
+            layout="@layout/status_indicator_main_activity" />
     </LinearLayout>
 
     <LinearLayout
@@ -103,7 +103,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintTop_toBottomOf="@id/status_container"
+        app:layout_constraintTop_toBottomOf="@id/status_container_main_activity"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="50dp">

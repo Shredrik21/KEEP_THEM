@@ -22,10 +22,11 @@ public class MainActivity extends AppCompatActivity {
 
         /*Circles*/
         // TODO: Рефакторинг — перевести счётчики статусов на LiveData в MainViewModel
+        //TODO: Сделать навигацию по стрелке (OnBackPressed)
             StatusCircleHelper.doCircle(findViewById(R.id.hot_status), R.color.hot_orange, 15);
             StatusCircleHelper.doCircle(findViewById(R.id.warm_status), R.color.neon_pink, 16);
-            StatusCircleHelper.doCircle(findViewById(R.id.cold_status), R.color.brand_violet, 13);
-            StatusCircleHelper.doCircle(findViewById(R.id.dormant_status), R.color.cold_blue, 1);
+            StatusCircleHelper.doCircle(findViewById(R.id.chilly_status), R.color.brand_violet, 13);
+            StatusCircleHelper.doCircle(findViewById(R.id.cold_status), R.color.cold_blue, 1);
 
         /*Greetings*/
             WelcomeMessageHelper.setDefaultWelcomeMessage(findViewById(R.id.welcome_card));
