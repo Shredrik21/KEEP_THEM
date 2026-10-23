@@ -1,7 +1,7 @@
-### ADR-N — <краткое название>
-**Статус:** предложено / принято / заменено ADR-M · **Дата:** ГГГГ-ММ-ДД · **Фаза:** N
+### ADR-N — <short title>
+**Status:** proposed / accepted / replaced by ADR-M · **Date:** YYYY-MM-DD · **Phase:** N
 
-**Контекст:** какая проблема или выбор.
-**Решение:** что выбрали.
-**Альтернативы:** что рассматривали и почему отказались.
-**Следствия:** что это меняет в коде и процессе; когда пересмотреть.
+**Context:** what problem or choice.
+**Decision:** what we chose.
+**Alternatives:** what we considered and why we rejected it.
+**Consequences:** what changes in code and process; when to revisit.

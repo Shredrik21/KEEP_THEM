@@ -1,10 +1,13 @@
-# backend/contact/data
+# backend/contact/data — storing contacts in Room
 
-**Пакеты:** `backend/contact/data/` (от `app/src/main/java/com/example/keepthem/`)
-**Назначение:** хранение контактов в Room.
-**Файлы:** `ContactEntity` (таблица `contacts`), `ContactDao`, `ContactMapper`.
-**Зависимости:** contact/domain; Room.
-**Проблемы:** поле `interactionHistory` лежит в колонке `interaction_checker`; история — JSON-список строк; `toDomain` без null-проверки самой сущности; DAO синхронный, без `LiveData`.
-**Тесты:** `ContactMapperTest` (4): поля, круговое преобразование, null-история, независимая копия. DAO не тестируется (нужен инструментальный тест).
-**Планы:** фаза 2 — `observeAll(): LiveData`; фаза 3 — история в отдельной таблице `interactions`.
-**Сверено с кодом:** 2026-10-23, фаза 1. Статус — в [MODULES.md](../MODULES.md).
+**Packages:** `app/src/main/java/com/example/keepthem/backend/contact/data/`
+**Purpose:** storing contacts in Room.
+**Files:** `ContactEntity` (table `contacts`), `ContactDao`, `ContactMapper`.
+**Public API:** `ContactDao.observeAll()` — `LiveData<List<ContactEntity>>`; `getAllContacts`, `getContactById`, `insertContact`, `updateContact`, `deleteContact`, `deleteContactById` — synchronous; `ContactMapper.toDomain`, `toEntity`.
+**Depends on:** contact/domain; Room, androidx.lifecycle (LiveData).
+**Used by:** repository.
+**Invariants:** synchronous DAO methods are called only from the IO thread (via `ContactRepository`); Room runs `observeAll` on its own thread.
+**Tests:** `ContactMapperTest` (4): fields, round trip, null history, independent copy. DAO is untested (needs an instrumented test).
+**Problems:** field `interactionHistory` is stored in column `interaction_checker`; history is a JSON list of strings; `toDomain` has no null check for the entity itself.
+**Plans:** phase 3 — history in a separate `interactions` table, instrumented DAO tests.
+**Verified against code:** 2026-10-23, phase 2

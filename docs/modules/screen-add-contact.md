@@ -1,9 +1,14 @@
-# frontend/activity_add_contact
+# frontend/activity_add_contact — add contact form
 
-**Пакеты:** `frontend/activity_add_contact/` (от `app/src/main/java/com/example/keepthem/`)
-**Назначение:** фрагмент добавления контакта поверх главного экрана (имя, лимит дней).
-**Файлы:** `AddContactFragment`; макет `fragment_add_contact.xml`.
-**Зависимости:** actions (`CreateContactAction`, `FragmentBackAction`, `ActionBinder`); контейнеры из `activity_main.xml`.
-**Проблемы:** системная «Назад» не возвращает главный экран; настройка `FragmentBackAction` продублирована; тост на английском; блоки «Заметки» и «Связать с» в макете не подключены.
-**Планы:** фаза 5d — заметки и каналы в форме.
-**Сверено с кодом:** 2026-10-23, фаза 0b (после чистки рефакторинга). Статус — в [MODULES.md](../MODULES.md).
+**Packages:** `app/src/main/java/com/example/keepthem/frontend/activity_add_contact/`
+**Purpose:** fragment for adding a contact on top of the main screen (name, day limit).
+**Files:** `AddContactFragment`; layout `fragment_add_contact.xml`.
+**Public API:** —
+**Depends on:** di (`AppContainer.createContactUseCase()`), usecase (`CreateContactUseCase.Listener`), actions (`FragmentBackAction`, `ActionBinder`); containers from `activity_main.xml`.
+**Used by:** `MainActivity` ("Add contact" button).
+**Invariants:** after a successful save the fragment closes; the list and counters are updated by Room `LiveData`.
+**Tests:** none (save logic covered by `CreateContactUseCaseTest`).
+**Paints UI:** success toast with hardcoded English text in `AddContactFragment` (not in `strings.xml`). See [ui-audit](../design/ui-audit.md).
+**Problems:** the use case is called from the fragment directly, without a form ViewModel; system Back does not return to the main screen; `FragmentBackAction` setup is duplicated; English toast; "Notes" and "Link with" blocks in the layout are not wired.
+**Plans:** phase 4 — fragment in Navigation, form ViewModel; phase 5d — notes and channels in the form.
+**Verified against code:** 2026-10-23, phase 2

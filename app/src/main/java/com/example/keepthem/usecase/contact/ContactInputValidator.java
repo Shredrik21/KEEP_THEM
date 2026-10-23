@@ -1,4 +1,4 @@
-package com.example.keepthem.actions.contact;
+package com.example.keepthem.usecase.contact;
 
 import com.example.keepthem.backend.contact.domain.ContactRules;
 

@@ -1,64 +1,87 @@
-# KEEP THEM! — инструкции для Claude
+# KEEP THEM! — instructions for Claude
 
-Android-приложение (Java 21, Views, Room): контакты с лимитом дней и статусом связи HOT/WARM/CHILLY/COLD. Цель — MVP по фазам 0–10.
+Android app (Java 21, Views, Room): contacts with a day limit and a connection status HOT/WARM/CHILLY/COLD. Goal: MVP through phases 0–10.
 
-## Правила
-- **Claude никогда не коммитит и не пушит.** Это делает только разработчик.
-- Общение и документация — по-русски.
-- Описания модулей живут только в `docs/modules/<модуль>.md`. Вложенные `CLAUDE.md` в пакетах не создавать (ADR-8).
+## Rules
+- **Claude never commits or pushes.** Only the developer does.
+- Talk to the developer in Russian. Commit messages are in Russian.
+- Document language: files read mostly by agents are in English (`CLAUDE.md`, `MODULES.md`, `modules/`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `LIBRARIES.md`, `DECISIONS.md`, `phases/phase-N.md`, `templates/`). Files the developer reads stay in Russian: `STATUS.md`, `CHANGELOG.md`, `VISION.md`, `docs/README.md`, `docs/design/`. A new document follows the same split.
+- Module descriptions live only in `docs/modules/<module>.md`. Do not create nested `CLAUDE.md` files in packages (ADR-8).
 
-## Где что лежит и когда читать
-| Нужно понять | Читай |
+## Where things are and when to read them
+| Need to understand | Read |
 |---|---|
-| Текущая фаза, что сломано, следующий шаг | `docs/STATUS.md` (уже в контексте) |
-| Задачи конкретной фазы | `docs/phases/phase-N.md` |
-| Какие модули есть, статус, тесты, кто от кого зависит | `docs/MODULES.md` |
-| Детали модуля: пакеты, файлы, проблемы, планы | `docs/modules/<модуль>.md` |
-| Слои, правила зависимостей, граф модулей | `docs/ARCHITECTURE.md` |
-| Таблицы БД и миграции | `docs/DATA_MODEL.md` |
-| Почему решили так | `docs/DECISIONS.md` |
-| Внешние библиотеки | `docs/LIBRARIES.md` |
-| Цели MVP | `docs/VISION.md` |
-| Индекс всей документации | `docs/README.md` |
+| Current phase, what is broken, next step | `docs/STATUS.md` (already in context) |
+| Tasks of a phase | `docs/phases/phase-N.md` |
+| Which modules exist, status, tests, dependencies | `docs/MODULES.md` |
+| Module details: packages, files, problems, plans | `docs/modules/<module>.md` |
+| Layers, dependency rules, module graph | `docs/ARCHITECTURE.md` |
+| DB tables and migrations | `docs/DATA_MODEL.md` |
+| Why it was decided this way | `docs/DECISIONS.md` |
+| External libraries | `docs/LIBRARIES.md` |
+| MVP goals | `docs/VISION.md` |
+| Design: palette, layout, animations | `docs/design/README.md`; status colours — `docs/design/tokens.md` |
+| Where Java code paints UI (status colours, gradients, visibility) | `docs/design/ui-audit.md` (snapshot 2026-10-23), then `docs/design/ui-registry.md` for later changes |
+| Index of all docs | `docs/README.md` |
 
-`docs/ROADMAP.md` и `docs/plan-overview.html` — история, не для работы: актуальный план в `docs/phases/`.
+`docs/ROADMAP.md` and `docs/plan-overview.html` are history, not for work: the current plan is in `docs/phases/`.
 
-## Как работать со спецификацией
-Старт: STATUS → `phases/phase-N.md` → карточки затронутых модулей. Код открывай только для модуля, с которым работаешь.
-Перед правкой сверь карточку с кодом. Docs расходятся с кодом → прав код, исправь docs.
-**Сразу после правки кода, в том же шаге** (и вне фаз: багфикс, разовая правка):
+## Working with the specification
+Start: STATUS → `phases/phase-N.md` → cards of affected modules. Open code only for the module you work on.
+Before editing, check the card against the code. Docs disagree with code → code wins, fix the docs.
+**Right after a code change, in the same step** (also outside phases: bug fix, one-off edit):
 
-| Изменил | Обнови |
+| Changed | Update |
 |---|---|
-| файлы пакета | `docs/modules/<модуль>.md` (и строку «Сверено с кодом») |
-| статус, зависимости, тесты модуля | его строку в `docs/MODULES.md` |
-| новый / удалённый пакет | `MODULES.md` + карточку по `docs/templates/module.md` |
+| files of a package | `docs/modules/<module>.md` (and the "Verified against code" line) |
+| status, dependencies, tests of a module | its row in `docs/MODULES.md` |
+| new / deleted package | `MODULES.md` + a card from `docs/templates/module.md` |
 | Entity, Dao, `@Database` | `docs/DATA_MODEL.md` |
 | `build.gradle`, `libs.versions.toml` | `docs/LIBRARIES.md` |
-| слои, навигация, DI | `docs/ARCHITECTURE.md` |
-| выбор из альтернатив | `docs/DECISIONS.md` (ADR) |
+| layers, navigation, DI | `docs/ARCHITECTURE.md` |
+| choice between alternatives | `docs/DECISIONS.md` (ADR) |
+| UI: colours, fonts, animations, layouts, painting Views in code | `docs/design/ui-registry.md` (row: date, where, what is visible, value, who, why) and the "Paints UI" line of the module card |
 
-Конец фазы: DoD из карточки фазы, STATUS (фаза + журнал), «Итоги фазы».
-Конец ответа: список изменённых файлов `docs/` или «docs не затронуты, потому что …».
+End of phase: DoD from the phase card; the Librarian updates STATUS (phase + journal) and "Phase results".
+End of reply: list of changed `docs/` files, or «docs не затронуты, потому что …».
 
-## Легенда статусов
-| Значок | Фаза / задача | Модуль |
+## Status legend
+| Icon | Phase / task | Module |
 |---|---|---|
-| ⬜ | не начата | не существует или заглушка |
-| 🟡 | в работе | частично работает |
-| ✅ | готова (DoD выполнен) | работает, покрыт тестами |
-| ⛔ | заблокирована | сломан / не собирается |
-| ⏸ | отложена | отключён (код закомментирован) |
+| ⬜ | not started | does not exist or stub |
+| 🟡 | in progress | partly works |
+| ✅ | done (DoD met) | works, covered by tests |
+| ⛔ | blocked | broken / does not build |
+| ⏸ | postponed | disabled (code commented out) |
 
-## Конвейер и проверка docs
-Карточки фаз запускаются командами `/orch-*` (навыки в `.claude/skills/`, агенты в `.claude/agents/`). Если команда недоступна, работай вручную по «Объёму» и DoD карточки и скажи об этом разработчику.
-`/sync-docs` сверяет незакоммиченные изменения с карточками и правит их (`--check` — только список). Запускай после правки кода, первым пунктом DoD и перед тем, как отдать работу на коммит.
+## Pipeline and docs check
+Phase cards are run with `/orch-*` commands (skills in `.claude/skills/`, agents in `.claude/agents/`). If a command is unavailable, work by the card's "Scope" and DoD by hand and tell the developer.
+`/sync-docs` compares uncommitted changes with the cards and fixes them (`--check` only lists). Run it after code changes, as the first DoD item, and before handing work over for commit.
 
-## Сборка и проверка
+## Roles and document ownership
+| Role | Does | Writes |
+|---|---|---|
+| **Coordinator** (project chat) | takes the developer's tasks, starts threads, forwards results | — |
+| **Planner** | reads the spec, writes the phase plan to the developer in chat | nothing in `docs/` |
+| **Phase executor** (on the PC) | code from the approved plan | code, `docs/modules/*.md`, `docs/design/ui-registry.md`, `docs/reviews/` |
+| **Designer** | style and UI decisions | `docs/design/` (except ui-registry) |
+| **Summarizer** | summary of the diff, small feedback to the executor | — |
+| **Librarian** | puts the results of all threads into the shared documents | `CLAUDE.md`, `docs/README.md`, `STATUS.md`, `CHANGELOG.md`, `MODULES.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `LIBRARIES.md`, `VISION.md`, phase cards `phases/phase-N.md`, `templates/` |
+
+**Only the Librarian writes the shared documents.** Other threads send it their results (report, decision, summary) instead of editing the files. Re-read a file before writing it.
+
+## Phase pipeline (threads)
+1. **Planner** writes the phase plan to the developer in chat. After approval the coordinator passes it to the executor. Briefs `phase-N-brief.md` are no longer part of the spec (old ones stay in `docs/phases/` for now).
+2. **Executor** (on the PC) does the phase, writes the diff to `docs/reviews/phase-N.diff` (in `.gitignore`), ends the report with draft commit messages in Russian and waits.
+3. **Designer** runs `docs/design/`. UI tasks are checked against `tokens.md` and `vision.md`; the executor records every visible UI decision in `ui-registry.md` in the same step. A style mismatch is a question for the Designer. Design decisions that change the phase plan go to the Planner.
+4. **Summarizer** summarises the diff and passes the developer's small feedback to the executor. Approves the phase only after the developer has checked it by hand on the phone.
+5. The developer commits. After the commit the Planner checks the DoD and sends the results to the Librarian; the **Librarian** updates STATUS, "Phase results", MODULES and the other shared documents. Then the Planner prepares the next phase.
+
+## Build and check
 ```
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
 ```
-Тесты на устройстве — физический телефон через adb.
+On-device tests: a physical phone via adb.
 
 @docs/STATUS.md

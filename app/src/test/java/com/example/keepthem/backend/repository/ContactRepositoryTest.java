@@ -5,20 +5,25 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.keepthem.backend.contact.data.ContactDao;
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+
 import com.example.keepthem.backend.contact.data.ContactEntity;
 import com.example.keepthem.backend.contact.data.ContactMapper;
 import com.example.keepthem.backend.contact.domain.Contact;
+import com.example.keepthem.testutil.DirectExecutorService;
+import com.example.keepthem.testutil.FakeContactDao;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.Executor;
-import java.util.concurrent.TimeUnit;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 
 public class ContactRepositoryTest {
+
+    @Rule
+    public final InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
 
     private FakeContactDao dao;
     private QueuedExecutor main;
@@ -93,6 +98,29 @@ public class ContactRepositoryTest {
         assertTrue(dao.entities.isEmpty());
     }
 
+    @Test
+    public void observeAll_mapsEmittedEntitiesToDomainContacts() {
+        Contact contact = Contact.create("Galina", 5, 0L);
+        List<List<Contact>> emitted = new ArrayList<>();
+        repository.observeAll().observeForever(emitted::add);
+
+        dao.observed.setValue(List.of(ContactMapper.toEntity(contact)));
+
+        assertEquals(1, emitted.size());
+        assertEquals(contact.getId(), emitted.get(0).get(0).getId());
+        assertEquals("Galina", emitted.get(0).get(0).getName());
+    }
+
+    @Test
+    public void observeAll_emitsEmptyListWhenDaoEmitsNull() {
+        List<List<Contact>> emitted = new ArrayList<>();
+        repository.observeAll().observeForever(emitted::add);
+
+        dao.observed.setValue(null);
+
+        assertTrue(emitted.get(0).isEmpty());
+    }
+
     private static <R> ContactRepository.CallbackRead<R> readCallback(List<R> sink) {
         return new ContactRepository.CallbackRead<>() {
             @Override
@@ -135,42 +163,6 @@ public class ContactRepositoryTest {
         }
     }
 
-    /** Runs IO tasks synchronously on the calling thread. */
-    private static class DirectExecutorService extends AbstractExecutorService {
-        private boolean shutdown;
-
-        @Override
-        public void execute(Runnable command) {
-            command.run();
-        }
-
-        @Override
-        public void shutdown() {
-            shutdown = true;
-        }
-
-        @Override
-        public List<Runnable> shutdownNow() {
-            shutdown = true;
-            return new ArrayList<>();
-        }
-
-        @Override
-        public boolean isShutdown() {
-            return shutdown;
-        }
-
-        @Override
-        public boolean isTerminated() {
-            return shutdown;
-        }
-
-        @Override
-        public boolean awaitTermination(long timeout, TimeUnit unit) {
-            return true;
-        }
-    }
-
     private static final class CountingExecutorService extends DirectExecutorService {
         private int submitted;
 
@@ -178,44 +170,6 @@ public class ContactRepositoryTest {
         public void execute(Runnable command) {
             submitted++;
             super.execute(command);
-        }
-    }
-
-    private static final class FakeContactDao implements ContactDao {
-        List<ContactEntity> entities = new ArrayList<>();
-
-        @Override
-        public List<ContactEntity> getAllContacts() {
-            return entities;
-        }
-
-        @Override
-        public ContactEntity getContactById(UUID id) {
-            for (ContactEntity entity : entities) {
-                if (entity.id.equals(id)) return entity;
-            }
-            return null;
-        }
-
-        @Override
-        public void insertContact(ContactEntity contactEntity) {
-            entities.add(contactEntity);
-        }
-
-        @Override
-        public void updateContact(ContactEntity contactEntity) {
-            deleteContactById(contactEntity.id);
-            entities.add(contactEntity);
-        }
-
-        @Override
-        public void deleteContact(ContactEntity contactEntity) {
-            deleteContactById(contactEntity.id);
-        }
-
-        @Override
-        public void deleteContactById(UUID id) {
-            entities.removeIf(entity -> entity.id.equals(id));
         }
     }
 }

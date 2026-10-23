@@ -1,43 +1,44 @@
-# Фаза 10 — Подготовка к релизу
+# Phase 10 — Release preparation
 
-**Статус:** ⬜ · **Размер:** S · **Команда:** `/orch-refine-code` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** S · **Command:** `/orch-refine-code` · **Started:** — · **Closed:** —
 
-## Цель
-MVP готов к установке и публикации.
+## Goal
+The MVP is ready to install and publish.
 
-## До старта
-Решить: куда публикуем и на каких языках.
+## Before start
+Decide where we publish and in which languages.
 
-## Объём
-- [ ] R8 + keep-правила для Room, Gson, JNA
-- [ ] все строки в ресурсы (сейчас тосты на смеси RU/EN)
-- [ ] свой `applicationId` вместо `com.example.*`
-- [ ] иконка, версия
+## Scope
+- [ ] R8 + keep rules for Room, Gson, JNA
+- [ ] all strings to resources (toasts are mixed RU/EN now)
+- [ ] own `applicationId` instead of `com.example.*`
+- [ ] icon, version
+- [ ] dark theme only (ADR-13): no light palette to check
 
-## Вне объёма
-- <!-- уточнить в начале фазы -->
+## Out of scope
+- <!-- clarify at the start of the phase -->
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| все модули | строки в ресурсы |
-| [app](../modules/app.md) | `applicationId`, иконка, версия |
-| [LIBRARIES.md](../LIBRARIES.md) | R8 и keep-правила |
+| all modules | strings to resources |
+| [app](../modules/app.md) | `applicationId`, icon, version |
+| [LIBRARIES.md](../LIBRARIES.md) | R8 and keep rules |
 
-## Тесты
-2–3 сквозных Espresso-сценария, `lintDebug` без ошибок
+## Tests
+2–3 end-to-end Espresso scenarios, `lintDebug` without errors
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 10. Read docs/phases/phase-10.md. /orch-refine-code release prep.
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце фазы. -->
+## Phase results
+<!-- Filled in at the end of the phase. -->

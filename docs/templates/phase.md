@@ -1,38 +1,39 @@
-# Фаза N — <название>
+# Phase N — <title>
 
-**Статус:** ⬜ · **Размер:** S / M / L / XL · **Команда:** `/orch-…` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** S / M / L / XL · **Command:** `/orch-…` · **Started:** — · **Closed:** —
 
-## Цель
-<!-- Одно предложение: что изменится для пользователя или для кода после фазы. -->
+## Goal
+<!-- One sentence: what changes for the user or the code after the phase. -->
 
-## До старта
-<!-- Что должно быть готово или решено: предыдущие фазы, ответы разработчика. -->
+## Before start
+<!-- What must be ready or decided: previous phases, developer's answers. -->
 
-## Объём
+## Scope
 - [ ] …
 
-## Вне объёма
+## Out of scope
 - …
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| [<модуль>](../modules/<модуль>.md) | |
+| [<module>](../modules/<module>.md) | |
 
-## Тесты
-<!-- Какие тесты пишем, команда проверки. -->
+## Tests
+<!-- Which tests we write, the check command. -->
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] (if the phase changes UI) UI decisions recorded in `docs/design/ui-registry.md`
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase N. Read docs/phases/phase-N.md. …
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце: что сделано, что отложено, что узнали. -->
+## Phase results
+<!-- Filled in at the end: what was done, what was postponed, what we learned. -->

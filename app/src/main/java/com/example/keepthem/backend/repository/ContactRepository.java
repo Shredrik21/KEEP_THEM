@@ -1,7 +1,7 @@
 package com.example.keepthem.backend.repository;
 
-import android.os.Handler;
-import android.os.Looper;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
 
 import com.example.keepthem.backend.contact.data.ContactDao;
 import com.example.keepthem.backend.contact.data.ContactEntity;
@@ -29,15 +29,18 @@ public class ContactRepository {
     private final ExecutorService io;
     private final Executor main;
 
-    public ContactRepository(ContactDao contactDao, ExecutorService io) {
-        this(contactDao, io, new Handler(Looper.getMainLooper())::post);
-    }
-
-    ContactRepository(ContactDao contactDao, ExecutorService io, Executor main) {
+    /** @param main delivers callbacks; the app passes the main-thread executor, tests a direct one. */
+    public ContactRepository(ContactDao contactDao, ExecutorService io, Executor main) {
         this.contactDao = contactDao;
         this.io = io;
         this.main = main;
     }
+
+    /** All contacts, re-emitted by Room on every table change; mapped on the main thread. */
+    public LiveData<List<Contact>> observeAll(){
+        return Transformations.map(contactDao.observeAll(), this::mapAll);
+    }
+
     public void getAllContacts(CallbackRead<List<Contact>> callback){
         io.execute(() -> {
             try{

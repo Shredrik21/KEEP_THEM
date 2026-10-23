@@ -1,42 +1,43 @@
-# Фаза 8 — Telegram через TDLib
+# Phase 8 — Telegram via TDLib
 
-**Статус:** ⬜ · **Размер:** XL · **Команда:** `/orch-add-feature ×3` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** XL · **Command:** `/orch-add-feature ×3` · **Started:** — · **Closed:** —
 
-## Цель
-После переписки в Telegram статус контакта меняется сам.
+## Goal
+After chatting in Telegram the contact's status changes by itself.
 
-## До старта
-Ответ разработчика: какие функции TDLib нужны; готовность `tdlib-jna-android` (HightLights.txt п. 2).
+## Before start
+Developer's answer: which TDLib functions are needed; readiness of `tdlib-jna-android` (HightLights.txt item 2).
 
-## Объём
-- [ ] 8a: Gradle-модуль `:telegram` за `MessengerActivitySource`, сборка обёртки, `api_id`/`api_hash` в `local.properties`
-- [ ] 8b: вход телефон → код → 2FA, состояние авторизации
-- [ ] 8c: `TelegramActivitySource` читает дату последнего сообщения → `LogInteractionUseCase`
+## Scope
+- [ ] 8a: Gradle module `:telegram` behind `MessengerActivitySource`, build the wrapper, `api_id`/`api_hash` in `local.properties`
+- [ ] 8b: login phone → code → 2FA, authorization state
+- [ ] 8c: `TelegramActivitySource` reads the last message date → `LogInteractionUseCase`
 
-## Вне объёма
-- <!-- уточнить в начале фазы -->
+## Out of scope
+- <!-- clarify at the start of the phase -->
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| `:telegram` (новый Gradle-модуль) | карточка `modules/telegram.md` по `templates/module.md` |
-| `backend/interaction` | приём событий от `MessengerActivitySource` |
-| [LIBRARIES.md](../LIBRARIES.md), [DECISIONS.md](../DECISIONS.md) | TDLib-обёртка, ADR-3 |
+| `:telegram` (new Gradle module) | card `modules/telegram.md` from `templates/module.md` |
+| `backend/interaction` | receives events from `MessengerActivitySource` |
+| [LIBRARIES.md](../LIBRARIES.md), [DECISIONS.md](../DECISIONS.md) | TDLib wrapper, ADR-3 |
 
-## Тесты
-Юнит-тесты с фейком адаптера; ручной прогон входа на телефоне
+## Tests
+Unit tests with a fake adapter; manual login run on the phone
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] UI decisions recorded in `docs/design/ui-registry.md`
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 8a. Read docs/phases/phase-8.md; create docs/modules/telegram.md from docs/templates/module.md. /orch-add-feature :telegram module skeleton behind MessengerActivitySource; app must build without it.
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце фазы. -->
+## Phase results
+<!-- Filled in at the end of the phase. -->

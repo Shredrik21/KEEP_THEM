@@ -1,4 +1,4 @@
-package com.example.keepthem.actions.contact;
+package com.example.keepthem.usecase.contact;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;

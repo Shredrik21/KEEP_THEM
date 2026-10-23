@@ -1,45 +1,45 @@
-# Фаза 3 — Схема v3: история, заметки, каналы
+# Phase 3 — Schema v3: history, notes, channels
 
-**Статус:** ⬜ · **Размер:** L · **Команда:** `/orch-add-feature` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** L · **Command:** `/orch-add-feature` · **Started:** — · **Closed:** —
 
-## Цель
-Данные v2 переживают обновление до v3; есть таблицы для истории, заметок и каналов.
+## Goal
+v2 data survives the upgrade to v3; there are tables for history, notes and channels.
 
-## До старта
-Фаза 2 закрыта. Телефон подключён по adb.
+## Before start
+Phase 2 closed. Phone connected via adb.
 
-## Объём
-- [ ] `InteractionEntity`, `NoteEntity(contactId)`, `ContactChannel`; domain `Interaction`, `Note`; DAO, мапперы, репозитории
-- [ ] `Migration(2,3)` с переносом JSON-истории
+## Scope
+- [ ] `InteractionEntity`, `NoteEntity(contactId)`, `ContactChannel`; domain `Interaction`, `Note`; DAOs, mappers, repositories
+- [ ] `Migration(2,3)` moving the JSON history
 - [ ] `exportSchema = true`, `room.schemaLocation`
-- [ ] убрать `fallbackToDestructiveMigration`
+- [ ] remove `fallbackToDestructiveMigration`
 
-## Вне объёма
-- <!-- уточнить в начале фазы -->
+## Out of scope
+- <!-- clarify at the start of the phase -->
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| [contact-data](../modules/contact-data.md) | история уходит в таблицу `interactions` |
+| [contact-data](../modules/contact-data.md) | history moves to table `interactions` |
 | [database](../modules/database.md) | v3, `Migration(2,3)`, `exportSchema` |
-| [notes](../modules/notes.md) | → новый модуль `backend/note` с `contact_id` |
-| новые `backend/interaction`, `backend/channel` | карточки по `templates/module.md` |
-| [DATA_MODEL.md](../DATA_MODEL.md) | схема v3 |
+| [notes](../modules/notes.md) | → new module `backend/note` with `contact_id` |
+| new `backend/interaction`, `backend/channel` | cards from `templates/module.md` |
+| [DATA_MODEL.md](../DATA_MODEL.md) | schema v3 |
 
-## Тесты
-Тест миграции `MigrationTestHelper` (androidTest), DAO-тесты на in-memory Room
+## Tests
+Migration test `MigrationTestHelper` (androidTest), DAO tests on in-memory Room
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 3. Read docs/phases/phase-3.md and docs/DATA_MODEL.md. Phone is connected via adb (check: adb devices). /orch-add-feature schema v3 with hand-written Migration(2,3) and MigrationTestHelper test.
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце фазы. -->
+## Phase results
+<!-- Filled in at the end of the phase. -->

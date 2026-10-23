@@ -1,9 +1,9 @@
-# Заметки (backend/entities + frontend/notes)
+# Notes (backend/entities + frontend/notes)
 
-**Пакеты:** `backend/entities/`, `frontend/notes/` (от `app/src/main/java/com/example/keepthem/`)
-**Назначение:** заметки с датой напоминания.
-**Файлы:** `backend/entities/Note`, `NoteDao`; `frontend/notes/NoteAdapter`, `ui/AddNoteFragment`, `ui/EditNoteFragment`.
-**Зависимости:** Room; `NoteAdapter` → `Note`.
-**Проблемы:** `Note` не в `@Database`, таблица не создаётся, нет `contact_id`; оба фрагмента закомментированы целиком и не соберутся (нет нужных методов и конструктора репозитория, БД с главного потока); `NoteAdapter` нигде не используется, слушатель не доходит до созданных holder'ов.
-**Планы:** фаза 3 — `backend/note` с `contact_id`; фаза 5c — CRUD заметок заново.
-**Сверено с кодом:** 2026-10-23, фаза 0b (после чистки рефакторинга). Статус — в [MODULES.md](../MODULES.md).
+**Packages:** `backend/entities/`, `frontend/notes/` (from `app/src/main/java/com/example/keepthem/`)
+**Purpose:** notes with a reminder date.
+**Files:** `backend/entities/Note`, `NoteDao`; `frontend/notes/NoteAdapter`, `ui/AddNoteFragment`, `ui/EditNoteFragment`.
+**Depends on:** Room; `NoteAdapter` → `Note`.
+**Problems:** `Note` is not in `@Database`, the table is not created, no `contact_id`; both fragments are fully commented out and would not compile (missing repository methods and constructor, DB on the main thread); `NoteAdapter` is unused, the listener does not reach created holders.
+**Plans:** phase 3 — `backend/note` with `contact_id`; phase 5c — notes CRUD from scratch.
+**Verified against code:** 2026-10-23, phase 0b (after the refactoring cleanup). Status is in [MODULES.md](../MODULES.md).

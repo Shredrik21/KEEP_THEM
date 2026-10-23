@@ -7,20 +7,30 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.keepthem.R;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
-import com.example.keepthem.backend.contact.domain.Contact;
 
-import java.util.List;
+public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.ContactViewHolder> {
 
-public class ContactAdapter extends RecyclerView.Adapter<ContactAdapter.ContactViewHolder> {
+    private static final DiffUtil.ItemCallback<ContactListItem> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull ContactListItem oldItem, @NonNull ContactListItem newItem) {
+                    return oldItem.getId().equals(newItem.getId());
+                }
 
-    private List<Contact> contactList;
+                @Override
+                public boolean areContentsTheSame(@NonNull ContactListItem oldItem, @NonNull ContactListItem newItem) {
+                    return oldItem.equals(newItem);
+                }
+            };
 
-    public ContactAdapter(List<Contact> contactList) {
-        this.contactList = contactList;
+    public ContactAdapter() {
+        super(DIFF_CALLBACK);
     }
 
     @NonNull
@@ -33,26 +43,20 @@ public class ContactAdapter extends RecyclerView.Adapter<ContactAdapter.ContactV
 
     @Override
     public void onBindViewHolder(@NonNull ContactViewHolder holder, int position) {
-        Contact contact = contactList.get(position);
-        holder.bind(contact);
-    }
-
-    @Override
-    public int getItemCount() {
-        return contactList.size();
+        holder.bind(getItem(position));
     }
 
     static class ContactViewHolder extends RecyclerView.ViewHolder {
-        private TextView nameTextView;
+        private final TextView nameTextView;
 
         public ContactViewHolder(@NonNull View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.contact_name);
         }
 
-        public void bind(Contact contact) {
+        public void bind(ContactListItem contact) {
             nameTextView.setText(contact.getName());
-            int colorRes = ConnectionStatusColorHelper.of(contact.getConnectionStatus());
+            int colorRes = ConnectionStatusColorHelper.of(contact.getStatus());
             itemView.setBackgroundColor(ContextCompat.getColor(itemView.getContext(), colorRes));
         }
     }

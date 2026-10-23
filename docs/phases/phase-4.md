@@ -1,45 +1,46 @@
-# Фаза 4 — Navigation component
+# Phase 4 — Swipe navigation
 
-**Статус:** ⬜ · **Размер:** M · **Команда:** `/orch-refine-code` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** M · **Command:** `/orch-refine-code` · **Started:** — · **Closed:** —
 
-## Цель
-«Назад» и Up работают везде, одна Activity.
+## Goal
+Back works everywhere; one `MainActivity`; main screens switch by swipe, no bottom navigation.
 
-## До старта
-Подтверждено ADR-7. Фазы 2–3 закрыты.
+## Before start
+ADR-7 accepted in a changed form (swipes, no BottomNavigation). Phases 2–3 closed. At planning: decide whether Navigation component is used for non-swipe destinations.
 
-## Объём
-- [ ] одна `MainActivity` + `nav_graph.xml`
-- [ ] Contacts / Statistics / Settings → Fragment, AddContact — destination
-- [ ] удалить `ActionBinder`, `OpenActivityAction`, `OpenFragmentAction`, `FragmentBackAction`
-- [ ] закрыть TODO про back press в `MainActivity`
+## Scope
+- [ ] one `MainActivity` hosting fragments; swipe between main screens (e.g. `ViewPager2`), no BottomNavigation
+- [ ] Contacts / Statistics / Settings → Fragment; AddContact opens on top (not a swipe page)
+- [ ] delete `ActionBinder`, `OpenActivityAction`, `OpenFragmentAction`, `FragmentBackAction`
+- [ ] close the back-press TODO in `MainActivity`
 
-## Вне объёма
-- <!-- уточнить в начале фазы -->
+## Out of scope
+- <!-- clarify at the start of the phase -->
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| [screen-main](../modules/screen-main.md) | единственная `MainActivity` + `nav_graph.xml` |
+| [screen-main](../modules/screen-main.md) | the only `MainActivity`, swipe host |
 | [screen-contacts](../modules/screen-contacts.md), [screens-stub](../modules/screens-stub.md) | Activity → Fragment |
-| [screen-add-contact](../modules/screen-add-contact.md) | destination вместо ручного показа |
-| [actions](../modules/actions.md) | навигационные действия удаляются |
-| [ARCHITECTURE.md](../ARCHITECTURE.md) | навигация «Цель» → «Сейчас» |
+| [screen-add-contact](../modules/screen-add-contact.md) | destination instead of manual showing |
+| [actions](../modules/actions.md) | navigation actions deleted |
+| [ARCHITECTURE.md](../ARCHITECTURE.md) | navigation "Target" → "Now" |
 
-## Тесты
-Espresso-тест переходов на телефоне
+## Tests
+Espresso test of swipes and Back on the phone
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] UI decisions recorded in `docs/design/ui-registry.md`
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
-Phase 4. Read docs/phases/phase-4.md. /orch-refine-code migrate to single-activity Navigation.
+Phase 4. Read docs/phases/phase-4.md. /orch-refine-code migrate to a single MainActivity with swipe navigation between fragments, no bottom navigation (ADR-7).
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце фазы. -->
+## Phase results
+<!-- Filled in at the end of the phase. -->

@@ -4,11 +4,13 @@ import android.view.View;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import com.example.keepthem.R;
+import com.example.keepthem.backend.contact.domain.ConnectionStatus;
+import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 
 public class StatusCircleHelper {
 
     //TODO: Поставить логгеры/сделать искючения
-    public static void doCircle(View view, int colorResId, int count){
+    public static void doCircle(View view, ConnectionStatus status, int count){
         if(view == null) return;
 
         View circleView = view.findViewById(R.id.circleView);
@@ -17,7 +19,7 @@ public class StatusCircleHelper {
         if(circleView != null){
             circleView.setBackgroundTintList(
                     android.content.res.ColorStateList.valueOf(
-                            ContextCompat.getColor(view.getContext(), colorResId)
+                            ContextCompat.getColor(view.getContext(), ConnectionStatusColorHelper.of(status))
                     )
             );
         }

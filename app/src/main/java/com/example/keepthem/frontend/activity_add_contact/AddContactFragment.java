@@ -11,10 +11,11 @@ import androidx.fragment.app.Fragment;
 
 import com.example.keepthem.R;
 import com.example.keepthem.actions.ActionBinder;
-import com.example.keepthem.actions.contact.CreateContactAction;
 import com.example.keepthem.actions.navigation.FragmentBackAction;
+import com.example.keepthem.di.AppContainer;
+import com.example.keepthem.usecase.contact.CreateContactUseCase;
 
-public class AddContactFragment extends Fragment implements CreateContactAction.Listener {
+public class AddContactFragment extends Fragment implements CreateContactUseCase.Listener {
 
     private EditText nameTextFieldInput;
     private EditText thresholdDaysTextFieldInput;
@@ -31,7 +32,7 @@ public class AddContactFragment extends Fragment implements CreateContactAction.
         view.findViewById(R.id.add_contact_accept_button).setOnClickListener(v -> {
             String name = nameTextFieldInput.getText().toString().trim();
             String days = thresholdDaysTextFieldInput.getText().toString().trim();
-            new CreateContactAction(name, days).execute(this);
+            AppContainer.from(requireContext()).createContactUseCase().execute(name, days, this);
         });
 
         ActionBinder.bind(view.findViewById(R.id.add_contact_return_button), new FragmentBackAction(

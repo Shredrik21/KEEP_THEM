@@ -1,44 +1,45 @@
-# Фаза 5 — Ядро фич
+# Phase 5 — Core features
 
-**Статус:** ⬜ · **Размер:** L · **Команда:** `/orch-add-feature ×4` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** L · **Command:** `/orch-add-feature ×4` · **Started:** — · **Closed:** —
 
-## Цель
-Статус контакта «теплеет» после отметки, заметки работают.
+## Goal
+A contact's status "warms up" after a check-in; notes work.
 
-## До старта
-Фазы 3–4 закрыты.
+## Before start
+Phases 3–4 closed.
 
-## Объём
-- [ ] 5a: экран контакта — статус, история, заметки, редактирование/удаление
-- [ ] 5b: «я связался» → `LogInteractionUseCase` (канал + комментарий), обновляет `lastInteraction`
-- [ ] 5c: CRUD заметок (оживить `AddNoteFragment`/`EditNoteFragment`)
-- [ ] 5d: форма добавления — заметки и handle'ы каналов
+## Scope
+- [ ] 5a: contact screen — status, history, notes, edit/delete
+- [ ] 5b: "I contacted them" → `LogInteractionUseCase` (channel + comment), updates `lastInteraction`
+- [ ] 5c: notes CRUD (revive `AddNoteFragment`/`EditNoteFragment`)
+- [ ] 5d: add form — notes and channel handles
 
-## Вне объёма
-- <!-- уточнить в начале фазы -->
+## Out of scope
+- <!-- clarify at the start of the phase -->
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| экран контакта (новый) | 5a: карточка по `templates/module.md` |
+| contact screen (new) | 5a: card from `templates/module.md` |
 | `backend/interaction` | 5b: `LogInteractionUseCase` |
-| [notes](../modules/notes.md) / `backend/note` | 5c: CRUD заметок |
-| [screen-add-contact](../modules/screen-add-contact.md), `backend/channel` | 5d: заметки и каналы в форме |
+| [notes](../modules/notes.md) / `backend/note` | 5c: notes CRUD |
+| [screen-add-contact](../modules/screen-add-contact.md), `backend/channel` | 5d: notes and channels in the form |
 
-## Тесты
-JUnit для use case'ов, ViewModel экрана контакта
+## Tests
+JUnit for use cases, contact screen ViewModel
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] UI decisions recorded in `docs/design/ui-registry.md`
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 5b. Read docs/phases/phase-5.md (section 5b). /orch-add-feature "I contacted them" interaction logging.
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце фазы. -->
+## Phase results
+<!-- Filled in at the end of the phase. -->

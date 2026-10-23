@@ -1,42 +1,43 @@
-# Фаза 9 — Статистика и настройки
+# Phase 9 — Statistics and settings
 
-**Статус:** ⬜ · **Размер:** M · **Команда:** `/orch-add-feature` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** M · **Command:** `/orch-add-feature` · **Started:** — · **Closed:** —
 
-## Цель
-Пустые экраны наполнены, приветствия динамические.
+## Goal
+Empty screens are filled, greetings are dynamic.
 
-## До старта
-Фазы 5–6 закрыты.
+## Before start
+Phases 5–6 closed.
 
-## Объём
-- [ ] статистика: распределение по статусам, общение за период, «кого давно не было»
-- [ ] настройки: лимит по умолчанию, частота/время напоминаний, уведомления вкл/выкл
-- [ ] динамические приветствия через `WelcomeMessageHelper` (HightLights.txt п. 3)
+## Scope
+- [ ] statistics: distribution by status, contacts over a period, "who has been missing for long"
+- [ ] settings: default limit, reminder frequency/time, notifications on/off
+- [ ] dynamic greetings via `WelcomeMessageHelper` (HightLights.txt item 3)
 
-## Вне объёма
-- <!-- уточнить в начале фазы -->
+## Out of scope
+- <!-- clarify at the start of the phase -->
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| [screens-stub](../modules/screens-stub.md) | наполнить статистику и настройки |
+| [screens-stub](../modules/screens-stub.md) | fill statistics and settings |
 | [screen-main](../modules/screen-main.md) | `WelcomeMessageHelper` |
-| `reminders` | настройки частоты и времени |
+| `reminders` | frequency and time settings |
 
-## Тесты
-Агрегаты статистики на фикстурах
+## Tests
+Statistics aggregates on fixtures
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] UI decisions recorded in `docs/design/ui-registry.md`
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 9. Read docs/phases/phase-9.md. /orch-add-feature statistics and settings.
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце фазы. -->
+## Phase results
+<!-- Filled in at the end of the phase. -->

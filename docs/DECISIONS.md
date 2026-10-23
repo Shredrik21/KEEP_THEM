@@ -1,58 +1,94 @@
-# Журнал решений (ADR)
+# Decision log (ADR)
 
-> Отвечает на вопрос «почему так». Решения не удаляются: если передумали, добавляем новое со статусом «заменяет ADR-N», а у старого ставим «заменено ADR-M». Шаблон: [templates/adr.md](templates/adr.md).
+> Answers "why this way". Decisions are never deleted: if we change our mind, add a new one with status "replaces ADR-N" and mark the old one "replaced by ADR-M". Template: [templates/adr.md](templates/adr.md).
 
-| ADR | Решение | Статус | Дата |
+| ADR | Decision | Status | Date |
 |---|---|---|---|
-| [ADR-0](#adr-0) | Claude никогда не делает коммиты | принято | 2026-10-23 |
-| [ADR-1](#adr-1) | MVVM: ViewModel + LiveData | принято | 2026-10-23 |
-| [ADR-2](#adr-2) | Ручной DI (AppContainer), без Hilt | принято | 2026-10-23 |
-| [ADR-3](#adr-3) | Telegram через TDLib, отдельный модуль `:telegram` | принято | 2026-10-23 |
-| [ADR-4](#adr-4) | Каналы: CALL, TELEGRAM, VK, MEET | принято | 2026-10-23 |
-| [ADR-5](#adr-5) | Заметки всегда привязаны к контакту | принято | 2026-10-23 |
-| [ADR-6](#adr-6) | Контекст: вложенные CLAUDE.md + docs/, без векторной БД | заменено ADR-8 | 2026-10-23 |
-| [ADR-7](#adr-7) | Одна Activity + Navigation component | предложено | 2026-10-23 |
-| [ADR-8](#adr-8) | Карточки модулей в docs/modules/ вместо вложенных CLAUDE.md | принято | 2026-10-23 |
-| [ADR-9](#adr-9) | Валидатор ввода в `actions`, main-поток репозитория как `Executor` | принято | 2026-10-23 |
+| [ADR-0](#adr-0) | Claude never commits | accepted | 2026-10-23 |
+| [ADR-1](#adr-1) | MVVM: ViewModel + LiveData | accepted | 2026-10-23 |
+| [ADR-2](#adr-2) | Manual DI (AppContainer), no Hilt | accepted | 2026-10-23 |
+| [ADR-3](#adr-3) | Telegram via TDLib, separate module `:telegram` | accepted | 2026-10-23 |
+| [ADR-4](#adr-4) | Channels: CALL, TELEGRAM, VK, MEET | accepted | 2026-10-23 |
+| [ADR-5](#adr-5) | Notes are always tied to a contact | accepted | 2026-10-23 |
+| [ADR-6](#adr-6) | Context: nested CLAUDE.md + docs/, no vector DB | replaced by ADR-8 | 2026-10-23 |
+| [ADR-7](#adr-7) | Single `MainActivity`, swipe navigation between screens, no bottom navigation | accepted (changed) | 2026-10-23 |
+| [ADR-8](#adr-8) | Module cards in docs/modules/ instead of nested CLAUDE.md | accepted | 2026-10-23 |
+| [ADR-9](#adr-9) | Input validator in `actions`, repository main thread as an `Executor` | partly replaced by ADR-10 | 2026-10-23 |
+| [ADR-10](#adr-10) | Contact creation is a use case in package `usecase`; `actions` stays for navigation only | accepted | 2026-10-23 |
+| [ADR-11](#adr-11) | ViewModel gets `LiveData` and `LongSupplier` via constructor; repository main executor from `AppContainer` | accepted | 2026-10-23 |
+| [ADR-12](#adr-12) | Agent-facing docs in English, developer-facing docs in Russian | accepted | 2026-10-23 |
+| [ADR-13](#adr-13) | MVP ships with the dark theme only | accepted | 2026-10-23 |
 
 ---
 
 ### ADR-0
-**Решение:** коммиты делает только разработчик. **Почему:** разработчик сам контролирует историю. **Следствие:** правило в корневом `CLAUDE.md`; DoD фазы заканчивается «изменения ждут коммита».
+**Decision:** only the developer commits. **Why:** the developer controls the history. **Consequence:** rule in the root `CLAUDE.md`; a phase DoD ends with "changes wait for commit".
 
 ### ADR-1
-**Решение:** ViewModel + `LiveData<UiState>`. **Почему:** устраняет баг с IO-потоком, переживает поворот экрана, зависимости уже подключены. **Цена:** шаблонный код в Java.
+**Decision:** ViewModel + `LiveData<UiState>`. **Why:** removes the IO-thread bug, survives rotation, dependencies are already in place. **Cost:** boilerplate in Java.
 
 ### ADR-2
-**Решение:** ручной `AppContainer` в Application. **Почему:** ~30 классов, AGP 9 без Kotlin — Hilt здесь риск со стороны инструментов. **Пересмотреть:** когда зависимостей станет больше 15.
+**Decision:** manual `AppContainer` in Application. **Why:** ~30 classes, AGP 9 without Kotlin — Hilt is a tooling risk here. **Revisit:** when there are more than 15 dependencies.
 
 ### ADR-3
-**Решение:** TDLib в Gradle-модуле `:telegram` за интерфейсом `MessengerActivitySource`; `api_id`/`api_hash` в `local.properties`, не в git. **Почему:** автоотслеживание Telegram — ключевая цель; приложение должно собираться и работать без модуля, intent'ы остаются запасным путём.
+**Decision:** TDLib in Gradle module `:telegram` behind the `MessengerActivitySource` interface; `api_id`/`api_hash` in `local.properties`, not in git. **Why:** automatic Telegram tracking is a key goal; the app must build and run without the module, intents remain the fallback.
 
 ### ADR-4
-**Решение:** каналы CALL, TELEGRAM, VK, MEET; пользователь сам привязывает контакт к аккаунтам. **Следствие:** новый канал = миграция enum.
+**Decision:** channels CALL, TELEGRAM, VK, MEET; the user links a contact to accounts by hand. **Consequence:** a new channel = enum migration.
 
 ### ADR-5
-**Решение:** `notes.contact_id NOT NULL`. **Пересмотреть:** если понадобятся общие заметки.
+**Decision:** `notes.contact_id NOT NULL`. **Revisit:** if shared notes are needed.
 
 ### ADR-6
-**Статус:** заменено ADR-8. **Решение:** корневой `CLAUDE.md` (манифест, импорт `@docs/STATUS.md`) + `CLAUDE.md` в каждом модуле + `docs/`. Векторная БД не нужна (весь код ≈ 35k токенов). **Пересмотреть:** при > 50k строк кода.
+**Status:** replaced by ADR-8. **Decision:** root `CLAUDE.md` (manifest, imports `@docs/STATUS.md`) + `CLAUDE.md` in each module + `docs/`. No vector DB needed (all code ≈ 35k tokens). **Revisit:** at > 50k lines of code.
 
 ### ADR-7
-**Статус:** предложено, ждёт подтверждения. **Решение:** одна `MainActivity` + Navigation component. **Почему:** back stack, Up, аргументы и deep link'и из коробки.
+**Status:** accepted 2026-10-23 in a changed form (developer, via the Designer). **Was proposed:** one `MainActivity` + Navigation component. **Decision:** `MainActivity` stays the only Activity; screens become fragments; the user moves between main screens by swiping; no BottomNavigation. **Open:** whether Navigation component is still used for non-swipe destinations (add contact, contact screen, deep link from a notification) — decided when phase 4 is planned. **Why:** developer's choice of interaction; one Activity keeps back stack and state simple.
 
 ### ADR-8
-**Статус:** принято · **Дата:** 2026-10-23 · **Фаза:** 0a
+**Status:** accepted · **Date:** 2026-10-23 · **Phase:** 0a
 
-**Контекст:** вложенные `CLAUDE.md` лежат глубоко в `app/src/main/java/...`, инструменты доступа к папке на ПК их не читают; описание модулей было в двух схемах сразу.
-**Решение:** одна карточка на модуль в `docs/modules/<модуль>.md` по шаблону `templates/module.md`; статус модуля хранит только `MODULES.md`. Корневой `CLAUDE.md` и `docs/` остаются, векторная БД не нужна (как в ADR-6).
-**Альтернативы:** вложенные `CLAUDE.md` (ADR-6) — недоступны агентам на ПК и подгружаются только при чтении файлов пакета.
-**Следствия:** карточки обновляются сразу после правки кода (правило в корневом `CLAUDE.md`); DoD фаз проверяет сверку карточек с кодом. Пересмотреть при > 50k строк кода.
+**Context:** nested `CLAUDE.md` files lie deep in `app/src/main/java/...`; the PC folder-access tools do not read them; modules were described in two schemes at once.
+**Decision:** one card per module in `docs/modules/<module>.md` from `templates/module.md`; module status lives only in `MODULES.md`. Root `CLAUDE.md` and `docs/` stay, no vector DB (as in ADR-6).
+**Alternatives:** nested `CLAUDE.md` (ADR-6) — unreachable for agents on the PC and loaded only when package files are read.
+**Consequences:** cards are updated right after code changes (rule in the root `CLAUDE.md`); phase DoD checks cards against code. Revisit at > 50k lines of code.
 
 ### ADR-9
-**Статус:** принято · **Дата:** 2026-10-23 · **Фаза:** 1
+**Status:** accepted · **Date:** 2026-10-23 · **Phase:** 1
 
-**Контекст:** проверку ввода формы и потоки репозитория нужно покрыть JUnit-тестами без Robolectric и Mockito (новые библиотеки вне объёма фазы 1).
-**Решение:** (1) `ContactInputValidator` живёт в `actions/contact` рядом с `CreateContactAction` и не вызывает Android API (логирует действие). (2) `ContactRepository` доставляет колбэки через `Executor main`; публичный конструктор передаёт `Handler(mainLooper)::post`, package-private конструктор принимает любой `Executor` для тестов.
-**Альтернативы:** валидатор в `contact/domain` (смешал бы разбор строк формы с моделью); Robolectric для `Handler` (новая зависимость, медленные тесты).
-**Следствия:** в фазе 2 валидатор переезжает к ViewModel формы или use case, `Executor main` остаётся точкой подмены в тестах.
+**Context:** form input validation and repository threading must be covered by JUnit tests without Robolectric and Mockito (new libraries are out of phase 1 scope).
+**Decision:** (1) `ContactInputValidator` lives in `actions/contact` next to `CreateContactAction` and calls no Android API (logging is done by the action). (2) `ContactRepository` delivers callbacks through `Executor main`; the public constructor passes `Handler(mainLooper)::post`, a package-private constructor accepts any `Executor` for tests.
+**Alternatives:** validator in `contact/domain` (would mix form-string parsing with the model); Robolectric for `Handler` (new dependency, slow tests).
+**Consequences:** in phase 2 the validator moves to the form ViewModel or a use case; `Executor main` stays the test seam. **Update (phase 2, ADR-10/11):** the validator moved to `usecase/contact`; the `Handler` constructor was removed, the only `ContactRepository` constructor is public and takes `Executor main`.
+
+### ADR-10
+**Status:** accepted · **Date:** 2026-10-23 · **Phase:** 2
+
+**Context:** `CreateContactAction` mixed the "click action" role with a business operation, took the repository from static `KEEP_THEM_APP` and was untested; the target architecture has a use case layer.
+**Decision:** contact creation is `usecase/contact/CreateContactUseCase` (repository and clock via constructor, provided by `AppContainer.createContactUseCase()`); `ContactInputValidator` moves there too. `actions` keeps only `Action`, `ActionBinder` and navigation actions until phase 4.
+**Alternatives:** keep `CreateContactAction` with an injected repository (keeps the role confusion); an add-form ViewModel now (out of scope — the screen is reworked in phase 4).
+**Consequences:** `AddContactFragment` calls the use case directly for now; new scenarios (`LogInteractionUseCase`, phase 5) go to `usecase`; `actions` is removed in phase 4.
+
+### ADR-11
+**Status:** accepted · **Date:** 2026-10-23 · **Phase:** 2
+
+**Context:** ViewModels must be tested on the JVM without Robolectric and Mockito with a fixed `now`; `ContactRepository` created `Handler(mainLooper)` itself.
+**Decision:** a ViewModel takes `LiveData<List<Contact>>` and `LongSupplier clock`; `ViewModelFactory` (package `di`) passes `repository.observeAll()` and `System::currentTimeMillis`. `AppContainer` passes `Context.getMainExecutor()` to `ContactRepository`. Tests use `InstantTaskExecutorRule` (`arch.core:core-testing`) and `unitTests.returnDefaultValues` for `android.util.Log`.
+**Alternatives:** ViewModel takes `ContactRepository` (the test would have to build a repository with a fake DAO); `AndroidViewModel` with `Application` (pulls Android into the test).
+**Consequences:** status is recomputed on every data change, not on a timer: a screen left open does not recompute statuses by itself (return to this in phase 6 or 9).
+
+### ADR-12
+**Status:** accepted · **Date:** 2026-10-23 · **Phase:** between 2 and 3
+
+**Context:** the spec was all in Russian. Agents read most of it; English text takes 2–3× fewer tokens and agents read it a little more precisely. The developer reads the progress and product documents.
+**Decision:** agent-facing docs in English: `CLAUDE.md`, `MODULES.md`, `modules/`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `LIBRARIES.md`, `DECISIONS.md`, `phases/phase-N.md`, `templates/` (except `status-entry.md`). Developer-facing docs stay in Russian: `STATUS.md`, `CHANGELOG.md`, `VISION.md`, `docs/README.md`, `docs/design/`. Talk to the developer and commit messages — Russian.
+**Alternatives:** everything in Russian (more tokens); everything in English (the developer reads progress and design in Russian).
+**Consequences:** rule in the root `CLAUDE.md`; `/sync-docs` uses the English card labels ("Verified against code", "Depends on"). Old phase briefs `phase-N-brief.md` were not translated (no longer part of the spec).
+
+### ADR-13
+**Status:** accepted · **Date:** 2026-10-23 · **Phase:** 10 (affects all UI phases)
+
+**Context:** the current theme is a dark "neon night"; supporting a light theme doubles colour tokens and UI checks.
+**Decision:** the MVP has the dark theme only. Status scale and palette: `docs/design/tokens.md`.
+**Alternatives:** light + dark following the system (more work, not needed for the MVP).
+**Consequences:** no `values-night` split and no light palette in the MVP; revisit after release.

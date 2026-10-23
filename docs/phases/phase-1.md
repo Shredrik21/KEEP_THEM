@@ -1,50 +1,50 @@
-# Фаза 1 — Корректный слой данных и первые тесты
+# Phase 1 — Correct data layer and first tests
 
-**Статус:** ✅ · **Размер:** S · **Команда:** `/orch-fix-defect` · **Начата:** 2026-10-23 · **Закрыта:** 2026-10-23
+**Status:** ✅ · **Size:** S · **Command:** `/orch-fix-defect` · **Started:** 2026-10-23 · **Closed:** 2026-10-23
 
-## Цель
-Репозиторий не роняет UI, ключевые правила домена покрыты тестами.
+## Goal
+The repository does not crash the UI; key domain rules are covered by tests.
 
-## До старта
-Фаза 0 закрыта.
+## Before start
+Phase 0 closed.
 
-## Объём
-- [x] `ContactRepository`: результаты чтения → main-поток
-- [x] убрать вложенный `io.execute` в `deleteContact`
-- [x] исправить null-проверку в `mapAll`
-- [x] null-проверка `thresholdDays` в `CreateContactAction`, вынести `ContactInputValidator`
-- [x] JUnit: границы статуса 80/40/0 %, конструктор `Contact`, валидатор, `ContactMapper`, `RoomTypeConverter`
+## Scope
+- [x] `ContactRepository`: read results → main thread
+- [x] remove the nested `io.execute` in `deleteContact`
+- [x] fix the null check in `mapAll`
+- [x] null check of `thresholdDays` in `CreateContactAction`, extract `ContactInputValidator`
+- [x] JUnit: status bounds 80/40/0 %, `Contact` constructor, validator, `ContactMapper`, `RoomTypeConverter`
 
-## Вне объёма
-- LiveData/ViewModel (фаза 2), миграции (фаза 3), UI и навигация
+## Out of scope
+- LiveData/ViewModel (phase 2), migrations (phase 3), UI and navigation
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| [repository](../modules/repository.md) | колбэки на main-поток, `deleteContact`, `mapAll` |
-| [actions](../modules/actions.md) | `CreateContactAction`, новый `ContactInputValidator` |
-| [contact-domain](../modules/contact-domain.md) | тесты статуса и конструктора |
-| [contact-data](../modules/contact-data.md) | тесты `ContactMapper` |
-| [database](../modules/database.md) | тесты `RoomTypeConverter` |
+| [repository](../modules/repository.md) | callbacks on main thread, `deleteContact`, `mapAll` |
+| [actions](../modules/actions.md) | `CreateContactAction`, new `ContactInputValidator` |
+| [contact-domain](../modules/contact-domain.md) | status and constructor tests |
+| [contact-data](../modules/contact-data.md) | `ContactMapper` tests |
+| [database](../modules/database.md) | `RoomTypeConverter` tests |
 
-## Тесты
-`./gradlew :app:testDebugUnitTest` (~25 тестов)
+## Tests
+`./gradlew :app:testDebugUnitTest` (~25 tests)
 
-## Критерии готовности (DoD)
-- [x] Команда проверки зелёная
-- [x] STATUS.md: фаза ✅, запись в журнале
-- [x] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [x] Новые решения записаны в DECISIONS.md
-- [x] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [x] Check command is green
+- [x] STATUS.md: phase ✅, journal entry
+- [x] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [x] New decisions recorded in DECISIONS.md
+- [x] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 1. Read docs/phases/phase-1.md. /orch-fix-defect repository threading bugs, then add JUnit coverage for domain status rules and validation.
 ```
 
-## Итоги фазы
-- `assembleDebug`, `testDebugUnitTest` зелёные: 38 тестов (`ContactTest` 13, `ContactInputValidatorTest` 11, `ContactRepositoryTest` 5, `ContactMapperTest` 4, `RoomTypeConverterTest` 4). Тесты репозитория до фикса воспроизводили все три бага.
-- ADR-9: main-поток передаётся в `ContactRepository` как `Executor` (тестируемо без Robolectric), поэтому импорт `Executor` остался.
-- Долг: ветка «невалидный UUID» в `RoomTypeConverter` не покрыта (зовёт `android.util.Log`), закрыть при переходе на Robolectric или обёртку логгера.
-- Хук-форматтер переводит Java в 2 пробела; поток вернул 4. Проверить настройку хука.
-- Коммиты подготовлены разработчику: fix / refactor / test / docs.
+## Phase results
+- `assembleDebug`, `testDebugUnitTest` green: 38 tests (`ContactTest` 13, `ContactInputValidatorTest` 11, `ContactRepositoryTest` 5, `ContactMapperTest` 4, `RoomTypeConverterTest` 4). Repository tests reproduced all three bugs before the fix.
+- ADR-9: the main thread is passed to `ContactRepository` as an `Executor` (testable without Robolectric), so the `Executor` import stays.
+- Debt: the "invalid UUID" branch in `RoomTypeConverter` is not covered (calls `android.util.Log`); close when moving to Robolectric or a logger wrapper.
+- The formatter hook reformats Java to 2 spaces; the thread restored 4. Check the hook settings.
+- Commits prepared for the developer: fix / refactor / test / docs.

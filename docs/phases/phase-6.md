@@ -1,43 +1,44 @@
-# Фаза 6 — Напоминания
+# Phase 6 — Reminders
 
-**Статус:** ⬜ · **Размер:** M · **Команда:** `/orch-add-feature` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** M · **Command:** `/orch-add-feature` · **Started:** — · **Closed:** —
 
-## Цель
-Приходит уведомление, когда контакт остывает.
+## Goal
+A notification arrives when a contact cools down.
 
-## До старта
-Решить правила напоминаний (CHILLY, COLD или сводка).
+## Before start
+Decide the reminder rules (CHILLY, COLD or a digest).
 
-## Объём
-- [ ] PeriodicWork раз в 12–24 ч → сгруппированное уведомление
-- [ ] `notification_date` заметки → OneTimeWork
-- [ ] канал уведомлений, `POST_NOTIFICATIONS` на API 33+
-- [ ] тап по уведомлению → экран контакта (deep link)
+## Scope
+- [ ] PeriodicWork every 12–24 h → grouped notification
+- [ ] note `notification_date` → OneTimeWork
+- [ ] notification channel, `POST_NOTIFICATIONS` on API 33+
+- [ ] tap on notification → contact screen (deep link)
 
-## Вне объёма
-- <!-- уточнить в начале фазы -->
+## Out of scope
+- <!-- clarify at the start of the phase -->
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| `reminders` (новый) | WorkManager, уведомления |
+| `reminders` (new) | WorkManager, notifications |
 | `backend/note` | `notification_date` → OneTimeWork |
-| экран контакта | deep link из уведомления |
+| contact screen | deep link from the notification |
 
-## Тесты
-Логика «кто остыл с прошлого запуска» — чистый JUnit; work-testing
+## Tests
+"Who cooled down since the last run" logic — plain JUnit; work-testing
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] UI decisions recorded in `docs/design/ui-registry.md`
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 6. Read docs/phases/phase-6.md. /orch-add-feature reminders via WorkManager.
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце фазы. -->
+## Phase results
+<!-- Filled in at the end of the phase. -->

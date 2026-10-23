@@ -14,7 +14,7 @@
 | 1 | Корректный слой данных + первые тесты | ✅ | [phase-1](phases/phase-1.md) | закрыта 2026-10-23, ждёт коммита |
 | 2 | Фундамент MVVM и DI | ⬜ | [phase-2](phases/phase-2.md) | |
 | 3 | Схема v3: история, заметки, каналы | ⬜ | [phase-3](phases/phase-3.md) | |
-| 4 | Navigation component | ⬜ | [phase-4](phases/phase-4.md) | решение по навигации не подтверждено |
+| 4 | Навигация свайпами | ⬜ | [phase-4](phases/phase-4.md) | решено: одна MainActivity, свайпы, без нижней навигации (ADR-7) |
 | 5 | Ядро фич (5a–5d) | ⬜ | [phase-5](phases/phase-5.md) | |
 | 6 | Напоминания | ⬜ | [phase-6](phases/phase-6.md) | правила напоминаний решаем в начале фазы |
 | 7 | Каналы через intent'ы | ⬜ | [phase-7](phases/phase-7.md) | |
@@ -32,18 +32,19 @@
 |---|---|---|
 | Главный экран и список на фиктивных данных | [screen-main](modules/screen-main.md) | 2 |
 | `fallbackToDestructiveMigration` стирает данные при смене схемы | [database](modules/database.md) | 3 |
+| Две разные карты «статус → цвет»: `ConnectionStatusColorHelper` расходится со шкалой из [design/tokens.md](design/tokens.md) (HOT hot_orange, WARM neon_pink, CHILLY brand_violet, COLD cold_blue), `MainActivity` с ней совпадает, но дублирует карту; строка списка залита цветом вместо акцента | [helpers](modules/helpers.md), [ui-audit](design/ui-audit.md) | ближайшая фаза после 2 (Планировщик уточнит) |
 
 ## Открытые вопросы к разработчику
 
-1. Навигация: одна Activity + Navigation component — подтвердить (фаза 4).
-2. TDLib: какие функции нужны и работает ли `tdlib-jna-android:1.2.0` на Android (фаза 8).
+1. TDLib: какие функции нужны и работает ли `tdlib-jna-android:1.2.0` на Android (фаза 8).
 
 ## Журнал
 
 | Дата | Фаза | Что сделано | Кто |
 |---|---|---|---|
-| 2026-10-23 | 0a | Создан каркас спецификации: индекс, разделы, карточки фаз, шаблоны | Claude |
 | 2026-10-23 | 0a | Описаны 12 модулей в `docs/modules/`, MODULES.md сверен с кодом (domain ✅→🟡: тестов нет) | Claude |
 | 2026-10-23 | 0a | Правки по ревью: ADR-8 (карточки вместо вложенных CLAUDE.md), правило обновлять docs сразу после правки кода, шаблон `module.md` | Claude |
 | 2026-10-23 | 0b | `assembleDebug` зелёный: исправлен id RecyclerView, убран дубль material, объявлен cardview, wrapper по https; 12 карточек сверены после чистки | Claude |
 | 2026-10-23 | 1 | Потоки `ContactRepository` исправлены, `ContactInputValidator`, ADR-9; 38 JUnit-тестов зелёные | Claude |
+| 2026-10-23 | — | Роли потоков и владение документами в CLAUDE.md; документы для агентов переведены на английский (ADR-12); аудит покраски UI встроен в спецификацию | Библиотекарь |
+| 2026-10-23 | — | Решения разработчика: навигация свайпами без нижней панели (ADR-7), только тёмная тема в MVP (ADR-13); шкала статусов — `design/tokens.md` | Библиотекарь |

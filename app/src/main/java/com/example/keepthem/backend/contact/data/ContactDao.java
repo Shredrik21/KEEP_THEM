@@ -1,5 +1,6 @@
 package com.example.keepthem.backend.contact.data;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
@@ -13,6 +14,9 @@ import java.util.UUID;
     public interface ContactDao {
         @Query("SELECT * FROM contacts")
         List<ContactEntity> getAllContacts();
+
+        @Query("SELECT * FROM contacts")
+        LiveData<List<ContactEntity>> observeAll();
 
         @Query("SELECT * FROM contacts WHERE id = :id")
         ContactEntity getContactById(UUID id);

@@ -1,11 +1,11 @@
 # backend/contact/domain
 
-**Пакеты:** `backend/contact/domain/` (от `app/src/main/java/com/example/keepthem/`)
-**Назначение:** доменная модель контакта и расчёт «температуры» связи.
-**Файлы:** `Contact`, `ConnectionStatus` (HOT/WARM/CHILLY/COLD), `ContactRules` (имя 2–100, лимит 1–365 дней).
-**Зависимости:** нет (чистая Java).
-**Как работает:** `getConnectionStatus(now)` по остатку лимита: ≥80% HOT, ≥40% WARM, >0 CHILLY, иначе COLD. Объект неизменяемый, `create(...)` генерирует UUID.
-**Проблемы:** конструктор не проверяет верхнюю границу лимита и длину имени; TODO про каналы VK/звонки/Telegram.
-**Тесты:** `ContactTest` (13): границы 80/40/0 %, конструктор, копия истории, уникальный UUID.
-**Планы:** проверка верхних границ в конструкторе — при работе над формой контакта (фаза 5).
-**Сверено с кодом:** 2026-10-23, фаза 1. Статус — в [MODULES.md](../MODULES.md).
+**Packages:** `backend/contact/domain/` (from `app/src/main/java/com/example/keepthem/`)
+**Purpose:** contact domain model and the connection "temperature" calculation.
+**Files:** `Contact`, `ConnectionStatus` (HOT/WARM/CHILLY/COLD), `ContactRules` (name 2–100, limit 1–365 days).
+**Depends on:** nothing (plain Java).
+**How it works:** `getConnectionStatus(now)` by the remaining share of the limit: ≥80% HOT, ≥40% WARM, >0 CHILLY, otherwise COLD. The object is immutable, `create(...)` generates a UUID.
+**Problems:** the constructor does not check the upper limit bound or name length; TODO about VK/call/Telegram channels.
+**Tests:** `ContactTest` (13): 80/40/0 % bounds, constructor, history copy, unique UUID.
+**Plans:** upper-bound checks in the constructor — when working on the contact form (phase 5).
+**Verified against code:** 2026-10-23, phase 1. Status is in [MODULES.md](../MODULES.md).

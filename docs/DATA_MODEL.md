@@ -1,30 +1,32 @@
-# Модель данных
+# Data model
 
-> Схема Room и история миграций. Любое изменение схемы = новая версия + ручная миграция + тест миграции + запись здесь.
+> Room schema and migration history. Any schema change = new version + hand-written migration + migration test + an entry here.
 
-## Текущая схема — v2
+## Current schema — v2
 
-| Таблица | Поля | Примечание |
+| Table | Fields | Note |
 |---|---|---|
-| `contacts` | `id` (UUID, PK), `name`, `threshold_days`, `last_interaction`, `interaction_checker` (JSON `List<String>`) | `last_interaction` задаётся только при создании |
-| ~~`notes`~~ | — | класс `Note` есть, но не зарегистрирован в `@Database`, нет `contact_id` |
+| `contacts` | `id` (UUID, PK), `name`, `threshold_days`, `last_interaction`, `interaction_checker` (JSON `List<String>`) | `last_interaction` is set only on creation |
+| ~~`notes`~~ | — | class `Note` exists but is not registered in `@Database`, no `contact_id` |
 
-Миграции: нет, `fallbackToDestructiveMigration`, `exportSchema` выключен.
+Migrations: none, `fallbackToDestructiveMigration`, `exportSchema` off.
 
-## Целевая схема — v3 (фаза 3)
+DAO `ContactDao`: synchronous CRUD methods (called from the repository IO executor) and `observeAll(): LiveData<List<ContactEntity>>` (`SELECT * FROM contacts`, phase 2) — Room re-emits the list on every table change. Schema unchanged.
 
-| Таблица | Поля | Связь |
+## Target schema — v3 (phase 3)
+
+| Table | Fields | Relation |
 |---|---|---|
-| `contacts` | `id` PK, `name`, `threshold_days`, `last_interaction` (кэш) | — |
-| `interactions` | `id` PK, `contact_id` FK, `timestamp`, `channel`, `comment` | N:1 contacts, CASCADE, индекс `(contact_id, timestamp)` |
+| `contacts` | `id` PK, `name`, `threshold_days`, `last_interaction` (cache) | — |
+| `interactions` | `id` PK, `contact_id` FK, `timestamp`, `channel`, `comment` | N:1 contacts, CASCADE, index `(contact_id, timestamp)` |
 | `notes` | `id` PK, `contact_id` FK NOT NULL, `title`, `description`, `notification_date` | N:1 contacts, CASCADE |
 | `contact_channels` | `id` PK, `contact_id` FK, `type` (CALL/TELEGRAM/VK/MEET), `handle` | N:1 contacts, CASCADE |
 
-`last_interaction` обновляется в той же `@Transaction`, что и вставка в `interactions`, поэтому статус считается без JOIN.
+`last_interaction` is updated in the same `@Transaction` as the insert into `interactions`, so status is computed without a JOIN.
 
-## История миграций
+## Migration history
 
-| Версия | Фаза | Что изменилось | Тест |
+| Version | Phase | What changed | Test |
 |---|---|---|---|
-| 1 → 2 | до плана | <!-- TODO: восстановить, если важно --> | нет |
-| 2 → 3 | 3 | interactions, notes(contact_id), contact_channels; перенос JSON-истории | `MigrationTestHelper` |
+| 1 → 2 | before the plan | <!-- TODO: restore if it matters --> | none |
+| 2 → 3 | 3 | interactions, notes(contact_id), contact_channels; move JSON history | `MigrationTestHelper` |

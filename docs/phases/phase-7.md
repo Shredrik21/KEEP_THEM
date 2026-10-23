@@ -1,41 +1,42 @@
-# Фаза 7 — Каналы через intent'ы
+# Phase 7 — Channels via intents
 
-**Статус:** ⬜ · **Размер:** S · **Команда:** `/orch-add-feature` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** S · **Command:** `/orch-add-feature` · **Started:** — · **Closed:** —
 
-## Цель
-Кнопки звонка, Telegram и VK открывают нужное приложение.
+## Goal
+Call, Telegram and VK buttons open the right app.
 
-## До старта
-Фаза 5 закрыта.
+## Before start
+Phase 5 closed.
 
-## Объём
-- [ ] CALL → `ACTION_DIAL`, TELEGRAM → `tg://resolve?domain=` / `https://t.me/`, VK → `https://vk.com/`, MEET — ручная отметка
-- [ ] после возврата вопрос «поговорили?» → запись в историю
+## Scope
+- [ ] CALL → `ACTION_DIAL`, TELEGRAM → `tg://resolve?domain=` / `https://t.me/`, VK → `https://vk.com/`, MEET — manual check-in
+- [ ] on return, ask "did you talk?" → history entry
 
-## Вне объёма
-- <!-- уточнить в начале фазы -->
+## Out of scope
+- <!-- clarify at the start of the phase -->
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| `backend/channel` | построение Intent'а по типу канала |
-| экран контакта | кнопки каналов, вопрос «поговорили?» |
-| `backend/interaction` | запись в историю |
+| `backend/channel` | building the Intent by channel type |
+| contact screen | channel buttons, "did you talk?" question |
+| `backend/interaction` | history entry |
 
-## Тесты
-Построение Intent'а по типу канала и handle
+## Tests
+Building the Intent by channel type and handle
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] UI decisions recorded in `docs/design/ui-registry.md`
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 7. Read docs/phases/phase-7.md. /orch-add-feature channel intents.
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце фазы. -->
+## Phase results
+<!-- Filled in at the end of the phase. -->

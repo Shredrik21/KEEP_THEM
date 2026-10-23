@@ -1,70 +1,77 @@
-# Архитектура
+# Architecture
 
-> Отвечает на вопрос «кто кого вызывает». Раздел «Сейчас» описывает код как есть, «Цель» — куда идём. После каждой архитектурной фазы (2, 3, 4, 8) переносим готовое из «Цели» в «Сейчас».
+> Answers "who calls whom". "Now" describes the code as it is, "Target" is where we are going. After each architectural phase (2, 3, 4, 8) move what is done from "Target" to "Now".
 
-## Сейчас (2026-10-23)
+## Now (2026-10-23)
 
-- Несколько Activity; фрагменты показываются и прячутся вручную по id.
-- UI вызывает `Action`-классы (`ActionBinder` вешает их на кнопки).
-- `ContactRepository` работает через single-thread executor и колбэки.
-- `KEEP_THEM_APP` (Application) хранит БД в статических полях.
+- Several Activities; fragments are shown and hidden by hand by id.
+- Main screen and contact list are MVVM: the Activity observes ViewModel `LiveData` (`MainViewModel`, `ContactsViewModel`); the ViewModel gets `LiveData<List<Contact>>` from `ContactRepository.observeAll()` and a `LongSupplier` clock.
+- The add form calls `CreateContactUseCase` (package `usecase`); navigation buttons are `Action` classes via `ActionBinder` (until phase 4).
+- `ContactRepository`: reads via Room `LiveData`, writes on a single-thread executor with callbacks via the main executor.
+- Manual DI: `KEEP_THEM_APP` creates `AppContainer` (package `di`), which creates the DB, executor, repository, use cases and `ViewModelFactory`; screens get it via `AppContainer.from(context)`. No static fields.
+- UI is painted in Java in a few places (status colours, text gradients, manual `setVisibility`): full list in `docs/design/ui-audit.md`.
 
-### Граф модулей
+### Module graph
 
-Дублирует колонку «Зависит от» в `MODULES.md`; перерисовывается только в архитектурных фазах (2, 3, 4, 8).
+Duplicates the "Depends on" column of `MODULES.md`; redrawn only in architectural phases (2, 3, 4, 8).
 
 ```
-activity_main ─► actions ─► KEEP_THEM_APP ─► repository ─► contact/data ─► contact/domain
-     ├─► activity_add_contact ─► actions          └─► database ─► contact/data
-     ├─► activity_contacts ─► helpers ─► contact/domain
+KEEP_THEM_APP ─► di (AppContainer, ViewModelFactory) ─► database ─► contact/data ─► contact/domain
+                  ├─► repository ─► contact/data, contact/domain
+                  ├─► usecase ─► repository, contact/domain
+                  └─► MainViewModel, ContactsViewModel ─► contact/domain
+activity_main (MainViewModel) ─► di, actions, helpers
+     ├─► activity_add_contact ─► di, usecase, actions
+     ├─► activity_contacts (ContactsViewModel, ListAdapter) ─► di, helpers ─► contact/domain
      └─► activity_settings, activity_statistics
-notes (entities + frontend/notes) — ни к чему не подключены
+notes (entities + frontend/notes) — not wired to anything
 ```
 
-## Цель
+## Target
 
 ```
-UI (Fragments + Adapters, только отрисовка)
+UI (Fragments + Adapters, rendering only)
    │ observe
 ViewModels → LiveData<UiState>
    │ call
 Use cases (CreateContact, LogInteraction, …)
    │
-Domain models (Contact, Interaction, Note, ConnectionStatus) — неизменяемые
+Domain models (Contact, Interaction, Note, ConnectionStatus) — immutable
    │
-Repositories (чтение: LiveData из DAO, запись: executor)
+Repositories (read: LiveData from DAO, write: executor)
    │
 Room v3 (DAO · Entity · Mapper · Migration)
 
-AppContainer (в Application) создаёт и раздаёт: db, executor, repos, use cases, VM Factory
-ReminderWorker (WorkManager) → уведомление
+AppContainer (in Application) creates and hands out: db, executor, repos, use cases, VM Factory
+ReminderWorker (WorkManager) → notification
 :telegram → MessengerActivitySource → LogInteractionUseCase
 ```
 
-Навигация: одна `MainActivity` + `nav_graph.xml` (Main / Contacts / AddContact / ContactDetail / Statistics / Settings).
+Navigation (ADR-7): one `MainActivity`, screens are fragments, main screens switch by swipe, no bottom navigation. Whether Navigation component handles AddContact / ContactDetail / deep links is decided in phase 4.
 
-## Правила зависимостей между слоями
+## Layer dependency rules
 
-| Слой | Может зависеть от | Не может зависеть от |
+| Layer | May depend on | Must not depend on |
 |---|---|---|
 | UI | ViewModel, domain | repository, data, Room |
 | ViewModel | use cases, domain | Android View, data |
 | Use case | repository, domain | UI, ViewModel |
-| Domain | ничего (чистая Java) | Android, Room |
+| Domain | nothing (plain Java) | Android, Room |
 | Repository / data | domain, Room | UI, ViewModel |
 
-## Соглашения
+## Conventions
 
-- Доменные модели неизменяемые: final-поля, проверка в конструкторе, static `create(...)`, неизменяемые списки.
-- Ошибки валидации — через `Listener.onFailed(String)`; логирование `Log.w/e` с `TAG` класса.
-- Время (`now`) передаётся снаружи, чтобы расчёт статуса был тестируемым.
-- Тесты: JUnit4 в `app/src/test/java/com/example/keepthem/`, на устройстве — `androidTest`.
+- A ViewModel gets its dependencies through the constructor (`LiveData` from the repository, `LongSupplier` clock) and is created by `ViewModelFactory` from `AppContainer` (ADR-11).
+- Domain models are immutable: final fields, validation in the constructor, static `create(...)`, immutable lists.
+- Validation errors go through `Listener.onFailed(String)`; logging via `Log.w/e` with the class `TAG`.
+- Time (`now`) is passed in from outside so status calculation is testable.
+- Tests: JUnit4 in `app/src/test/java/com/example/keepthem/`, on device — `androidTest`.
 
-## Команды
+## Commands
 
 ```bash
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
-./gradlew :app:connectedDebugAndroidTest   # телефон через adb
+./gradlew :app:connectedDebugAndroidTest   # phone via adb
 ./gradlew :app:lintDebug
 ```

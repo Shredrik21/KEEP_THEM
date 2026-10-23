@@ -1,54 +1,54 @@
-# Фаза 0 — Зелёная сборка и гигиена
+# Phase 0 — Green build and hygiene
 
-**Статус:** ✅ · **Размер:** S · **Команда:** `/orch-fix-defect` · **Начата:** 2026-10-23 · **Закрыта:** 2026-10-23
+**Status:** ✅ · **Size:** S · **Command:** `/orch-fix-defect` · **Started:** 2026-10-23 · **Closed:** 2026-10-23
 
-## Цель
-Проект собирается, есть система контекста для работы по фазам.
+## Goal
+The project builds; there is a context system for working in phases.
 
-## До старта
-0b: разработчик разобрал и закоммитил незакоммиченный рефакторинг (часть файлов переписать/удалить).
+## Before start
+0b: the developer sorted out and committed the uncommitted refactoring (some files rewritten/deleted).
 
-## Объём
-- [x] 0a: корневой `CLAUDE.md` (манифест, правило «Claude не коммитит», импорт `@docs/STATUS.md`)
-- [x] 0a: каркас `docs/` — сделан 2026-10-23
-- [x] 0a: карточки модулей `docs/modules/*.md` — сделаны 2026-10-23
-- [x] 0a: правки по ревью спецификации (ADR-8, правило обновления docs) — 2026-10-23
-- [x] 0b: после чистки рефакторинга заново сверить карточки модулей с кодом
-- [x] 0b: исправить `R.id.recycler_view_contacts` → `contacts_recycler_view` (`ContactsActivity.onCreate`)
-- [x] 0b: убрать дубль material 1.9.0, объявить `androidx.cardview` в `libs.versions.toml`
-- [x] 0b: вернуть https `distributionUrl` в `gradle-wrapper.properties`
+## Scope
+- [x] 0a: root `CLAUDE.md` (manifest, "Claude does not commit" rule, imports `@docs/STATUS.md`)
+- [x] 0a: `docs/` skeleton — done 2026-10-23
+- [x] 0a: module cards `docs/modules/*.md` — done 2026-10-23
+- [x] 0a: spec review fixes (ADR-8, docs update rule) — 2026-10-23
+- [x] 0b: after the refactoring cleanup, re-check module cards against code
+- [x] 0b: fix `R.id.recycler_view_contacts` → `contacts_recycler_view` (`ContactsActivity.onCreate`)
+- [x] 0b: remove duplicate material 1.9.0, declare `androidx.cardview` in `libs.versions.toml`
+- [x] 0b: restore https `distributionUrl` in `gradle-wrapper.properties`
 
-## Вне объёма
-- Остальные проблемы карточек (потоки репозитория, destructive migration, тесты) — фазы 1–3.
+## Out of scope
+- Other card problems (repository threading, destructive migration, tests) — phases 1–3.
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| `docs/`, корневой `CLAUDE.md` | 0a: система контекста |
-| [screen-contacts](../modules/screen-contacts.md) | 0b: id `RecyclerView` в `ContactsActivity.onCreate` |
+| `docs/`, root `CLAUDE.md` | 0a: context system |
+| [screen-contacts](../modules/screen-contacts.md) | 0b: `RecyclerView` id in `ContactsActivity.onCreate` |
 | [LIBRARIES.md](../LIBRARIES.md) | 0b: `libs.versions.toml`, `gradle-wrapper.properties` |
 
-## Тесты
+## Tests
 `./gradlew :app:assembleDebug`
 
-В 0b роль падающего теста для `/orch-fix-defect` играет упавший `assembleDebug`: он красный до исправления и должен стать зелёным после.
+In 0b the failing `assembleDebug` plays the failing test for `/orch-fix-defect`: red before the fix, green after.
 
-## Критерии готовности (DoD)
-- [x] Команда проверки зелёная
-- [x] STATUS.md: фаза ✅, запись в журнале
-- [x] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [x] Новые решения записаны в DECISIONS.md
-- [x] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [x] Check command is green
+- [x] STATUS.md: phase ✅, journal entry
+- [x] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [x] New decisions recorded in DECISIONS.md
+- [x] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 0b. Read docs/phases/phase-0.md. /orch-fix-defect fix the build break and the Gradle hygiene items from the phase card. Do not commit.
 ```
 
-## Итоги фазы
-- `./gradlew :app:assembleDebug :app:testDebugUnitTest` зелёные (2026-10-23).
+## Phase results
+- `./gradlew :app:assembleDebug :app:testDebugUnitTest` green (2026-10-23).
 - `ContactsActivity.onCreate`: `R.id.contacts_recycler_view`.
-- `app/build.gradle`: убран `material:1.9.0`, добавлен `libs.cardview` (1.0.0 в `libs.versions.toml`).
-- `gradle-wrapper.properties`: https `distributionUrl` и `networkTimeout=60000` — с умолчанием 10 с wrapper не успевал скачать дистрибутив.
-- Все 12 карточек сверены с кодом после чистки; `screen-contacts` ⛔ → 🟡.
-- Новых ADR нет: правки следуют карточке фазы.
+- `app/build.gradle`: removed `material:1.9.0`, added `libs.cardview` (1.0.0 in `libs.versions.toml`).
+- `gradle-wrapper.properties`: https `distributionUrl` and `networkTimeout=60000` — with the default 10 s the wrapper could not download the distribution.
+- All 12 cards checked against code after the cleanup; `screen-contacts` ⛔ → 🟡.
+- No new ADRs: the changes follow the phase card.

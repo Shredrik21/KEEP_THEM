@@ -1,46 +1,47 @@
-# Фаза 2 — Фундамент MVVM и DI
+# Phase 2 — MVVM and DI foundation
 
-**Статус:** ⬜ · **Размер:** M · **Команда:** `/orch-refine-code` · **Начата:** — · **Закрыта:** —
+**Status:** ⬜ · **Size:** M · **Command:** `/orch-refine-code` · **Started:** — · **Closed:** —
 
-## Цель
-Главный экран и список контактов работают на реальных данных.
+## Goal
+The main screen and the contact list work on real data.
 
-## До старта
-Фаза 1 закрыта (тесты защищают рефакторинг).
+## Before start
+Phase 1 closed (tests protect the refactoring).
 
-## Объём
-- [ ] `AppContainer` вместо static-полей в `KEEP_THEM_APP`
+## Scope
+- [ ] `AppContainer` instead of static fields in `KEEP_THEM_APP`
 - [ ] `ContactDao.observeAll(): LiveData`, `repository.observeAll()`
-- [ ] `MainViewModel`: счётчики по `ConnectionStatus` вместо 15/16/13/1
-- [ ] `ContactsViewModel` + `ContactAdapter` на ListAdapter/DiffUtil
+- [ ] `MainViewModel`: counters by `ConnectionStatus` instead of 15/16/13/1
+- [ ] `ContactsViewModel` + `ContactAdapter` on ListAdapter/DiffUtil
 
-## Вне объёма
-- <!-- уточнить в начале фазы -->
+## Out of scope
+- <!-- clarify at the start of the phase -->
 
-## Затрагиваемые файлы и модули
-| Модуль | Что меняется |
+## Affected files and modules
+| Module | What changes |
 |---|---|
-| [app](../modules/app.md) | статика → `AppContainer` (новый модуль `di`) |
+| [app](../modules/app.md) | statics → `AppContainer` (new module `di`) |
 | [contact-data](../modules/contact-data.md) | `ContactDao.observeAll()` |
-| [repository](../modules/repository.md) | `observeAll()` через `LiveData` |
-| [screen-main](../modules/screen-main.md) | `MainViewModel`, счётчики из БД |
-| [screen-contacts](../modules/screen-contacts.md) | `ContactsViewModel`, `ContactAdapter` на `ListAdapter` |
-| [actions](../modules/actions.md) | частично заменяется use case'ами (уточнить в начале фазы) |
+| [repository](../modules/repository.md) | `observeAll()` via `LiveData` |
+| [screen-main](../modules/screen-main.md) | `MainViewModel`, counters from DB |
+| [screen-contacts](../modules/screen-contacts.md) | `ContactsViewModel`, `ContactAdapter` on `ListAdapter` |
+| [actions](../modules/actions.md) | partly replaced by use cases (clarify at the start of the phase) |
 
-## Тесты
-ViewModel-тесты через `InstantTaskExecutorRule`, фиксированный `now`
+## Tests
+ViewModel tests with `InstantTaskExecutorRule`, fixed `now`
 
-## Критерии готовности (DoD)
-- [ ] Команда проверки зелёная
-- [ ] STATUS.md: фаза ✅, запись в журнале
-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
-- [ ] Новые решения записаны в DECISIONS.md
-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
+## Definition of Done (DoD)
+- [ ] Check command is green
+- [ ] STATUS.md: phase ✅, journal entry (Librarian)
+- [ ] Cards of affected modules (`docs/modules/*.md`) checked against code, rows in MODULES.md current (`/sync-docs`)
+- [ ] New decisions recorded in DECISIONS.md
+- [ ] UI decisions recorded in `docs/design/ui-registry.md`
+- [ ] Changes wait for the developer's commit (Claude does not commit)
 
-## Стартовый промпт
+## Start prompt
 ```
 Phase 2. Read docs/phases/phase-2.md and docs/ARCHITECTURE.md. /orch-refine-code introduce AppContainer + ViewModels. New ViewModels are new code: write their tests first.
 ```
 
-## Итоги фазы
-<!-- Заполняется в конце фазы. -->
+## Phase results
+<!-- Filled in at the end of the phase. -->

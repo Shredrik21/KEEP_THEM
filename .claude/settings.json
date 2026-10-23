@@ -1,4 +1,7 @@
 {
+  "env": {
+    "GJF_AOSP": "1"
+  },
   "hooks": {
     "Stop": [
       {
