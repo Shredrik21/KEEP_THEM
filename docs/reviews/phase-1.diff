@@ -1,0 +1,1056 @@
+diff --git a/app/src/main/java/com/example/keepthem/actions/contact/ContactInputValidator.java b/app/src/main/java/com/example/keepthem/actions/contact/ContactInputValidator.java
+new file mode 100644
+index 0000000..b9e82a7
+--- /dev/null
++++ b/app/src/main/java/com/example/keepthem/actions/contact/ContactInputValidator.java
+@@ -0,0 +1,37 @@
++package com.example.keepthem.actions.contact;
++
++import com.example.keepthem.backend.contact.domain.ContactRules;
++
++/** Checks raw "add contact" form input against {@link ContactRules}. Pure Java, no Android calls. */
++public final class ContactInputValidator {
++
++    public static final String NAME_ERROR = "Incorrect name input!";
++    public static final String THRESHOLD_DAYS_ERROR = "Incorrect threshold days input!";
++
++    private ContactInputValidator() {}
++
++    /** @return an error message, or {@code null} when the input is valid. */
++    public static String validate(String name, String thresholdDays) {
++        if (!isValidName(name)) return NAME_ERROR;
++        if (!isValidThresholdDays(thresholdDays)) return THRESHOLD_DAYS_ERROR;
++        return null;
++    }
++
++    private static boolean isValidName(String name) {
++        return name != null
++                && !name.isBlank()
++                && name.length() >= ContactRules.NAME_MIN_LENGTH
++                && name.length() <= ContactRules.NAME_MAX_LENGTH;
++    }
++
++    private static boolean isValidThresholdDays(String thresholdDays) {
++        if (thresholdDays == null || thresholdDays.isBlank()) return false;
++        int value;
++        try {
++            value = Integer.parseInt(thresholdDays);
++        } catch (NumberFormatException e) {
++            return false;
++        }
++        return value >= ContactRules.THRESHOLD_DAYS_MIN && value <= ContactRules.THRESHOLD_DAYS_MAX;
++    }
++}
+diff --git a/app/src/main/java/com/example/keepthem/actions/contact/CreateContactAction.java b/app/src/main/java/com/example/keepthem/actions/contact/CreateContactAction.java
+index 624b0e5..6938d41 100644
+--- a/app/src/main/java/com/example/keepthem/actions/contact/CreateContactAction.java
++++ b/app/src/main/java/com/example/keepthem/actions/contact/CreateContactAction.java
+@@ -4,7 +4,6 @@ import android.util.Log;
+ 
+ import com.example.keepthem.backend.KEEP_THEM_APP;
+ import com.example.keepthem.backend.contact.domain.Contact;
+-import com.example.keepthem.backend.contact.domain.ContactRules;
+ import com.example.keepthem.backend.repository.ContactRepository;
+ 
+ public class CreateContactAction {
+@@ -15,8 +14,6 @@ public class CreateContactAction {
+     }
+ 
+     private static final String LOG_TAG = CreateContactAction.class.toString();
+-    private static final String NAME_ERROR = "Incorrect name input!";
+-    private static final String THRESHOLD_DAYS_ERROR = "Incorrect threshold days input!";
+     private final String nameInput;
+     private final String thresholdDaysInput;
+     public CreateContactAction(String nameInput, String thresholdDaysInput){
+@@ -24,34 +21,10 @@ public class CreateContactAction {
+         this.thresholdDaysInput = thresholdDaysInput;
+     }
+ 
+-    private String validate(String name, String thresholdDays) {
+-
+-        if(name == null || name.isBlank()) {
+-            Log.w(LOG_TAG, "Name input is empty!");
+-            return NAME_ERROR;
+-        } else if(name.length() < ContactRules.NAME_MIN_LENGTH || name.length() > ContactRules.NAME_MAX_LENGTH) {
+-            Log.w(LOG_TAG, "Illegal name input: name < " + ContactRules.NAME_MIN_LENGTH + " || name > " + ContactRules.NAME_MAX_LENGTH);
+-            return NAME_ERROR;
+-        } if (thresholdDays.isBlank()){
+-            Log.w(LOG_TAG, "Threshold days input is empty!");
+-            return THRESHOLD_DAYS_ERROR;
+-        }
+-        int value;
+-        try {
+-            value = Integer.parseInt(thresholdDays);
+-        } catch (NumberFormatException e){
+-            return THRESHOLD_DAYS_ERROR;
+-        }
+-            if(value < ContactRules.THRESHOLD_DAYS_MIN || value > ContactRules.THRESHOLD_DAYS_MAX) {
+-                Log.w(LOG_TAG, "Illegal thresholdDays input: thresholdDays < " + ContactRules.THRESHOLD_DAYS_MIN + " || thresholdDays > " + ContactRules.THRESHOLD_DAYS_MAX);
+-                return THRESHOLD_DAYS_ERROR;
+-            }
+-            return null;
+-    }
+-
+     public void execute(Listener listener){
+-        String error = validate(nameInput, thresholdDaysInput);
++        String error = ContactInputValidator.validate(nameInput, thresholdDaysInput);
+         if(error != null){
++            Log.w(LOG_TAG, "Invalid contact input: " + error);
+             listener.onFailed(error);
+             return;
+         }
+diff --git a/app/src/main/java/com/example/keepthem/backend/repository/ContactRepository.java b/app/src/main/java/com/example/keepthem/backend/repository/ContactRepository.java
+index fca39d5..ceccd83 100644
+--- a/app/src/main/java/com/example/keepthem/backend/repository/ContactRepository.java
++++ b/app/src/main/java/com/example/keepthem/backend/repository/ContactRepository.java
+@@ -1,6 +1,5 @@
+ package com.example.keepthem.backend.repository;
+ 
+-import android.content.Context;
+ import android.os.Handler;
+ import android.os.Looper;
+ 
+@@ -28,18 +27,24 @@ public class ContactRepository {
+     }
+     private final ContactDao contactDao;
+     private final ExecutorService io;
+-    private final Handler main = new Handler(Looper.getMainLooper());
++    private final Executor main;
+ 
+     public ContactRepository(ContactDao contactDao, ExecutorService io) {
++        this(contactDao, io, new Handler(Looper.getMainLooper())::post);
++    }
++
++    ContactRepository(ContactDao contactDao, ExecutorService io, Executor main) {
+         this.contactDao = contactDao;
+         this.io = io;
++        this.main = main;
+     }
+     public void getAllContacts(CallbackRead<List<Contact>> callback){
+         io.execute(() -> {
+             try{
+-                callback.onResult(mapAll(contactDao.getAllContacts()));
++                List<Contact> contacts = mapAll(contactDao.getAllContacts());
++                main.execute(() -> callback.onResult(contacts));
+             } catch (Exception e){
+-                main.post(() -> callback.onError(e));
++                main.execute(() -> callback.onError(e));
+             }
+         });
+     }
+@@ -48,9 +53,10 @@ public class ContactRepository {
+         io.execute(() -> {
+             try{
+                 ContactEntity entity = contactDao.getContactById(id);
+-                callback.onResult(entity == null ? null : ContactMapper.toDomain(entity));
++                Contact contact = entity == null ? null : ContactMapper.toDomain(entity);
++                main.execute(() -> callback.onResult(contact));
+             } catch(Exception e){
+-                main.post(() -> callback.onError(e));
++                main.execute(() -> callback.onError(e));
+             }
+         });
+     }
+@@ -66,7 +72,7 @@ public class ContactRepository {
+     }
+ 
+     public void deleteContact(Contact contact, CallbackWrite callback) {
+-        io.execute(() -> deleteContactById(contact.getId(), callback));
++        deleteContactById(contact.getId(), callback);
+     }
+     public void deleteContactById(UUID id, CallbackWrite callback) {
+         io.execute(() -> runWrite(() -> contactDao.deleteContactById(id), callback));
+@@ -75,15 +81,15 @@ public class ContactRepository {
+     private void runWrite(Runnable work, CallbackWrite callback){
+         try{
+             work.run();
+-            main.post(callback::onSuccess);
++            main.execute(callback::onSuccess);
+         } catch(Exception e){
+-            main.post(() -> callback.onError(e));
++            main.execute(() -> callback.onError(e));
+         }
+     }
+ 
+     private List<Contact> mapAll(List<ContactEntity> entities){
+         List<Contact> result = new ArrayList<>();
+-        if(entities == null) return null;
++        if(entities == null) return result;
+         for(ContactEntity entity : entities) result.add(ContactMapper.toDomain(entity));
+         return result;
+     }
+diff --git a/app/src/test/java/com/example/keepthem/actions/contact/ContactInputValidatorTest.java b/app/src/test/java/com/example/keepthem/actions/contact/ContactInputValidatorTest.java
+new file mode 100644
+index 0000000..21ddf94
+--- /dev/null
++++ b/app/src/test/java/com/example/keepthem/actions/contact/ContactInputValidatorTest.java
+@@ -0,0 +1,95 @@
++package com.example.keepthem.actions.contact;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNull;
++
++import com.example.keepthem.backend.contact.domain.ContactRules;
++import org.junit.Test;
++
++public class ContactInputValidatorTest {
++
++    private static final String VALID_NAME = "Anna";
++    private static final String VALID_DAYS = "7";
++
++    @Test
++    public void validInput_returnsNoError() {
++        assertNull(ContactInputValidator.validate(VALID_NAME, VALID_DAYS));
++    }
++
++    @Test
++    public void nullName_returnsNameError() {
++        assertEquals(
++                ContactInputValidator.NAME_ERROR, ContactInputValidator.validate(null, VALID_DAYS));
++    }
++
++    @Test
++    public void blankName_returnsNameError() {
++        assertEquals(
++                ContactInputValidator.NAME_ERROR, ContactInputValidator.validate("   ", VALID_DAYS));
++    }
++
++    @Test
++    public void nameShorterThanMin_returnsNameError() {
++        String name = "a".repeat(ContactRules.NAME_MIN_LENGTH - 1);
++        assertEquals(
++                ContactInputValidator.NAME_ERROR, ContactInputValidator.validate(name, VALID_DAYS));
++    }
++
++    @Test
++    public void nameLongerThanMax_returnsNameError() {
++        String name = "a".repeat(ContactRules.NAME_MAX_LENGTH + 1);
++        assertEquals(
++                ContactInputValidator.NAME_ERROR, ContactInputValidator.validate(name, VALID_DAYS));
++    }
++
++    @Test
++    public void nameAtMinAndMaxLength_isAccepted() {
++        assertNull(
++                ContactInputValidator.validate("a".repeat(ContactRules.NAME_MIN_LENGTH), VALID_DAYS));
++        assertNull(
++                ContactInputValidator.validate("a".repeat(ContactRules.NAME_MAX_LENGTH), VALID_DAYS));
++    }
++
++    @Test
++    public void nullThresholdDays_returnsThresholdError() {
++        assertEquals(
++                ContactInputValidator.THRESHOLD_DAYS_ERROR,
++                ContactInputValidator.validate(VALID_NAME, null));
++    }
++
++    @Test
++    public void blankThresholdDays_returnsThresholdError() {
++        assertEquals(
++                ContactInputValidator.THRESHOLD_DAYS_ERROR,
++                ContactInputValidator.validate(VALID_NAME, " "));
++    }
++
++    @Test
++    public void nonNumericThresholdDays_returnsThresholdError() {
++        assertEquals(
++                ContactInputValidator.THRESHOLD_DAYS_ERROR,
++                ContactInputValidator.validate(VALID_NAME, "seven"));
++    }
++
++    @Test
++    public void thresholdDaysOutOfRange_returnsThresholdError() {
++        String belowMin = String.valueOf(ContactRules.THRESHOLD_DAYS_MIN - 1);
++        String aboveMax = String.valueOf(ContactRules.THRESHOLD_DAYS_MAX + 1);
++        assertEquals(
++                ContactInputValidator.THRESHOLD_DAYS_ERROR,
++                ContactInputValidator.validate(VALID_NAME, belowMin));
++        assertEquals(
++                ContactInputValidator.THRESHOLD_DAYS_ERROR,
++                ContactInputValidator.validate(VALID_NAME, aboveMax));
++    }
++
++    @Test
++    public void thresholdDaysAtMinAndMax_isAccepted() {
++        assertNull(
++                ContactInputValidator.validate(
++                        VALID_NAME, String.valueOf(ContactRules.THRESHOLD_DAYS_MIN)));
++        assertNull(
++                ContactInputValidator.validate(
++                        VALID_NAME, String.valueOf(ContactRules.THRESHOLD_DAYS_MAX)));
++    }
++}
+diff --git a/app/src/test/java/com/example/keepthem/backend/contact/data/ContactMapperTest.java b/app/src/test/java/com/example/keepthem/backend/contact/data/ContactMapperTest.java
+new file mode 100644
+index 0000000..7d9dfb6
+--- /dev/null
++++ b/app/src/test/java/com/example/keepthem/backend/contact/data/ContactMapperTest.java
+@@ -0,0 +1,61 @@
++package com.example.keepthem.backend.contact.data;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertTrue;
++
++import com.example.keepthem.backend.contact.domain.Contact;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++import org.junit.Test;
++
++public class ContactMapperTest {
++
++    @Test
++    public void toEntity_copiesAllFields() {
++        Contact contact = new Contact(UUID.randomUUID(), "Anna", 7, 123L, List.of("call"));
++
++        ContactEntity entity = ContactMapper.toEntity(contact);
++
++        assertEquals(contact.getId(), entity.id);
++        assertEquals("Anna", entity.name);
++        assertEquals(7, entity.thresholdDays);
++        assertEquals(123L, entity.lastInteraction);
++        assertEquals(List.of("call"), entity.interactionHistory);
++    }
++
++    @Test
++    public void roundTrip_preservesContact() {
++        Contact contact = new Contact(UUID.randomUUID(), "Boris", 30, 456L, List.of("a", "b"));
++
++        Contact restored = ContactMapper.toDomain(ContactMapper.toEntity(contact));
++
++        assertEquals(contact.getId(), restored.getId());
++        assertEquals(contact.getName(), restored.getName());
++        assertEquals(contact.getThresholdDays(), restored.getThresholdDays());
++        assertEquals(contact.getLastInteraction(), restored.getLastInteraction());
++        assertEquals(contact.getInteractionHistory(), restored.getInteractionHistory());
++    }
++
++    @Test
++    public void toDomain_treatsNullHistoryAsEmpty() {
++        ContactEntity entity = new ContactEntity();
++        entity.id = UUID.randomUUID();
++        entity.name = "Vera";
++        entity.thresholdDays = 5;
++        entity.interactionHistory = null;
++
++        assertTrue(ContactMapper.toDomain(entity).getInteractionHistory().isEmpty());
++    }
++
++    @Test
++    public void toEntity_historyIsIndependentCopy() {
++        Contact contact =
++                new Contact(UUID.randomUUID(), "Anna", 7, 0L, new ArrayList<>(List.of("call")));
++
++        ContactEntity entity = ContactMapper.toEntity(contact);
++        entity.interactionHistory.add("sms");
++
++        assertEquals(List.of("call"), contact.getInteractionHistory());
++    }
++}
+diff --git a/app/src/test/java/com/example/keepthem/backend/contact/domain/ContactTest.java b/app/src/test/java/com/example/keepthem/backend/contact/domain/ContactTest.java
+new file mode 100644
+index 0000000..ec6c80b
+--- /dev/null
++++ b/app/src/test/java/com/example/keepthem/backend/contact/domain/ContactTest.java
+@@ -0,0 +1,120 @@
++package com.example.keepthem.backend.contact.domain;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNotEquals;
++import static org.junit.Assert.assertNotNull;
++import static org.junit.Assert.assertThrows;
++import static org.junit.Assert.assertTrue;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++import org.junit.Test;
++
++public class ContactTest {
++
++    private static final long DAY_MS = 24L * 60L * 60L * 1000L;
++    private static final int THRESHOLD_DAYS = 10;
++    private static final long LAST = 1_000_000L;
++
++    private static Contact contact() {
++        return new Contact(UUID.randomUUID(), "Anna", THRESHOLD_DAYS, LAST, null);
++    }
++
++    /** Status when {@code percentLeft}% of the threshold is still remaining. */
++    private static ConnectionStatus statusAtPercentLeft(int percentLeft) {
++        long thresholdMs = THRESHOLD_DAYS * DAY_MS;
++        long elapsed = thresholdMs * (100 - percentLeft) / 100;
++        return contact().getConnectionStatus(LAST + elapsed);
++    }
++
++    @Test
++    public void status_isHotRightAfterInteraction() {
++        assertEquals(ConnectionStatus.HOT, contact().getConnectionStatus(LAST));
++    }
++
++    @Test
++    public void status_isHotAtExactly80PercentLeft() {
++        assertEquals(ConnectionStatus.HOT, statusAtPercentLeft(80));
++    }
++
++    @Test
++    public void status_isWarmJustBelow80PercentLeft() {
++        assertEquals(ConnectionStatus.WARM, statusAtPercentLeft(79));
++    }
++
++    @Test
++    public void status_isWarmAtExactly40PercentLeft() {
++        assertEquals(ConnectionStatus.WARM, statusAtPercentLeft(40));
++    }
++
++    @Test
++    public void status_isChillyJustBelow40PercentLeft() {
++        assertEquals(ConnectionStatus.CHILLY, statusAtPercentLeft(39));
++    }
++
++    @Test
++    public void status_isColdWhenThresholdExpired() {
++        assertEquals(ConnectionStatus.COLD, statusAtPercentLeft(0));
++        assertEquals(
++                ConnectionStatus.COLD, contact().getConnectionStatus(LAST + 2 * THRESHOLD_DAYS * DAY_MS));
++    }
++
++    @Test
++    public void status_isChillyOneMillisecondBeforeExpiry() {
++        long now = LAST + THRESHOLD_DAYS * DAY_MS - 1;
++        assertEquals(ConnectionStatus.CHILLY, contact().getConnectionStatus(now));
++    }
++
++    @Test
++    public void constructor_rejectsNullId() {
++        assertThrows(
++                IllegalArgumentException.class,
++                () -> new Contact(null, "Anna", THRESHOLD_DAYS, LAST, null));
++    }
++
++    @Test
++    public void constructor_rejectsBlankName() {
++        assertThrows(
++                IllegalArgumentException.class,
++                () -> new Contact(UUID.randomUUID(), " ", THRESHOLD_DAYS, LAST, null));
++        assertThrows(
++                IllegalArgumentException.class,
++                () -> new Contact(UUID.randomUUID(), null, THRESHOLD_DAYS, LAST, null));
++    }
++
++    @Test
++    public void constructor_rejectsThresholdBelowMin() {
++        assertThrows(
++                IllegalArgumentException.class,
++                () ->
++                        new Contact(
++                                UUID.randomUUID(), "Anna", ContactRules.THRESHOLD_DAYS_MIN - 1, LAST, null));
++    }
++
++    @Test
++    public void constructor_copiesHistoryAndExposesItReadOnly() {
++        List<String> history = new ArrayList<>(List.of("call"));
++        Contact contact = new Contact(UUID.randomUUID(), "Anna", THRESHOLD_DAYS, LAST, history);
++
++        history.add("sms");
++
++        assertEquals(List.of("call"), contact.getInteractionHistory());
++        assertThrows(
++                UnsupportedOperationException.class, () -> contact.getInteractionHistory().add("x"));
++    }
++
++    @Test
++    public void constructor_treatsNullHistoryAsEmpty() {
++        assertTrue(contact().getInteractionHistory().isEmpty());
++    }
++
++    @Test
++    public void create_generatesUniqueIds() {
++        Contact first = Contact.create("Anna", THRESHOLD_DAYS, LAST);
++        Contact second = Contact.create("Anna", THRESHOLD_DAYS, LAST);
++
++        assertNotNull(first.getId());
++        assertNotEquals(first.getId(), second.getId());
++    }
++}
+diff --git a/app/src/test/java/com/example/keepthem/backend/database/RoomTypeConverterTest.java b/app/src/test/java/com/example/keepthem/backend/database/RoomTypeConverterTest.java
+new file mode 100644
+index 0000000..64cfa3e
+--- /dev/null
++++ b/app/src/test/java/com/example/keepthem/backend/database/RoomTypeConverterTest.java
+@@ -0,0 +1,42 @@
++package com.example.keepthem.backend.database;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertTrue;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++import org.junit.Test;
++
++public class RoomTypeConverterTest {
++
++    @Test
++    public void stringList_roundTrip() {
++        ArrayList<String> list = new ArrayList<>(List.of("call", "sms", "привет"));
++
++        String json = RoomTypeConverter.fromListToString(list);
++
++        assertEquals(list, RoomTypeConverter.toStringToList(json));
++    }
++
++    @Test
++    public void toStringToList_returnsEmptyListForNullOrEmpty() {
++        assertTrue(RoomTypeConverter.toStringToList(null).isEmpty());
++        assertTrue(RoomTypeConverter.toStringToList("").isEmpty());
++    }
++
++    @Test
++    public void uuid_roundTrip() {
++        UUID id = UUID.randomUUID();
++
++        assertEquals(id, RoomTypeConverter.toStringToUuid(RoomTypeConverter.fromUuidToString(id)));
++    }
++
++    @Test
++    public void uuid_nullAndEmptyMapToNull() {
++        assertNull(RoomTypeConverter.fromUuidToString(null));
++        assertNull(RoomTypeConverter.toStringToUuid(null));
++        assertNull(RoomTypeConverter.toStringToUuid(""));
++    }
++}
+diff --git a/app/src/test/java/com/example/keepthem/backend/repository/ContactRepositoryTest.java b/app/src/test/java/com/example/keepthem/backend/repository/ContactRepositoryTest.java
+new file mode 100644
+index 0000000..88bd4b9
+--- /dev/null
++++ b/app/src/test/java/com/example/keepthem/backend/repository/ContactRepositoryTest.java
+@@ -0,0 +1,221 @@
++package com.example.keepthem.backend.repository;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNotNull;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertTrue;
++
++import com.example.keepthem.backend.contact.data.ContactDao;
++import com.example.keepthem.backend.contact.data.ContactEntity;
++import com.example.keepthem.backend.contact.data.ContactMapper;
++import com.example.keepthem.backend.contact.domain.Contact;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++import java.util.concurrent.AbstractExecutorService;
++import java.util.concurrent.Executor;
++import java.util.concurrent.TimeUnit;
++import org.junit.Before;
++import org.junit.Test;
++
++public class ContactRepositoryTest {
++
++    private FakeContactDao dao;
++    private QueuedExecutor main;
++    private ContactRepository repository;
++
++    @Before
++    public void setUp() {
++        dao = new FakeContactDao();
++        main = new QueuedExecutor();
++        repository = new ContactRepository(dao, new DirectExecutorService(), main);
++    }
++
++    @Test
++    public void getAllContacts_deliversResultOnMainExecutor() {
++        dao.entities.add(ContactMapper.toEntity(Contact.create("Anna", 7, 0L)));
++        List<List<Contact>> results = new ArrayList<>();
++
++        repository.getAllContacts(readCallback(results));
++
++        assertTrue("onResult must not run on the IO thread", results.isEmpty());
++        main.runAll();
++        assertEquals(1, results.size());
++        assertEquals("Anna", results.get(0).get(0).getName());
++    }
++
++    @Test
++    public void getAllContacts_returnsEmptyListWhenDaoReturnsNull() {
++        dao.entities = null;
++        List<List<Contact>> results = new ArrayList<>();
++
++        repository.getAllContacts(readCallback(results));
++        main.runAll();
++
++        assertNotNull(results.get(0));
++        assertTrue(results.get(0).isEmpty());
++    }
++
++    @Test
++    public void getContactById_deliversResultOnMainExecutor() {
++        Contact contact = Contact.create("Boris", 10, 0L);
++        dao.entities.add(ContactMapper.toEntity(contact));
++        List<Contact> results = new ArrayList<>();
++
++        repository.getContactById(contact.getId(), readCallback(results));
++
++        assertTrue("onResult must not run on the IO thread", results.isEmpty());
++        main.runAll();
++        assertEquals(contact.getId(), results.get(0).getId());
++    }
++
++    @Test
++    public void getContactById_deliversNullForUnknownId() {
++        List<Contact> results = new ArrayList<>();
++
++        repository.getContactById(UUID.randomUUID(), readCallback(results));
++        main.runAll();
++
++        assertEquals(1, results.size());
++        assertNull(results.get(0));
++    }
++
++    @Test
++    public void deleteContact_schedulesSingleIoTask() {
++        CountingExecutorService io = new CountingExecutorService();
++        ContactRepository repo = new ContactRepository(dao, io, main);
++        Contact contact = Contact.create("Vera", 3, 0L);
++        dao.entities.add(ContactMapper.toEntity(contact));
++
++        repo.deleteContact(contact, noopWrite());
++
++        assertEquals(1, io.submitted);
++        assertTrue(dao.entities.isEmpty());
++    }
++
++    private static <R> ContactRepository.CallbackRead<R> readCallback(List<R> sink) {
++        return new ContactRepository.CallbackRead<>() {
++            @Override
++            public void onResult(R result) {
++                sink.add(result);
++            }
++
++            @Override
++            public void onError(Exception e) {
++                throw new AssertionError(e);
++            }
++        };
++    }
++
++    private static ContactRepository.CallbackWrite noopWrite() {
++        return new ContactRepository.CallbackWrite() {
++            @Override
++            public void onSuccess() {}
++
++            @Override
++            public void onError(Exception e) {
++                throw new AssertionError(e);
++            }
++        };
++    }
++
++    /** Collects posted tasks so a test can check what runs "on main". */
++    private static final class QueuedExecutor implements Executor {
++        private final List<Runnable> tasks = new ArrayList<>();
++
++        @Override
++        public void execute(Runnable command) {
++            tasks.add(command);
++        }
++
++        void runAll() {
++            List<Runnable> pending = new ArrayList<>(tasks);
++            tasks.clear();
++            for (Runnable task : pending) task.run();
++        }
++    }
++
++    /** Runs IO tasks synchronously on the calling thread. */
++    private static class DirectExecutorService extends AbstractExecutorService {
++        private boolean shutdown;
++
++        @Override
++        public void execute(Runnable command) {
++            command.run();
++        }
++
++        @Override
++        public void shutdown() {
++            shutdown = true;
++        }
++
++        @Override
++        public List<Runnable> shutdownNow() {
++            shutdown = true;
++            return new ArrayList<>();
++        }
++
++        @Override
++        public boolean isShutdown() {
++            return shutdown;
++        }
++
++        @Override
++        public boolean isTerminated() {
++            return shutdown;
++        }
++
++        @Override
++        public boolean awaitTermination(long timeout, TimeUnit unit) {
++            return true;
++        }
++    }
++
++    private static final class CountingExecutorService extends DirectExecutorService {
++        private int submitted;
++
++        @Override
++        public void execute(Runnable command) {
++            submitted++;
++            super.execute(command);
++        }
++    }
++
++    private static final class FakeContactDao implements ContactDao {
++        List<ContactEntity> entities = new ArrayList<>();
++
++        @Override
++        public List<ContactEntity> getAllContacts() {
++            return entities;
++        }
++
++        @Override
++        public ContactEntity getContactById(UUID id) {
++            for (ContactEntity entity : entities) {
++                if (entity.id.equals(id)) return entity;
++            }
++            return null;
++        }
++
++        @Override
++        public void insertContact(ContactEntity contactEntity) {
++            entities.add(contactEntity);
++        }
++
++        @Override
++        public void updateContact(ContactEntity contactEntity) {
++            deleteContactById(contactEntity.id);
++            entities.add(contactEntity);
++        }
++
++        @Override
++        public void deleteContact(ContactEntity contactEntity) {
++            deleteContactById(contactEntity.id);
++        }
++
++        @Override
++        public void deleteContactById(UUID id) {
++            entities.removeIf(entity -> entity.id.equals(id));
++        }
++    }
++}
+diff --git a/docs/CHANGELOG.md b/docs/CHANGELOG.md
+index a3ec73f..429fe93 100644
+--- a/docs/CHANGELOG.md
++++ b/docs/CHANGELOG.md
+@@ -4,3 +4,4 @@
+ 
+ | Дата | Фаза | Что сделано | Кто |
+ |---|---|---|---|
++| 2026-10-23 | — | Составлен план доработки (ROADMAP.md, plan-overview.html) | Claude + Shredrik |
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index 8a8086f..35fc21c 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -13,6 +13,7 @@
+ | [ADR-6](#adr-6) | Контекст: вложенные CLAUDE.md + docs/, без векторной БД | заменено ADR-8 | 2026-10-23 |
+ | [ADR-7](#adr-7) | Одна Activity + Navigation component | предложено | 2026-10-23 |
+ | [ADR-8](#adr-8) | Карточки модулей в docs/modules/ вместо вложенных CLAUDE.md | принято | 2026-10-23 |
++| [ADR-9](#adr-9) | Валидатор ввода в `actions`, main-поток репозитория как `Executor` | принято | 2026-10-23 |
+ 
+ ---
+ 
+@@ -47,3 +48,11 @@
+ **Решение:** одна карточка на модуль в `docs/modules/<модуль>.md` по шаблону `templates/module.md`; статус модуля хранит только `MODULES.md`. Корневой `CLAUDE.md` и `docs/` остаются, векторная БД не нужна (как в ADR-6).
+ **Альтернативы:** вложенные `CLAUDE.md` (ADR-6) — недоступны агентам на ПК и подгружаются только при чтении файлов пакета.
+ **Следствия:** карточки обновляются сразу после правки кода (правило в корневом `CLAUDE.md`); DoD фаз проверяет сверку карточек с кодом. Пересмотреть при > 50k строк кода.
++
++### ADR-9
++**Статус:** принято · **Дата:** 2026-10-23 · **Фаза:** 1
++
++**Контекст:** проверку ввода формы и потоки репозитория нужно покрыть JUnit-тестами без Robolectric и Mockito (новые библиотеки вне объёма фазы 1).
++**Решение:** (1) `ContactInputValidator` живёт в `actions/contact` рядом с `CreateContactAction` и не вызывает Android API (логирует действие). (2) `ContactRepository` доставляет колбэки через `Executor main`; публичный конструктор передаёт `Handler(mainLooper)::post`, package-private конструктор принимает любой `Executor` для тестов.
++**Альтернативы:** валидатор в `contact/domain` (смешал бы разбор строк формы с моделью); Robolectric для `Handler` (новая зависимость, медленные тесты).
++**Следствия:** в фазе 2 валидатор переезжает к ViewModel формы или use case, `Executor main` остаётся точкой подмены в тестах.
+diff --git a/docs/MODULES.md b/docs/MODULES.md
+index fed4478..7cd308d 100644
+--- a/docs/MODULES.md
++++ b/docs/MODULES.md
+@@ -1,16 +1,16 @@
+ # Реестр модулей
+ 
+ > Сводка: что делает модуль, от чего зависит, насколько готов. **Статус модуля хранится только здесь**, карточки его не повторяют. Детали — в `modules/<модуль>.md`.
+-> Корень пакета: `app/src/main/java/com/example/keepthem/`. Сверено с кодом 2026-10-23, фаза 0b (30 Java-файлов после чистки рефакторинга). Легенда: ⬜ заглушка · 🟡 частично · ✅ работает и покрыт тестами · ⛔ сломан · ⏸ отключён (полностью — в корневом `CLAUDE.md`).
++> Корень пакета: `app/src/main/java/com/example/keepthem/`. Сверено с кодом 2026-10-23, фаза 1 (31 Java-файл, 6 тестовых классов). Легенда: ⬜ заглушка · 🟡 частично · ✅ работает и покрыт тестами · ⛔ сломан · ⏸ отключён (полностью — в корневом `CLAUDE.md`).
+ 
+ | Модуль (пакет) | Назначение | Зависит от | Статус | Тесты | След. фаза | Детали |
+ |---|---|---|---|---|---|---|
+-| `backend/contact/domain` | Модель `Contact`, расчёт `ConnectionStatus`, `ContactRules` | — | 🟡 образец | нет | 1 | [contact-domain](modules/contact-domain.md) |
+-| `backend/contact/data` | Room: `ContactEntity`, `ContactDao`, `ContactMapper` | domain | 🟡 | нет | 1 | [contact-data](modules/contact-data.md) |
+-| `backend/repository` | `ContactRepository`, асинхронный доступ | data, domain | 🟡 баги потоков | нет | 1 | [repository](modules/repository.md) |
+-| `backend/database` | Room-база v2, конвертеры | data | 🟡 destructive migration | нет | 1 | [database](modules/database.md) |
++| `backend/contact/domain` | Модель `Contact`, расчёт `ConnectionStatus`, `ContactRules` | — | ✅ | `ContactTest` (13) | 5 | [contact-domain](modules/contact-domain.md) |
++| `backend/contact/data` | Room: `ContactEntity`, `ContactDao`, `ContactMapper` | domain | 🟡 DAO без тестов | `ContactMapperTest` (4) | 2 | [contact-data](modules/contact-data.md) |
++| `backend/repository` | `ContactRepository`, асинхронный доступ | data, domain | ✅ | `ContactRepositoryTest` (5) | 2 | [repository](modules/repository.md) |
++| `backend/database` | Room-база v2, конвертеры | data | 🟡 destructive migration | `RoomTypeConverterTest` (4) | 3 | [database](modules/database.md) |
+ | `backend` (`KEEP_THEM_APP`) | Application, статические геттеры БД/репозитория | database, repository | 🟡 | нет | 2 | [app](modules/app.md) |
+-| `actions` | Клик → действие, создание контакта, навигация | app, repository, domain | 🟡 будет заменён | нет | 1 | [actions](modules/actions.md) |
++| `actions` | Клик → действие, создание контакта, навигация | app, repository, domain | 🟡 будет заменён | `ContactInputValidatorTest` (11) | 2 | [actions](modules/actions.md) |
+ | `frontend/activity_main` | Главный экран | actions, helpers, все экраны | 🟡 счётчики-заглушки | нет | 2 | [screen-main](modules/screen-main.md) |
+ | `frontend/activity_add_contact` | Форма добавления контакта | actions | 🟡 сохраняет в Room | нет | 4 | [screen-add-contact](modules/screen-add-contact.md) |
+ | `frontend/activity_contacts` | Список контактов | domain, helpers | 🟡 собирается, список пуст | нет | 2 | [screen-contacts](modules/screen-contacts.md) |
+diff --git a/docs/STATUS.md b/docs/STATUS.md
+index c868331..1005ec5 100644
+--- a/docs/STATUS.md
++++ b/docs/STATUS.md
+@@ -3,15 +3,15 @@
+ > Единственный источник правды о прогрессе фаз. Обновляется в конце каждой фазы (часть DoD). Статусы модулей — только в `MODULES.md`.
+ > Импортируется в корневой `CLAUDE.md` через `@docs/STATUS.md`, поэтому держим файл коротким (до ~80 строк). В журнале — 5 последних записей, старые переносить в [CHANGELOG.md](CHANGELOG.md).
+ 
+-**Обновлено:** 2026-10-23 · **Текущая фаза:** 1 — корректный слой данных · **Следующий шаг:** коммит фазы 0b разработчиком → старт фазы 1
++**Обновлено:** 2026-10-23 · **Текущая фаза:** 2 — фундамент MVVM и DI · **Следующий шаг:** коммит фазы 1 разработчиком → старт фазы 2
+ 
+ ## Прогресс по фазам
+ 
+ | Фаза | Название | Статус | Карточка | Примечание |
+ |---|---|---|---|---|
+ | 0a | Система контекста (CLAUDE.md, docs/) | ✅ | [phase-0](phases/phase-0.md) | закрыта 2026-10-23 |
+-| 0b | Зелёная сборка и гигиена Gradle | ✅ | [phase-0](phases/phase-0.md) | закрыта 2026-10-23, ждёт коммита |
+-| 1 | Корректный слой данных + первые тесты | ⬜ | [phase-1](phases/phase-1.md) | |
++| 0b | Зелёная сборка и гигиена Gradle | ✅ | [phase-0](phases/phase-0.md) | закрыта 2026-10-23 |
++| 1 | Корректный слой данных + первые тесты | ✅ | [phase-1](phases/phase-1.md) | закрыта 2026-10-23, ждёт коммита |
+ | 2 | Фундамент MVVM и DI | ⬜ | [phase-2](phases/phase-2.md) | |
+ | 3 | Схема v3: история, заметки, каналы | ⬜ | [phase-3](phases/phase-3.md) | |
+ | 4 | Navigation component | ⬜ | [phase-4](phases/phase-4.md) | решение по навигации не подтверждено |
+@@ -22,7 +22,7 @@
+ | 9 | Статистика и настройки | ⬜ | [phase-9](phases/phase-9.md) | |
+ | 10 | Подготовка к релизу | ⬜ | [phase-10](phases/phase-10.md) | публикация и язык решаем здесь |
+ 
+-**Готово:** 2 из 12 · **Цели MVP:** см. [VISION.md](VISION.md#цели-mvp-что-должно-работать)
++**Готово:** 3 из 12 · **Цели MVP:** см. [VISION.md](VISION.md#цели-mvp-что-должно-работать)
+ 
+ ## Сейчас сломано / блокирует
+ 
+@@ -30,9 +30,8 @@
+ 
+ | Проблема | Карточка | Чинится в фазе |
+ |---|---|---|
+-| Колбэки чтения репозитория на IO-потоке | [repository](modules/repository.md) | 1 |
++| Главный экран и список на фиктивных данных | [screen-main](modules/screen-main.md) | 2 |
+ | `fallbackToDestructiveMigration` стирает данные при смене схемы | [database](modules/database.md) | 3 |
+-| Нет настоящих тестов | [MODULES.md](MODULES.md) (колонка «Тесты») | 1 |
+ 
+ ## Открытые вопросы к разработчику
+ 
+@@ -43,8 +42,8 @@
+ 
+ | Дата | Фаза | Что сделано | Кто |
+ |---|---|---|---|
+-| 2026-10-23 | — | Составлен план доработки (ROADMAP.md, plan-overview.html) | Claude + Shredrik |
+ | 2026-10-23 | 0a | Создан каркас спецификации: индекс, разделы, карточки фаз, шаблоны | Claude |
+ | 2026-10-23 | 0a | Описаны 12 модулей в `docs/modules/`, MODULES.md сверен с кодом (domain ✅→🟡: тестов нет) | Claude |
+ | 2026-10-23 | 0a | Правки по ревью: ADR-8 (карточки вместо вложенных CLAUDE.md), правило обновлять docs сразу после правки кода, шаблон `module.md` | Claude |
+ | 2026-10-23 | 0b | `assembleDebug` зелёный: исправлен id RecyclerView, убран дубль material, объявлен cardview, wrapper по https; 12 карточек сверены после чистки | Claude |
++| 2026-10-23 | 1 | Потоки `ContactRepository` исправлены, `ContactInputValidator`, ADR-9; 38 JUnit-тестов зелёные | Claude |
+diff --git a/docs/modules/actions.md b/docs/modules/actions.md
+index 7bfad02..267c529 100644
+--- a/docs/modules/actions.md
++++ b/docs/modules/actions.md
+@@ -2,8 +2,9 @@
+ 
+ **Пакеты:** `actions/` (от `app/src/main/java/com/example/keepthem/`)
+ **Назначение:** действия по клику и создание контакта.
+-**Файлы:** `Action`, `ActionBinder` (вешает `Action` на клик), `contact/CreateContactAction` (валидация + сохранение), `navigation/OpenActivityAction`, `OpenFragmentAction`, `FragmentBackAction`.
++**Файлы:** `Action`, `ActionBinder` (вешает `Action` на клик), `contact/CreateContactAction` (сохранение), `contact/ContactInputValidator` (проверка ввода формы по `ContactRules`, чистая Java), `navigation/OpenActivityAction`, `OpenFragmentAction`, `FragmentBackAction`.
+ **Зависимости:** KEEP_THEM_APP, repository, contact/domain; androidx.fragment, appcompat.
+-**Проблемы:** `CreateContactAction` не реализует `Action` (свой `Listener`); при `thresholdDays == null` NPE; сообщения смешаны EN/RU и не в `strings.xml`.
++**Тесты:** `ContactInputValidatorTest` (11): null/пустые поля, границы длины имени и лимита дней, нечисловой ввод.
++**Проблемы:** `CreateContactAction` не реализует `Action` (свой `Listener`) и не покрыт тестами (зовёт статический `KEEP_THEM_APP`); сообщения смешаны EN/RU и не в `strings.xml`.
+ **Планы:** фаза 2 — use cases; фаза 4 — навигационные действия удаляются (Navigation component).
+-**Сверено с кодом:** 2026-10-23, фаза 0b (после чистки рефакторинга). Статус — в [MODULES.md](../MODULES.md).
++**Сверено с кодом:** 2026-10-23, фаза 1. Статус — в [MODULES.md](../MODULES.md).
+diff --git a/docs/modules/contact-data.md b/docs/modules/contact-data.md
+index 5944842..9db999d 100644
+--- a/docs/modules/contact-data.md
++++ b/docs/modules/contact-data.md
+@@ -4,6 +4,7 @@
+ **Назначение:** хранение контактов в Room.
+ **Файлы:** `ContactEntity` (таблица `contacts`), `ContactDao`, `ContactMapper`.
+ **Зависимости:** contact/domain; Room.
+-**Проблемы:** поле `interactionHistory` лежит в колонке `interaction_checker`; история — JSON-список строк; `toDomain` без null-проверки; DAO синхронный, без `LiveData`.
++**Проблемы:** поле `interactionHistory` лежит в колонке `interaction_checker`; история — JSON-список строк; `toDomain` без null-проверки самой сущности; DAO синхронный, без `LiveData`.
++**Тесты:** `ContactMapperTest` (4): поля, круговое преобразование, null-история, независимая копия. DAO не тестируется (нужен инструментальный тест).
+ **Планы:** фаза 2 — `observeAll(): LiveData`; фаза 3 — история в отдельной таблице `interactions`.
+-**Сверено с кодом:** 2026-10-23, фаза 0b (после чистки рефакторинга). Статус — в [MODULES.md](../MODULES.md).
++**Сверено с кодом:** 2026-10-23, фаза 1. Статус — в [MODULES.md](../MODULES.md).
+diff --git a/docs/modules/contact-domain.md b/docs/modules/contact-domain.md
+index bbcb44d..c63021f 100644
+--- a/docs/modules/contact-domain.md
++++ b/docs/modules/contact-domain.md
+@@ -6,5 +6,6 @@
+ **Зависимости:** нет (чистая Java).
+ **Как работает:** `getConnectionStatus(now)` по остатку лимита: ≥80% HOT, ≥40% WARM, >0 CHILLY, иначе COLD. Объект неизменяемый, `create(...)` генерирует UUID.
+ **Проблемы:** конструктор не проверяет верхнюю границу лимита и длину имени; TODO про каналы VK/звонки/Telegram.
+-**Планы:** фаза 1 — unit-тесты границ статуса и валидации.
+-**Сверено с кодом:** 2026-10-23, фаза 0b (после чистки рефакторинга). Статус — в [MODULES.md](../MODULES.md).
++**Тесты:** `ContactTest` (13): границы 80/40/0 %, конструктор, копия истории, уникальный UUID.
++**Планы:** проверка верхних границ в конструкторе — при работе над формой контакта (фаза 5).
++**Сверено с кодом:** 2026-10-23, фаза 1. Статус — в [MODULES.md](../MODULES.md).
+diff --git a/docs/modules/database.md b/docs/modules/database.md
+index 0380ad5..55e3322 100644
+--- a/docs/modules/database.md
++++ b/docs/modules/database.md
+@@ -5,5 +5,6 @@
+ **Файлы:** `KEEP_THEM_DATABASE` (v2, сущность только `ContactEntity`), `RoomTypeConverter` (список ↔ JSON через Gson, UUID ↔ String).
+ **Зависимости:** contact/data; Room, Gson.
+ **Проблемы:** `fallbackToDestructiveMigration()` стирает данные (TODO от 26.08.2026); схема не экспортируется; поле `instance` публичное; конвертер UUID при ошибке возвращает null для `@NonNull` ключа; `NoteDao` не зарегистрирован.
++**Тесты:** `RoomTypeConverterTest` (4): список ↔ JSON, null/пустая строка, UUID ↔ String. Ветка «невалидный UUID» не тестируется на JVM: она вызывает `android.util.Log`.
+ **Планы:** фаза 3 — схема v3, ручная миграция, `exportSchema`.
+-**Сверено с кодом:** 2026-10-23, фаза 0b (после чистки рефакторинга). Статус — в [MODULES.md](../MODULES.md).
++**Сверено с кодом:** 2026-10-23, фаза 1. Статус — в [MODULES.md](../MODULES.md).
+diff --git a/docs/modules/repository.md b/docs/modules/repository.md
+index 808ac97..8a9ef99 100644
+--- a/docs/modules/repository.md
++++ b/docs/modules/repository.md
+@@ -3,8 +3,10 @@
+ **Пакеты:** `backend/repository/` (от `app/src/main/java/com/example/keepthem/`)
+ **Назначение:** асинхронный доступ к контактам: DAO на однопоточном executor, результат через колбэки.
+ **Файлы:** `ContactRepository` (`CallbackRead<R>`, `CallbackWrite`).
+-**Зависимости:** contact/data, contact/domain; Android `Handler`.
++**Зависимости:** contact/data, contact/domain; Android `Handler` (через `Executor main`).
++**Как работает:** DAO вызывается на `io`, все колбэки (`onResult`, `onSuccess`, `onError`) идут через `Executor main` — в приложении это `Handler(mainLooper)::post`. Package-private конструктор с `Executor main` нужен для JVM-тестов (ADR-9). `getAllContacts` при null от DAO отдаёт пустой список.
+ **Используется:** только `insertContact` (из `CreateContactAction`).
+-**Проблемы:** `getAllContacts`/`getContactById` зовут `onResult` на фоновом потоке, ошибки — на главном; `deleteContact` дважды ставит задачу; `mapAll` возвращает null вместо пустого списка; лишние импорты `Context`, `Executor`.
+-**Планы:** фаза 1 — починить потоки; фаза 2 — чтение через `LiveData`.
+-**Сверено с кодом:** 2026-10-23, фаза 0b (после чистки рефакторинга). Статус — в [MODULES.md](../MODULES.md).
++**Тесты:** `ContactRepositoryTest` (5): колбэки чтения через main, пустой список, null для неизвестного id, одна IO-задача в `deleteContact`.
++**Проблемы:** нет известных; чтение без `LiveData`, UI сам подписывается на колбэки.
++**Планы:** фаза 2 — чтение через `LiveData`.
++**Сверено с кодом:** 2026-10-23, фаза 1. Статус — в [MODULES.md](../MODULES.md).
+diff --git a/docs/phases/phase-1-brief.md b/docs/phases/phase-1-brief.md
+new file mode 100644
+index 0000000..de69c92
+--- /dev/null
++++ b/docs/phases/phase-1-brief.md
+@@ -0,0 +1,32 @@
++# Постановка: фаза 1 — корректный слой данных и первые тесты
++
++**Где работать:** ПК разработчика, папка `C:\Users\asusV\ClaudeBase\ClaudeProjects\ShredrikWorkspace\KEEP_THEM`.
++**Перед стартом:** изменения фазы 0b закоммичены разработчиком, `git status` чистый.
++**Команда:** `/orch-fix-defect` (если недоступна — вручную по «Объёму» и DoD, сообщить разработчику).
++
++## Цель
++Репозиторий не роняет UI, ключевые правила домена покрыты JUnit-тестами.
++
++## Шаги
++1. Прочитать `CLAUDE.md`, `docs/STATUS.md`, `docs/phases/phase-1.md`, карточки: repository, actions, contact-domain, contact-data, database.
++2. `ContactRepository`: `onResult` у `getAllContacts`/`getContactById` — на main-поток (через существующий `Handler`).
++3. `deleteContact`: убрать вложенный `io.execute`.
++4. `mapAll`: пустой список вместо null; убрать лишние импорты `Context`, `Executor`.
++5. `CreateContactAction`: null-проверка `thresholdDays`; вынести проверку ввода в новый `ContactInputValidator` (пакет actions).
++6. JUnit (`app/src/test/`): границы статуса 80/40/0 %, конструктор `Contact`, `ContactInputValidator`, `ContactMapper`, `RoomTypeConverter` (~25 тестов).
++7. `./gradlew :app:assembleDebug` и `./gradlew :app:testDebugUnitTest` — зелёные.
++8. `/sync-docs`: карточки 5 модулей, строки MODULES.md (колонка «Тесты»), ADR в DECISIONS.md, если был выбор (например, где живёт валидатор).
++9. STATUS.md: фаза 1 ✅, запись в журнале; заполнить «Итоги фазы» в phase-1.md.
++
++## Вне объёма
++LiveData/ViewModel (фаза 2), миграции и `fallbackToDestructiveMigration` (фаза 3), правки UI и навигации, новые библиотеки (кроме JUnit, если его нет).
++
++## Критерии готовности (DoD)
++- [ ] assembleDebug и testDebugUnitTest зелёные, ~25 тестов
++- [ ] STATUS.md: фаза ✅, запись в журнале
++- [ ] Карточки модулей и MODULES.md сверены (`/sync-docs`)
++- [ ] Новые решения — в DECISIONS.md
++- [ ] Claude не коммитит: в конце показать `git diff --stat` и список изменённых docs
++
++## Отчёт в конце
++Список изменённых файлов, число тестов и результат команд, что не сделано и почему.
+diff --git a/docs/phases/phase-1.md b/docs/phases/phase-1.md
+index 0bc6330..b5a1cd4 100644
+--- a/docs/phases/phase-1.md
++++ b/docs/phases/phase-1.md
+@@ -1,6 +1,6 @@
+ # Фаза 1 — Корректный слой данных и первые тесты
+ 
+-**Статус:** ⬜ · **Размер:** S · **Команда:** `/orch-fix-defect` · **Начата:** — · **Закрыта:** —
++**Статус:** ✅ · **Размер:** S · **Команда:** `/orch-fix-defect` · **Начата:** 2026-10-23 · **Закрыта:** 2026-10-23
+ 
+ ## Цель
+ Репозиторий не роняет UI, ключевые правила домена покрыты тестами.
+@@ -9,14 +9,14 @@
+ Фаза 0 закрыта.
+ 
+ ## Объём
+-- [ ] `ContactRepository`: результаты чтения → main-поток
+-- [ ] убрать вложенный `io.execute` в `deleteContact`
+-- [ ] исправить null-проверку в `mapAll`
+-- [ ] null-проверка `thresholdDays` в `CreateContactAction`, вынести `ContactInputValidator`
+-- [ ] JUnit: границы статуса 80/40/0 %, конструктор `Contact`, валидатор, `ContactMapper`, `RoomTypeConverter`
++- [x] `ContactRepository`: результаты чтения → main-поток
++- [x] убрать вложенный `io.execute` в `deleteContact`
++- [x] исправить null-проверку в `mapAll`
++- [x] null-проверка `thresholdDays` в `CreateContactAction`, вынести `ContactInputValidator`
++- [x] JUnit: границы статуса 80/40/0 %, конструктор `Contact`, валидатор, `ContactMapper`, `RoomTypeConverter`
+ 
+ ## Вне объёма
+-- <!-- уточнить в начале фазы -->
++- LiveData/ViewModel (фаза 2), миграции (фаза 3), UI и навигация
+ 
+ ## Затрагиваемые файлы и модули
+ | Модуль | Что меняется |
+@@ -31,11 +31,11 @@
+ `./gradlew :app:testDebugUnitTest` (~25 тестов)
+ 
+ ## Критерии готовности (DoD)
+-- [ ] Команда проверки зелёная
+-- [ ] STATUS.md: фаза ✅, запись в журнале
+-- [ ] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
+-- [ ] Новые решения записаны в DECISIONS.md
+-- [ ] Изменения ждут коммита разработчика (Claude не коммитит)
++- [x] Команда проверки зелёная
++- [x] STATUS.md: фаза ✅, запись в журнале
++- [x] Карточки затронутых модулей (`docs/modules/*.md`) сверены с кодом, строки в MODULES.md актуальны (`/sync-docs`)
++- [x] Новые решения записаны в DECISIONS.md
++- [x] Изменения ждут коммита разработчика (Claude не коммитит)
+ 
+ ## Стартовый промпт
+ ```
+@@ -43,4 +43,8 @@ Phase 1. Read docs/phases/phase-1.md. /orch-fix-defect repository threading bugs
+ ```
+ 
+ ## Итоги фазы
+-<!-- Заполняется в конце фазы. -->
++- `assembleDebug`, `testDebugUnitTest` зелёные: 38 тестов (`ContactTest` 13, `ContactInputValidatorTest` 11, `ContactRepositoryTest` 5, `ContactMapperTest` 4, `RoomTypeConverterTest` 4). Тесты репозитория до фикса воспроизводили все три бага.
++- ADR-9: main-поток передаётся в `ContactRepository` как `Executor` (тестируемо без Robolectric), поэтому импорт `Executor` остался.
++- Долг: ветка «невалидный UUID» в `RoomTypeConverter` не покрыта (зовёт `android.util.Log`), закрыть при переходе на Robolectric или обёртку логгера.
++- Хук-форматтер переводит Java в 2 пробела; поток вернул 4. Проверить настройку хука.
++- Коммиты подготовлены разработчику: fix / refactor / test / docs.
+ .../actions/contact/ContactInputValidator.java     |  37 ++++
+ .../actions/contact/CreateContactAction.java       |  31 +--
+ .../backend/repository/ContactRepository.java      |  26 ++-
+ .../actions/contact/ContactInputValidatorTest.java |  95 +++++++++
+ .../backend/contact/data/ContactMapperTest.java    |  61 ++++++
+ .../backend/contact/domain/ContactTest.java        | 120 +++++++++++
+ .../backend/database/RoomTypeConverterTest.java    |  42 ++++
+ .../backend/repository/ContactRepositoryTest.java  | 221 +++++++++++++++++++++
+ docs/CHANGELOG.md                                  |   1 +
+ docs/DECISIONS.md                                  |   9 +
+ docs/MODULES.md                                    |  12 +-
+ docs/STATUS.md                                     |  13 +-
+ docs/modules/actions.md                            |   7 +-
+ docs/modules/contact-data.md                       |   5 +-
+ docs/modules/contact-domain.md                     |   5 +-
+ docs/modules/database.md                           |   3 +-
+ docs/modules/repository.md                         |  10 +-
+ docs/phases/phase-1-brief.md                       |  32 +++
+ docs/phases/phase-1.md                             |  30 +--
+ 19 files changed, 683 insertions(+), 77 deletions(-)

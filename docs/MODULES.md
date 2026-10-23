@@ -1,16 +1,16 @@
 # Реестр модулей
 
 > Сводка: что делает модуль, от чего зависит, насколько готов. **Статус модуля хранится только здесь**, карточки его не повторяют. Детали — в `modules/<модуль>.md`.
-> Корень пакета: `app/src/main/java/com/example/keepthem/`. Сверено с кодом 2026-10-23, фаза 0b (30 Java-файлов после чистки рефакторинга). Легенда: ⬜ заглушка · 🟡 частично · ✅ работает и покрыт тестами · ⛔ сломан · ⏸ отключён (полностью — в корневом `CLAUDE.md`).
+> Корень пакета: `app/src/main/java/com/example/keepthem/`. Сверено с кодом 2026-10-23, фаза 1 (31 Java-файл, 6 тестовых классов). Легенда: ⬜ заглушка · 🟡 частично · ✅ работает и покрыт тестами · ⛔ сломан · ⏸ отключён (полностью — в корневом `CLAUDE.md`).
 
 | Модуль (пакет) | Назначение | Зависит от | Статус | Тесты | След. фаза | Детали |
 |---|---|---|---|---|---|---|
-| `backend/contact/domain` | Модель `Contact`, расчёт `ConnectionStatus`, `ContactRules` | — | 🟡 образец | нет | 1 | [contact-domain](modules/contact-domain.md) |
-| `backend/contact/data` | Room: `ContactEntity`, `ContactDao`, `ContactMapper` | domain | 🟡 | нет | 1 | [contact-data](modules/contact-data.md) |
-| `backend/repository` | `ContactRepository`, асинхронный доступ | data, domain | 🟡 баги потоков | нет | 1 | [repository](modules/repository.md) |
-| `backend/database` | Room-база v2, конвертеры | data | 🟡 destructive migration | нет | 1 | [database](modules/database.md) |
+| `backend/contact/domain` | Модель `Contact`, расчёт `ConnectionStatus`, `ContactRules` | — | ✅ | `ContactTest` (13) | 5 | [contact-domain](modules/contact-domain.md) |
+| `backend/contact/data` | Room: `ContactEntity`, `ContactDao`, `ContactMapper` | domain | 🟡 DAO без тестов | `ContactMapperTest` (4) | 2 | [contact-data](modules/contact-data.md) |
+| `backend/repository` | `ContactRepository`, асинхронный доступ | data, domain | ✅ | `ContactRepositoryTest` (5) | 2 | [repository](modules/repository.md) |
+| `backend/database` | Room-база v2, конвертеры | data | 🟡 destructive migration | `RoomTypeConverterTest` (4) | 3 | [database](modules/database.md) |
 | `backend` (`KEEP_THEM_APP`) | Application, статические геттеры БД/репозитория | database, repository | 🟡 | нет | 2 | [app](modules/app.md) |
-| `actions` | Клик → действие, создание контакта, навигация | app, repository, domain | 🟡 будет заменён | нет | 1 | [actions](modules/actions.md) |
+| `actions` | Клик → действие, создание контакта, навигация | app, repository, domain | 🟡 будет заменён | `ContactInputValidatorTest` (11) | 2 | [actions](modules/actions.md) |
 | `frontend/activity_main` | Главный экран | actions, helpers, все экраны | 🟡 счётчики-заглушки | нет | 2 | [screen-main](modules/screen-main.md) |
 | `frontend/activity_add_contact` | Форма добавления контакта | actions | 🟡 сохраняет в Room | нет | 4 | [screen-add-contact](modules/screen-add-contact.md) |
 | `frontend/activity_contacts` | Список контактов | domain, helpers | 🟡 собирается, список пуст | нет | 2 | [screen-contacts](modules/screen-contacts.md) |

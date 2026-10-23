@@ -1,6 +1,5 @@
 package com.example.keepthem.backend.repository;
 
-import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -28,18 +27,24 @@ public class ContactRepository {
     }
     private final ContactDao contactDao;
     private final ExecutorService io;
-    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Executor main;
 
     public ContactRepository(ContactDao contactDao, ExecutorService io) {
+        this(contactDao, io, new Handler(Looper.getMainLooper())::post);
+    }
+
+    ContactRepository(ContactDao contactDao, ExecutorService io, Executor main) {
         this.contactDao = contactDao;
         this.io = io;
+        this.main = main;
     }
     public void getAllContacts(CallbackRead<List<Contact>> callback){
         io.execute(() -> {
             try{
-                callback.onResult(mapAll(contactDao.getAllContacts()));
+                List<Contact> contacts = mapAll(contactDao.getAllContacts());
+                main.execute(() -> callback.onResult(contacts));
             } catch (Exception e){
-                main.post(() -> callback.onError(e));
+                main.execute(() -> callback.onError(e));
             }
         });
     }
@@ -48,9 +53,10 @@ public class ContactRepository {
         io.execute(() -> {
             try{
                 ContactEntity entity = contactDao.getContactById(id);
-                callback.onResult(entity == null ? null : ContactMapper.toDomain(entity));
+                Contact contact = entity == null ? null : ContactMapper.toDomain(entity);
+                main.execute(() -> callback.onResult(contact));
             } catch(Exception e){
-                main.post(() -> callback.onError(e));
+                main.execute(() -> callback.onError(e));
             }
         });
     }
@@ -66,7 +72,7 @@ public class ContactRepository {
     }
 
     public void deleteContact(Contact contact, CallbackWrite callback) {
-        io.execute(() -> deleteContactById(contact.getId(), callback));
+        deleteContactById(contact.getId(), callback);
     }
     public void deleteContactById(UUID id, CallbackWrite callback) {
         io.execute(() -> runWrite(() -> contactDao.deleteContactById(id), callback));
@@ -75,15 +81,15 @@ public class ContactRepository {
     private void runWrite(Runnable work, CallbackWrite callback){
         try{
             work.run();
-            main.post(callback::onSuccess);
+            main.execute(callback::onSuccess);
         } catch(Exception e){
-            main.post(() -> callback.onError(e));
+            main.execute(() -> callback.onError(e));
         }
     }
 
     private List<Contact> mapAll(List<ContactEntity> entities){
         List<Contact> result = new ArrayList<>();
-        if(entities == null) return null;
+        if(entities == null) return result;
         for(ContactEntity entity : entities) result.add(ContactMapper.toDomain(entity));
         return result;
     }
