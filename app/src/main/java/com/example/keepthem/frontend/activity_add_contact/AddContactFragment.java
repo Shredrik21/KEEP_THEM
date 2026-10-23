@@ -5,7 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 
@@ -14,12 +14,10 @@ import com.example.keepthem.actions.ActionBinder;
 import com.example.keepthem.actions.contact.CreateContactAction;
 import com.example.keepthem.actions.navigation.FragmentBackAction;
 
-public class AddContactFragment extends Fragment {
+public class AddContactFragment extends Fragment implements CreateContactAction.Listener {
 
     private EditText nameTextFieldInput;
     private EditText thresholdDaysTextFieldInput;
-    private ImageView acceptButton;
-    private ImageView returnButton;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -28,19 +26,38 @@ public class AddContactFragment extends Fragment {
 
         nameTextFieldInput = view.findViewById(R.id.contact_name_text_field);
         thresholdDaysTextFieldInput = view.findViewById(R.id.threshold_days_text_field);
-        acceptButton = view.findViewById(R.id.add_contact_accept_button);
-        returnButton = view.findViewById(R.id.add_contact_return_button);
 
-        acceptButton.setOnClickListener(v -> {
+
+        view.findViewById(R.id.add_contact_accept_button).setOnClickListener(v -> {
             String name = nameTextFieldInput.getText().toString().trim();
             String days = thresholdDaysTextFieldInput.getText().toString().trim();
-            new CreateContactAction(name, days).execute(requireContext());
+            new CreateContactAction(name, days).execute(this);
         });
-        ActionBinder.bind(returnButton, new FragmentBackAction(
-                R.id.fragment_add_contact_fragment_container_view,
-                R.id.changeable_main_activity_container
-        ));
 
+        ActionBinder.bind(view.findViewById(R.id.add_contact_return_button), new FragmentBackAction(
+                R.id.fragment_add_contact_fragment_container_view,
+                R.id.changeable_main_activity_container));
         return view;
+    }
+
+    @Override
+    public void onCreated() {
+        if(!isAdded()) return;;
+        Toast.makeText(requireContext(), "Contact was successfully created!", Toast.LENGTH_SHORT).show();
+        closeFragment();
+
+    }
+
+    @Override
+    public void onFailed(String error) {
+        if(!isAdded()) return;
+        Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+     }
+
+    private void closeFragment() {
+        new FragmentBackAction(
+                R.id.fragment_add_contact_fragment_container_view,
+                R.id.changeable_main_activity_container)
+                .execute(requireActivity());
     }
 }
