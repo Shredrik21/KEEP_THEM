@@ -1,4 +1,4 @@
-package com.example.keepthem.frontend.activity_contacts_ui;
+package com.example.keepthem.frontend.activity_contacts;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -6,10 +6,12 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.keepthem.R;
-import com.example.keepthem.backend.models.Contact;
+import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
+import com.example.keepthem.backend.contact.domain.Contact;
 
 import java.util.List;
 
@@ -42,20 +44,16 @@ public class ContactAdapter extends RecyclerView.Adapter<ContactAdapter.ContactV
 
     static class ContactViewHolder extends RecyclerView.ViewHolder {
         private TextView nameTextView;
-        private TextView phoneTextView;
-        private TextView statusTextView;
 
         public ContactViewHolder(@NonNull View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.contact_name);
-            phoneTextView = itemView.findViewById(R.id.contact_phone);
-            statusTextView = itemView.findViewById(R.id.contact_status);
         }
 
         public void bind(Contact contact) {
             nameTextView.setText(contact.getName());
-            phoneTextView.setText(contact.getPhone());
-            statusTextView.setText(contact.getColor_associated_status());
+            int colorRes = ConnectionStatusColorHelper.of(contact.getConnectionStatus());
+            itemView.setBackgroundColor(ContextCompat.getColor(itemView.getContext(), colorRes));
         }
     }
 }

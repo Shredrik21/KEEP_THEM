@@ -1,4 +1,4 @@
-package com.example.keepthem.frontend.activity_statistics_ui;
+package com.example.keepthem.frontend.activity_statistics;
 
 import android.os.Bundle;
 

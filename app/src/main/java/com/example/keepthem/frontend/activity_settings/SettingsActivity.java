@@ -1,4 +1,4 @@
-package com.example.keepthem.frontend.activity_settings_ui;
+package com.example.keepthem.frontend.activity_settings;
 
 import android.os.Bundle;
 
