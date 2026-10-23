@@ -15,3 +15,12 @@
 local.properties
 HightLights.txt
 /.idea
+
+# Release signing and secrets
+*.jks
+*.keystore
+keystore.properties
+.env
+
+# Local Claude Code settings
+.claude/settings.local.json
