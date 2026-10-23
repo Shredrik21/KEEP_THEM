@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEEP THEM — план доработки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Contrail+One&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Tokens taken from app/src/main/res/values/colors.xml */
+  :root {
+    --bg: #090C10;
+    --surface: #10151D;
+    --surface-2: #151A22;          /* background_button_dark_blue */
+    --line: #232B37;
+    --text: #FFFFFF;               /* primary_text */
+    --muted: #9AA5B1;              /* secondary_text */
+    --brand-blue: #00E5FF;
+    --violet: #7B61FF;             /* brand_violet */
+    --pink: #FF4FD8;               /* neon_pink */
+    --orange: #FF8A00;             /* hot_orange */
+    --yellow: #FFE66D;             /* warm_yellow */
+    --cold: #4FACFE;               /* cold_blue */
+    --gray: #555555;               /* inactive_gray */
+    --red: #FF4D4D;
+    --green: #3DDC97;
+    --grad: linear-gradient(90deg, var(--orange), var(--pink), var(--violet), var(--cold));
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #F6F7FB; --surface: #FFFFFF; --surface-2: #EEF1F6; --line: #D9DEE7;
+      --text: #0E1320; --muted: #586474; --gray: #9AA5B1;
+      color-scheme: light;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  :where(.grid, .flex, .cols, .row) > * { min-width: 0; }
+  :where(p, h1, h2, h3, h4, li, td, th, .badge, code) { overflow-wrap: anywhere; }
+  svg { max-width: 100%; height: auto; display: block; }
+
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 15px/1.6 Inter, system-ui, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1, h2 { font-family: "Contrail One", Inter, sans-serif; font-weight: 400; letter-spacing: .5px; }
+  h1 { font-size: clamp(30px, 5vw, 46px); margin: 0 0 6px;
+       background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: 26px; margin: 56px 0 6px; }
+  h3 { font-size: 16px; margin: 0 0 6px; }
+  .lede { color: var(--muted); margin: 0 0 18px; max-width: 760px; }
+  .eyebrow { font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: 1.5px; text-transform: uppercase; color: var(--brand-blue); }
+  code, .mono { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+  code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+  .muted { color: var(--muted); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+  nav.toc a { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+  nav.toc a:hover { border-color: var(--violet); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+  .badge { display: inline-block; font: 500 11px/1.6 "JetBrains Mono", monospace; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .b-red { color: var(--red); } .b-orange { color: var(--orange); } .b-yellow { color: var(--yellow); }
+  .b-blue { color: var(--cold); } .b-violet { color: var(--violet); } .b-green { color: var(--green); } .b-pink { color: var(--pink); }
+  .stat { font-family: "Contrail One", sans-serif; font-size: 34px; line-height: 1.1; }
+  ul.tight { margin: 6px 0 0; padding-left: 18px; } ul.tight li { margin: 2px 0; }
+  .callout { border-left: 3px solid var(--violet); background: var(--surface); padding: 12px 16px; border-radius: 0 12px 12px 0; margin: 14px 0; }
+  .callout.warn { border-color: var(--orange); }
+  .callout.ok { border-color: var(--green); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 500 12px/1.4 "JetBrains Mono", monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* figures */
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .fig { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  svg text { font-family: Inter, system-ui, sans-serif; fill: var(--text); }
+  svg .sub { fill: var(--muted); font-size: 11px; }
+  svg .mono { font-family: "JetBrains Mono", monospace; }
+  svg .box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+  svg .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  svg .edge-dash { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+
+  /* phases */
+  .phase { position: relative; }
+  .phase .num { font-family: "Contrail One", sans-serif; font-size: 30px; line-height: 1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .phase header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .phase dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 0; font-size: 14px; }
+  .phase dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; padding-top: 2px; }
+  .phase dd { margin: 0; }
+  details.kick { margin-top: 10px; }
+  details.kick summary { cursor: pointer; color: var(--brand-blue); font-size: 13px; }
+  pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; font: 12.5px/1.55 "JetBrains Mono", monospace; margin: 8px 0 0; }
+
+  /* questions */
+  form.q { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  form.q h3 { display: flex; gap: 10px; align-items: baseline; }
+  form.q .qid { font: 500 12px "JetBrains Mono", monospace; color: var(--brand-blue); }
+  form.q .why { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  form.q label.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; cursor: pointer; }
+  form.q label.opt:has(input:checked) { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, transparent); }
+  form.q label.opt small { display: block; color: var(--muted); }
+  form.q textarea { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 14px; margin-top: 6px; }
+  form.q .actions { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  button.btn { background: var(--grad); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font: 600 13px Inter, sans-serif; cursor: pointer; }
+  .rec { color: var(--green); font-size: 12px; font-weight: 600; }
+  .queued { font-size: 12px; color: var(--green); }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ============ HERO ============ -->
+<div class="eyebrow">KEEP THEM! · план доработки · 2026-10-23 · черновик</div>
+<h1>Ближе к тем, кто важен</h1>
+<p class="lede">Приложение на Android (Java 21, Views, Room) для поддержания связи с близкими. Для каждого контакта задаётся лимит дней, и по нему считается статус HOT → WARM → CHILLY → COLD. Здесь собраны текущее состояние кода, целевая архитектура, 11 фаз доработки, система контекста для работы «одна фаза — один чат», принятые решения и два оставшихся вопроса.</p>
+
+<div class="grid g4">
+  <div class="card"><div class="stat" style="color:var(--red)">1</div><div class="muted">ошибка компиляции<br><code>ContactsActivity:25</code></div></div>
+  <div class="card"><div class="stat" style="color:var(--orange)">31</div><div class="muted">Java-файл, 1 463 строки<br>+ 1 594 строки XML</div></div>
+  <div class="card"><div class="stat" style="color:var(--cold)">0</div><div class="muted">настоящих тестов<br>(только <code>ExampleUnitTest</code>)</div></div>
+  <div class="card"><div class="stat" style="color:var(--violet)">~35k</div><div class="muted">токенов — весь код целиком<br>(≈120 КБ исходников)</div></div>
+</div>
+
+<nav class="toc">
+  <a href="#now">Сейчас → цель</a><a href="#arch">Архитектура</a><a href="#data">Модель данных</a>
+  <a href="#phases">Фазы</a><a href="#context">Система контекста</a><a href="#vector">Векторная БД?</a><a href="#questions">Вопросы</a>
+</nav>
+
+<!-- ============ NOW vs TARGET ============ -->
+<h2 id="now">Сейчас → цель</h2>
+<p class="lede">Что проверено в коде и куда это должно прийти. Слой предметной области у контактов уже чистый, и его стоит сохранить. Остальное либо заглушки, либо отключено.</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Область</th><th>Сейчас</th><th>Цель</th><th>Фаза</th></tr></thead>
+  <tbody>
+    <tr><td>Сборка</td><td><span class="badge b-red">FAIL</span> <code>R.id.recycler_view_contacts</code> вместо <code>contacts_recycler_view</code></td><td>зелёная сборка, тесты в CI-командах</td><td>0</td></tr>
+    <tr><td>Gradle</td><td>material подключён дважды (1.14.0 и 1.9.0), cardview используется, но не объявлен, wrapper смотрит на локальный <code>file:///</code></td><td>всё в <code>libs.versions.toml</code>, https-wrapper</td><td>0</td></tr>
+    <tr><td>Репозиторий</td><td>колбэки чтения вызываются на IO-потоке, <code>execute</code> вложен в <code>execute</code></td><td>чтение через LiveData из DAO, запись в executor</td><td>1–2</td></tr>
+    <tr><td>Главный экран</td><td>счётчики захардкожены 15 / 16 / 13 / 1</td><td><code>MainViewModel</code> группирует контакты по статусу</td><td>2</td></tr>
+    <tr><td>Контакты</td><td>RecyclerView без адаптера и без данных</td><td>реальный список, ListAdapter + DiffUtil</td><td>2</td></tr>
+    <tr><td>История общения</td><td>JSON-<code>List&lt;String&gt;</code>; <code>lastInteraction</code> задаётся только при создании, поэтому статус может только остывать</td><td>таблица <code>interactions</code> и кнопка «я связался»</td><td>3, 5</td></tr>
+    <tr><td>Заметки</td><td><code>Note</code> не входит в <code>@Database</code>, нет <code>contactId</code>, фрагменты закомментированы</td><td>заметки привязаны к контакту, CRUD</td><td>3, 5</td></tr>
+    <tr><td>БД</td><td>v2, <code>fallbackToDestructiveMigration</code> (при каждом изменении схемы данные стираются)</td><td>ручная миграция v2→v3 и тест миграции</td><td>3</td></tr>
+    <tr><td>Навигация</td><td>фрагменты вручную показываются и прячутся по id, back stack не работает как следует</td><td>одна Activity + Navigation component</td><td>4</td></tr>
+    <tr><td>Напоминания</td><td>нет</td><td>WorkManager: уведомление «контакт остыл»</td><td>6</td></tr>
+    <tr><td>VK / Telegram / Звонки</td><td>только кнопки; TDLib подключён, но не используется</td><td>VK и звонки через intent'ы; Telegram через модуль TDLib, который сам отмечает общение</td><td>7, 8</td></tr>
+    <tr><td>Статистика / Настройки</td><td>пустые Activity</td><td>распределение по статусам, частота; лимиты и время напоминаний</td><td>9</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============ ARCHITECTURE ============ -->
+<h2 id="arch">Целевая архитектура</h2>
+<p class="lede">Отвечает на вопрос: кто кого вызывает, когда пользователь открывает экран или нажимает «я связался». Стек остаётся прежним (Java + Views): добавляется слой ViewModel, а Action'ы превращаются в use case'ы.</p>
+<div class="fig">
+<figure>
+<svg viewBox="0 0 960 400" width="100%" role="img" aria-labelledby="arch-t">
+  <title id="arch-t">Target layered architecture</title>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9AA5B1"/></marker>
+  </defs>
+  <!-- layer labels -->
+  <text x="20" y="52" class="sub mono">UI</text>
+  <text x="20" y="142" class="sub mono">PRESENTATION</text>
+  <text x="20" y="232" class="sub mono">DOMAIN</text>
+  <text x="20" y="322" class="sub mono">DATA</text>
+
+  <g id="n-ui"><title>Fragments: Main, Contacts, AddContact, ContactDetail, Statistics, Settings</title>
+    <rect class="box" x="140" y="20" width="560" height="56" rx="12" style="stroke:var(--cold)"/>
+    <text x="160" y="44" font-weight="600">Fragments + Adapters</text>
+    <text x="160" y="63" class="sub">Main · Contacts · AddContact · ContactDetail · Statistics · Settings — только отрисовка</text></g>
+  <g id="n-nav"><title>Navigation component, single Activity</title>
+    <rect class="box" x="730" y="20" width="210" height="56" rx="12"/>
+    <text x="748" y="44" font-weight="600">MainActivity</text>
+    <text x="748" y="63" class="sub">NavHost + nav_graph.xml</text></g>
+
+  <g id="n-vm"><title>ViewModels expose LiveData UiState</title>
+    <rect class="box" x="140" y="110" width="560" height="56" rx="12" style="stroke:var(--violet)"/>
+    <text x="160" y="134" font-weight="600">ViewModels → LiveData&lt;UiState&gt;</text>
+    <text x="160" y="153" class="sub">MainViewModel (счётчики) · ContactsViewModel · ContactDetailViewModel …</text></g>
+
+  <g id="n-uc"><title>Use cases replace Action classes</title>
+    <rect class="box" x="140" y="200" width="270" height="56" rx="12" style="stroke:var(--pink)"/>
+    <text x="160" y="224" font-weight="600">Use cases</text>
+    <text x="160" y="243" class="sub">CreateContact · LogInteraction · …</text></g>
+  <g id="n-dom"><title>Immutable domain models</title>
+    <rect class="box" x="430" y="200" width="270" height="56" rx="12" style="stroke:var(--pink)"/>
+    <text x="450" y="224" font-weight="600">Domain models</text>
+    <text x="450" y="243" class="sub">Contact · Interaction · Note · ConnectionStatus</text></g>
+
+  <g id="n-repo"><title>Repositories</title>
+    <rect class="box" x="140" y="290" width="270" height="56" rx="12" style="stroke:var(--orange)"/>
+    <text x="160" y="314" font-weight="600">Repositories</text>
+    <text x="160" y="333" class="sub">чтение: LiveData · запись: executor</text></g>
+  <g id="n-room"><title>Room database v3</title>
+    <rect class="box" x="430" y="290" width="270" height="56" rx="12" style="stroke:var(--orange)"/>
+    <text x="450" y="314" font-weight="600">Room v3</text>
+    <text x="450" y="333" class="sub">DAO · Entity · Mapper · Migration(2,3)</text></g>
+
+  <g id="n-di"><title>Manual DI container owned by Application</title>
+    <rect class="box" x="730" y="110" width="210" height="146" rx="12" style="stroke-dasharray:5 4"/>
+    <text x="748" y="136" font-weight="600">AppContainer</text>
+    <text x="748" y="156" class="sub">ручной DI вместо static</text>
+    <text x="748" y="174" class="sub">db · executor · repos</text>
+    <text x="748" y="192" class="sub">use cases · VM Factory</text></g>
+  <g id="n-wm"><title>WorkManager reminders</title>
+    <rect class="box" x="730" y="290" width="210" height="56" rx="12" style="stroke:var(--green)"/>
+    <text x="748" y="314" font-weight="600">ReminderWorker</text>
+    <text x="748" y="333" class="sub">WorkManager → уведомление</text></g>
+
+  <path class="edge" d="M420 76V108" marker-end="url(#ah)"/>
+  <path class="edge" d="M275 166V198" marker-end="url(#ah)"/>
+  <path class="edge" d="M565 166V198" marker-end="url(#ah)"/>
+  <path class="edge" d="M275 256V288" marker-end="url(#ah)"/>
+  <path class="edge" d="M410 318H428" marker-end="url(#ah)"/>
+  <path class="edge-dash" d="M700 48H728"/>
+  <path class="edge-dash" d="M730 184H702"/>
+  <path class="edge" d="M730 318H702" marker-end="url(#ah)"/>
+  <text x="430" y="96" class="sub">observe</text>
+  <text x="285" y="186" class="sub">call</text>
+  <text x="575" y="186" class="sub">map</text>
+</svg>
+<figcaption>Стрелки показывают направление вызова. Пунктиром отмечена связка через AppContainer: он создаёт объекты и раздаёт их по слоям. Слой домена (<code>backend/contact/domain</code>) уже есть, его сохраняем как образец.</figcaption>
+</figure>
+</div>
+
+<div class="grid g3" style="margin-top:14px">
+  <div class="card"><span class="badge b-violet">ADR-1</span><h3 style="margin-top:8px">MVVM: ViewModel + LiveData</h3><p class="muted" style="margin:0">Устраняет баг с IO-потоком, переживает поворот экрана, зависимости уже подключены. Цена — немного шаблонного кода в Java.</p></div>
+  <div class="card"><span class="badge b-violet">ADR-2</span><h3 style="margin-top:8px">Ручной DI, без Hilt</h3><p class="muted" style="margin:0">~30 классов, AGP 9 без Kotlin: Hilt здесь — это риск со стороны инструментов. Вернуться к вопросу, когда зависимостей станет больше 15.</p></div>
+  <div class="card"><span class="badge b-violet">ADR-3</span><h3 style="margin-top:8px">Telegram через TDLib — отдельным модулем</h3><p class="muted" style="margin:0">Это ключевая цель продукта (ваш ответ на Q2). TDLib живёт в Gradle-модуле <code>:telegram</code> за интерфейсом <code>MessengerActivitySource</code>. Остальное приложение собирается и работает без него, а intent'ы остаются запасным путём.</p></div>
+</div>
+
+<!-- ============ DATA MODEL ============ -->
+<h2 id="data">Модель данных v3</h2>
+<p class="lede">Какие таблицы появятся и как они связаны. Всё привязано к контакту, при удалении контакта зависимые записи удаляются каскадом.</p>
+<div class="fig">
+<figure>
+<svg viewBox="0 0 960 300" width="100%" role="img" aria-labelledby="er-t">
+  <title id="er-t">Room schema v3</title>
+  <g id="t-contacts"><title>contacts (exists, v2)</title>
+    <rect class="box" x="360" y="20" width="240" height="150" rx="12" style="stroke:var(--violet)"/>
+    <text x="378" y="46" font-weight="700">contacts</text><text x="540" y="46" class="sub">есть</text>
+    <text x="378" y="72" class="sub mono">id UUID PK</text>
+    <text x="378" y="92" class="sub mono">name, threshold_days</text>
+    <text x="378" y="112" class="sub mono">last_interaction  ← кэш</text>
+    <text x="378" y="132" class="sub mono" style="text-decoration:line-through">interaction_checker JSON</text>
+    <text x="378" y="154" class="sub">JSON-историю переносим в interactions</text></g>
+  <g id="t-inter"><title>interactions (new)</title>
+    <rect class="box" x="20" y="200" width="270" height="86" rx="12" style="stroke:var(--green)"/>
+    <text x="38" y="226" font-weight="700">interactions</text><text x="230" y="226" class="sub">новая</text>
+    <text x="38" y="248" class="sub mono">contact_id FK · timestamp</text>
+    <text x="38" y="268" class="sub mono">channel · comment</text></g>
+  <g id="t-notes"><title>notes (exists as class, not registered)</title>
+    <rect class="box" x="345" y="200" width="270" height="86" rx="12" style="stroke:var(--green)"/>
+    <text x="363" y="226" font-weight="700">notes</text><text x="530" y="226" class="sub">переделка</text>
+    <text x="363" y="248" class="sub mono">+ contact_id FK · title</text>
+    <text x="363" y="268" class="sub mono">description · notification_date</text></g>
+  <g id="t-chan"><title>contact_channels (new)</title>
+    <rect class="box" x="670" y="200" width="270" height="86" rx="12" style="stroke:var(--green)"/>
+    <text x="688" y="226" font-weight="700">contact_channels</text><text x="880" y="226" class="sub">новая</text>
+    <text x="688" y="248" class="sub mono">contact_id FK · type</text>
+    <text x="688" y="268" class="sub mono">handle (tel / @tg / vk id)</text></g>
+  <path class="edge" d="M400 170L170 198"/><path class="edge" d="M480 170V198"/><path class="edge" d="M560 170L800 198"/>
+  <text x="250" y="186" class="sub">1 — *</text><text x="488" y="190" class="sub">1 — *</text><text x="680" y="186" class="sub">1 — *</text>
+</svg>
+<figcaption><code>last_interaction</code> остаётся кэшем в <code>contacts</code>: он обновляется в той же <code>@Transaction</code>, что и вставка в <code>interactions</code>, поэтому статус считается без JOIN. Миграция пишется вручную, со схемой в <code>app/schemas</code> и тестом через <code>MigrationTestHelper</code>.</figcaption>
+</figure>
+</div>
+
+<!-- ============ PHASES ============ -->
+<h2 id="phases">Фазы — одна фаза = один чат</h2>
+<p class="lede">У каждой фазы есть цель, объём, тесты, команда оркестратора и критерий готовности. Под каждой карточкой лежит готовый стартовый промпт для нового чата. Порядок важен: тесты из фазы 1 защищают рефакторинги в фазах 2 и 4.</p>
+
+<div class="fig" style="margin-bottom:14px">
+<svg viewBox="0 0 960 90" width="100%" role="img" aria-labelledby="road-t">
+  <title id="road-t">Phase roadmap</title>
+  <line x1="40" y1="40" x2="920" y2="40" stroke="var(--line)" stroke-width="3"/>
+  <g font-size="12">
+    <g id="r0"><title>Phase 0</title><circle cx="40" cy="40" r="14" fill="var(--red)"/><text x="40" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">0</text><text x="40" y="74" text-anchor="middle" class="sub">сборка</text></g>
+    <g id="r1"><title>Phase 1</title><circle cx="128" cy="40" r="14" fill="var(--orange)"/><text x="128" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">1</text><text x="128" y="74" text-anchor="middle" class="sub">баги+тесты</text></g>
+    <g id="r2"><title>Phase 2</title><circle cx="216" cy="40" r="14" fill="var(--violet)"/><text x="216" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">2</text><text x="216" y="74" text-anchor="middle" class="sub">MVVM+DI</text></g>
+    <g id="r3"><title>Phase 3</title><circle cx="304" cy="40" r="14" fill="var(--violet)"/><text x="304" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">3</text><text x="304" y="74" text-anchor="middle" class="sub">схема v3</text></g>
+    <g id="r4"><title>Phase 4</title><circle cx="392" cy="40" r="14" fill="var(--violet)"/><text x="392" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">4</text><text x="392" y="74" text-anchor="middle" class="sub">навигация</text></g>
+    <g id="r5"><title>Phase 5</title><circle cx="480" cy="40" r="14" fill="var(--pink)"/><text x="480" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">5</text><text x="480" y="74" text-anchor="middle" class="sub">ядро фич</text></g>
+    <g id="r6"><title>Phase 6</title><circle cx="568" cy="40" r="14" fill="var(--pink)"/><text x="568" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">6</text><text x="568" y="74" text-anchor="middle" class="sub">напоминания</text></g>
+    <g id="r7"><title>Phase 7</title><circle cx="656" cy="40" r="14" fill="var(--pink)"/><text x="656" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">7</text><text x="656" y="74" text-anchor="middle" class="sub">intent'ы</text></g>
+    <g id="r8"><title>Phase 8 — Telegram via TDLib</title><circle cx="744" cy="40" r="17" fill="var(--brand-blue)"/><text x="744" y="45" text-anchor="middle" font-weight="700" style="fill:#090C10">8</text><text x="744" y="74" text-anchor="middle" class="sub">TDLib</text></g>
+    <g id="r9"><title>Phase 9</title><circle cx="832" cy="40" r="14" fill="var(--cold)"/><text x="832" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">9</text><text x="832" y="74" text-anchor="middle" class="sub">стат.+настр.</text></g>
+    <g id="r10"><title>Phase 10</title><circle cx="920" cy="40" r="14" fill="var(--green)"/><text x="920" y="44" text-anchor="middle" font-weight="700" style="fill:#fff">10</text><text x="920" y="74" text-anchor="middle" class="sub">релиз</text></g>
+  </g>
+  <text x="40" y="16" class="sub">стабилизация</text><text x="216" y="16" class="sub">фундамент</text><text x="480" y="16" class="sub">фичи</text><text x="744" y="16" class="sub">киллер-фича</text><text x="860" y="16" class="sub">полировка</text>
+</svg>
+</div>
+
+<div class="grid g2">
+
+  <article class="card phase" id="p0">
+    <header><span class="num">0</span><h3>Зелёная сборка и гигиена</h3><span class="badge b-red">fix-defect</span><span class="badge b-green">S</span></header>
+    <dl>
+      <dt>До старта</dt><dd><b>Вы</b> разбираете незакоммиченный рефакторинг: что-то переписать, что-то удалить, затем коммит. Claude коммиты не делает никогда.</dd>
+      <dt>Объём</dt><dd>0a: <b>создать систему контекста</b> (корневой и модульные <code>CLAUDE.md</code>, <code>docs/</code>, см. ниже), это можно делать уже сейчас. 0b: после вашей чистки исправить id в <code>ContactsActivity:25</code> (если строка уцелеет), убрать дубль material 1.9.0, объявить cardview в <code>libs.versions.toml</code>, вернуть https в wrapper.</dd>
+      <dt>Тесты</dt><dd>проверяется командой <code>./gradlew :app:assembleDebug</code></dd>
+      <dt>Готово</dt><dd>сборка зелёная, есть <code>CLAUDE.md</code> и <code>docs/</code>, изменения ждут вашего коммита</dd>
+    </dl>
+    <details class="kick"><summary>Стартовый промпт</summary><pre>Phase 0b. Read docs/phases/phase-0.md.
+/orch-fix-defect fix the build break and the Gradle
+hygiene items from the phase card. Do not commit.</pre></details>
+  </article>
+
+  <article class="card phase" id="p1">
+    <header><span class="num">1</span><h3>Корректный слой данных и первые тесты</h3><span class="badge b-orange">fix-defect</span><span class="badge b-green">S</span></header>
+    <dl>
+      <dt>Объём</dt><dd>Колбэки <code>ContactRepository</code> → main-поток; убрать вложенный <code>execute</code>; исправить <code>mapAll</code>; null-проверка в валидации; вынести <code>ContactInputValidator</code></dd>
+      <dt>Тесты</dt><dd>JUnit: границы статуса 80/40/0 %, конструктор <code>Contact</code>, валидатор, <code>ContactMapper</code>, <code>RoomTypeConverter</code></dd>
+      <dt>Готово</dt><dd><code>testDebugUnitTest</code> зелёный, ~25 тестов</dd>
+    </dl>
+    <details class="kick"><summary>Стартовый промпт</summary><pre>Phase 1. Read docs/phases/phase-1.md.
+/orch-fix-defect repository threading bugs, then add
+JUnit coverage for domain status rules and validation.</pre></details>
+  </article>
+
+  <article class="card phase" id="p2">
+    <header><span class="num">2</span><h3>Фундамент MVVM и DI</h3><span class="badge b-violet">refine-code</span><span class="badge b-yellow">M</span></header>
+    <dl>
+      <dt>Объём</dt><dd><code>AppContainer</code> вместо static-полей в <code>KEEP_THEM_APP</code>; <code>ContactDao.observeAll()</code> → LiveData; <code>MainViewModel</code> с реальными счётчиками; <code>ContactsViewModel</code> + ListAdapter</dd>
+      <dt>Тесты</dt><dd>ViewModel через <code>InstantTaskExecutorRule</code>, группировка по статусам с фиксированным <code>now</code></dd>
+      <dt>Готово</dt><dd>главный экран и список контактов работают на реальных данных</dd>
+    </dl>
+    <details class="kick"><summary>Стартовый промпт</summary><pre>Phase 2. Read docs/phases/phase-2.md and docs/ARCHITECTURE.md.
+/orch-refine-code introduce AppContainer + ViewModels.
+New ViewModels are new code: write their tests first.</pre></details>
+  </article>
+
+  <article class="card phase" id="p3">
+    <header><span class="num">3</span><h3>Схема v3: история и заметки</h3><span class="badge b-pink">add-feature</span><span class="badge b-orange">L</span></header>
+    <dl>
+      <dt>Объём</dt><dd>Таблицы <code>interactions</code>, <code>notes(contact_id)</code>, <code>contact_channels</code>; модели предметной области, DAO, мапперы; <code>Migration(2,3)</code>; <code>exportSchema</code>; убрать destructive fallback</dd>
+      <dt>Тесты</dt><dd><b>тест миграции</b> (androidTest на вашем телефоне через adb), DAO-тесты на in-memory Room</dd>
+      <dt>Готово</dt><dd>данные v2 переживают обновление до v3</dd>
+    </dl>
+    <details class="kick"><summary>Стартовый промпт</summary><pre>Phase 3. Read docs/phases/phase-3.md and docs/DATA_MODEL.md.
+Phone is connected via adb (check: adb devices).
+/orch-add-feature schema v3
+with hand-written Migration(2,3) and MigrationTestHelper test.</pre></details>
+  </article>
+
+  <article class="card phase" id="p4">
+    <header><span class="num">4</span><h3>Navigation component</h3><span class="badge b-violet">refine-code</span><span class="badge b-yellow">M</span></header>
+    <dl>
+      <dt>Объём</dt><dd>Одна <code>MainActivity</code> + <code>nav_graph.xml</code>; Contacts / Statistics / Settings → Fragment; удалить <code>ActionBinder</code> и навигационные Action'ы; системный «назад» и Up</dd>
+      <dt>Тесты</dt><dd>Espresso-тест на переходы, запуск на телефоне через adb</dd>
+      <dt>Готово</dt><dd>«назад» работает везде, TODO в <code>MainActivity</code> закрыт</dd>
+    </dl>
+    <details class="kick"><summary>Стартовый промпт</summary><pre>Phase 4. Read docs/phases/phase-4.md.
+/orch-refine-code migrate to single-activity Navigation.</pre></details>
+  </article>
+
+  <article class="card phase" id="p5">
+    <header><span class="num">5</span><h3>Ядро фич</h3><span class="badge b-pink">add-feature ×4</span><span class="badge b-orange">L</span></header>
+    <dl>
+      <dt>Объём</dt><dd>5a экран контакта · 5b «я связался» (<code>LogInteractionUseCase</code>) · 5c CRUD заметок · 5d каналы в форме добавления</dd>
+      <dt>Тесты</dt><dd>use case'ы на JUnit; ViewModel экрана контакта</dd>
+      <dt>Готово</dt><dd>статус контакта «теплеет» после отметки</dd>
+    </dl>
+    <details class="kick"><summary>Стартовый промпт</summary><pre>Phase 5b. Read docs/phases/phase-5.md (section 5b).
+/orch-add-feature "I contacted them" interaction logging.</pre></details>
+  </article>
+
+  <article class="card phase" id="p6">
+    <header><span class="num">6</span><h3>Напоминания</h3><span class="badge b-pink">add-feature</span><span class="badge b-yellow">M</span></header>
+    <dl>
+      <dt>Объём</dt><dd>PeriodicWork раз в 12–24 ч → сгруппированное уведомление; канал уведомлений; разрешение <code>POST_NOTIFICATIONS</code>; тап по уведомлению открывает экран контакта. Когда именно напоминать (CHILLY, COLD или сводка), решаем в начале фазы.</dd>
+      <dt>Тесты</dt><dd>логика «кто остыл с прошлого запуска» — чистый JUnit; <code>work-testing</code></dd>
+      <dt>Готово</dt><dd>уведомление приходит, когда контакт остыл</dd>
+    </dl>
+  </article>
+
+  <article class="card phase" id="p7">
+    <header><span class="num">7</span><h3>Каналы связи через intent'ы</h3><span class="badge b-pink">add-feature</span><span class="badge b-green">S</span></header>
+    <dl>
+      <dt>Объём</dt><dd>Пользователь вручную привязывает контакт к его аккаунтам: номер телефона, @username в Telegram, id во VK. Каналы: CALL, TELEGRAM, VK, MEET. Звонок через <code>ACTION_DIAL</code>, Telegram через <code>tg://resolve</code> / <code>t.me</code>, VK через <code>vk.com/</code>. При возврате в приложение вопрос «поговорили?» и запись в историю.</dd>
+      <dt>Тесты</dt><dd>построение Intent'а по типу канала и handle</dd>
+      <dt>Готово</dt><dd>все три кнопки открывают нужное приложение; для Telegram это запасной путь на случай, если фаза 8 ещё не готова или вход не выполнен</dd>
+    </dl>
+  </article>
+
+  <article class="card phase" id="p8" style="border-color:var(--brand-blue)">
+    <header><span class="num">8</span><h3>Telegram через TDLib</h3><span class="badge b-pink">add-feature ×3</span><span class="badge b-red">XL</span></header>
+    <dl>
+      <dt>Зачем</dt><dd>Приложение само узнаёт, когда вы последний раз переписывались с человеком, и «согревает» контакт без ручной отметки.</dd>
+      <dt>Объём</dt><dd>8a: модуль <code>:telegram</code>, сборка обёртки под Android, <code>api_id</code>/<code>api_hash</code> из <code>local.properties</code> (не в git) · 8b: экран входа (телефон → код → пароль 2FA), состояние авторизации · 8c: <code>TelegramActivitySource</code> читает дату последнего сообщения в привязанных чатах и вызывает <code>LogInteractionUseCase</code></dd>
+      <dt>Тесты</dt><dd>адаптер TDLib закрыт интерфейсом, юнит-тесты работают с фейком; ручной прогон входа на телефоне</dd>
+      <dt>Готово</dt><dd>после переписки в Telegram статус контакта меняется сам</dd>
+      <dt>Риски</dt><dd>нативные библиотеки (+20–30 МБ к APK на каждую ABI), готовность обёртки (п. 2 в <code>HightLights.txt</code>), разряд батареи от фоновой синхронизации</dd>
+    </dl>
+    <details class="kick"><summary>Стартовый промпт</summary><pre>Phase 8a. Read docs/phases/phase-8.md and telegram/CLAUDE.md.
+/orch-add-feature :telegram module skeleton behind
+MessengerActivitySource; app must build without it.</pre></details>
+  </article>
+
+  <article class="card phase" id="p9">
+    <header><span class="num">9</span><h3>Статистика и настройки</h3><span class="badge b-pink">add-feature</span><span class="badge b-yellow">M</span></header>
+    <dl>
+      <dt>Объём</dt><dd>распределение по статусам, контакты за период, «кого давно не было»; лимит по умолчанию, время напоминаний; динамические приветствия (п. 3 из <code>HightLights.txt</code>)</dd>
+      <dt>Тесты</dt><dd>агрегаты статистики на фикстурах</dd>
+    </dl>
+  </article>
+
+  <article class="card phase" id="p10">
+    <header><span class="num">10</span><h3>Подготовка к релизу</h3><span class="badge b-violet">refine-code</span><span class="badge b-green">S</span></header>
+    <dl>
+      <dt>Объём</dt><dd>R8 и keep-правила для Room, Gson и JNA; все строки в ресурсы (сейчас тосты на смеси RU и EN); свой applicationId вместо <code>com.example.*</code>; иконка, версия. Куда публиковать и на каких языках, решим здесь.</dd>
+      <dt>Тесты</dt><dd>2–3 сквозных Espresso-сценария; <code>lintDebug</code> без ошибок</dd>
+    </dl>
+  </article>
+</div>
+
+<!-- ============ CONTEXT SYSTEM ============ -->
+<h2 id="context">Система контекста для чатов по фазам</h2>
+<p class="lede">Ваша идея — глобальный манифест плюс маленькие ABOUT по модулям — верная. Ниже она же, только переложенная на механизмы, которые Claude Code поддерживает сам: так ничего не придётся помнить и загружать вручную.</p>
+
+<div class="fig">
+<figure>
+<svg viewBox="0 0 960 360" width="100%" role="img" aria-labelledby="ctx-t">
+  <title id="ctx-t">What a phase chat loads and writes back</title>
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9AA5B1"/></marker></defs>
+
+  <g id="c-chat"><title>New Claude chat for one phase</title>
+    <rect class="box" x="380" y="140" width="200" height="80" rx="14" style="stroke:var(--brand-blue);stroke-width:2"/>
+    <text x="480" y="172" text-anchor="middle" font-weight="700">Новый чат фазы N</text>
+    <text x="480" y="194" text-anchor="middle" class="sub">«Phase N. Read phase-N.md»</text></g>
+
+  <g id="c-root"><title>Root CLAUDE.md, auto-loaded at session start</title>
+    <rect class="box" x="20" y="20" width="270" height="76" rx="12" style="stroke:var(--violet)"/>
+    <text x="38" y="46" font-weight="700">CLAUDE.md (корень)</text>
+    <text x="38" y="66" class="sub">манифест · ~120 строк</text>
+    <text x="38" y="84" class="sub">грузится автоматически</text></g>
+  <g id="c-status"><title>docs/STATUS.md imported into CLAUDE.md via @</title>
+    <rect class="box" x="20" y="142" width="270" height="76" rx="12" style="stroke:var(--violet)"/>
+    <text x="38" y="168" font-weight="700">docs/STATUS.md</text>
+    <text x="38" y="188" class="sub">где мы · что сломано · журнал</text>
+    <text x="38" y="206" class="sub">импорт @docs/STATUS.md</text></g>
+  <g id="c-phase"><title>docs/phases/phase-N.md, read on request</title>
+    <rect class="box" x="20" y="264" width="270" height="76" rx="12" style="stroke:var(--pink)"/>
+    <text x="38" y="290" font-weight="700">docs/phases/phase-N.md</text>
+    <text x="38" y="310" class="sub">карточка задачи: объём, файлы,</text>
+    <text x="38" y="328" class="sub">тесты, критерии готовности</text></g>
+
+  <g id="c-mod"><title>Module CLAUDE.md, auto-loaded when Claude reads files in that folder</title>
+    <rect class="box" x="670" y="20" width="270" height="76" rx="12" style="stroke:var(--orange)"/>
+    <text x="688" y="46" font-weight="700">&lt;модуль&gt;/CLAUDE.md</text>
+    <text x="688" y="66" class="sub">ваш «ABOUT» · 20–50 строк</text>
+    <text x="688" y="84" class="sub">грузится, когда чат трогает папку</text></g>
+  <g id="c-arch"><title>docs/ARCHITECTURE.md, DATA_MODEL.md, DECISIONS.md</title>
+    <rect class="box" x="670" y="142" width="270" height="76" rx="12" style="stroke:var(--orange)"/>
+    <text x="688" y="168" font-weight="700">docs/ARCHITECTURE · DATA_MODEL</text>
+    <text x="688" y="188" class="sub">+ DECISIONS.md (ADR-журнал)</text>
+    <text x="688" y="206" class="sub">читаются по ссылке из карточки</text></g>
+  <g id="c-code"><title>Source code, read only the files in scope</title>
+    <rect class="box" x="670" y="264" width="270" height="76" rx="12"/>
+    <text x="688" y="290" font-weight="700">Код</text>
+    <text x="688" y="310" class="sub">только файлы из карточки фазы,</text>
+    <text x="688" y="328" class="sub">остальное через Grep</text></g>
+
+  <path class="edge" d="M290 58L380 150" marker-end="url(#ah2)"/>
+  <path class="edge" d="M290 180H378" marker-end="url(#ah2)"/>
+  <path class="edge" d="M290 302L380 212" marker-end="url(#ah2)"/>
+  <path class="edge" d="M670 58L580 150" marker-end="url(#ah2)"/>
+  <path class="edge" d="M670 180H582" marker-end="url(#ah2)"/>
+  <path class="edge" d="M670 302L580 212" marker-end="url(#ah2)"/>
+  <path class="edge-dash" d="M480 222V300Q480 352 420 352H160V342" marker-end="url(#ah2)" style="stroke:var(--green)"/>
+  <text x="300" y="347" class="sub" style="fill:var(--green)">в конце фазы: обновить STATUS + модульные CLAUDE.md + ADR</text>
+</svg>
+<figcaption>Слева то, что чат получает до начала работы, справа — то, что он подгружает по мере надобности. Зелёный пунктир — обязательная запись в конце фазы: так следующий чат стартует с актуального состояния.</figcaption>
+</figure>
+</div>
+
+<div class="grid g2" style="margin-top:14px">
+  <div class="card">
+    <span class="badge b-violet">Корень</span>
+    <h3 style="margin-top:8px">Состав <code>CLAUDE.md</code> — манифест</h3>
+    <ul class="tight">
+      <li>Продукт в 3 строках и словарь терминов (threshold, статус, interaction)</li>
+      <li>Стек и команды: build / test / androidTest / lint</li>
+      <li>Правила слоёв: что куда нельзя импортировать</li>
+      <li>Соглашения: неизменяемые модели, TAG-логирование, где лежат тесты</li>
+      <li><b>Протокол фазы</b>: прочитать карточку → TDD → ревью → обновить документацию → коммит</li>
+      <li>Карта модулей со ссылками на модульные CLAUDE.md</li>
+      <li><code>@docs/STATUS.md</code> — импорт: состояние подтягивается автоматически</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="badge b-orange">Модуль</span>
+    <h3 style="margin-top:8px">Состав модульного <code>CLAUDE.md</code> (ваш ABOUT)</h3>
+    <ul class="tight">
+      <li>Назначение модуля — 1–2 строки</li>
+      <li>Публичный API: классы и методы, которые вызывают снаружи</li>
+      <li>Инварианты: например, «статус всегда считается от <code>now</code>, переданного снаружи»</li>
+      <li>Зависимости: от кого зависит и кто зависит от него</li>
+      <li>Где тесты и как их запускать</li>
+      <li>Известные проблемы и TODO</li>
+    </ul>
+    <p class="muted" style="margin:8px 0 0;font-size:13px">Модули: <code>backend/contact</code>, <code>backend/database</code>, <code>backend/repository</code>, <code>actions</code>, <code>frontend/*</code>; после фазы 3 добавятся <code>interaction</code> и <code>note</code>.</p>
+  </div>
+</div>
+
+<div class="tablewrap" style="margin-top:14px">
+<table>
+  <thead><tr><th>Вариант</th><th>Как загружается</th><th>Плюсы</th><th>Минусы</th></tr></thead>
+  <tbody>
+    <tr><td><b>ABOUT.md</b> в каждом модуле (ваш вариант)</td><td>только если агент сам решит его прочитать или на него сошлётся промпт</td><td>понятное имя, нейтрален к инструменту</td><td>агент может его пропустить и пойти читать код</td></tr>
+    <tr style="background:color-mix(in srgb, var(--green) 8%, transparent)"><td><b>Вложенный CLAUDE.md</b> в модуле <span class="rec">рекомендую</span></td><td>Claude Code подгружает его сам, как только чат читает файлы в этой папке</td><td>работает без дисциплины; в контекст попадают только нужные модули</td><td>в Java-пакетах появится лишний .md (Gradle его игнорирует)</td></tr>
+    <tr><td><b>docs/modules/*.md</b> централизованно</td><td>по ссылке из корня</td><td>всё в одном месте</td><td>расходится с кодом и не грузится автоматически</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout ok"><b>Чтобы документация не устаревала.</b> Пункт «docs обновлены» входит в критерий готовности каждой фазы. Его проверяет ревью оркестратора, а в конце фазы можно запустить <code>/sync-docs</code>. Без этого через 2–3 фазы документация разойдётся с кодом, и устаревшая документация хуже, чем никакой.</div>
+
+<!-- ============ VECTOR DB ============ -->
+<h2 id="vector">Нужна ли векторная БД?</h2>
+<div class="grid g2">
+  <div class="card">
+    <span class="badge b-green">Вывод: сейчас нет</span>
+    <h3 style="margin-top:8px">Весь проект ≈ 35k токенов</h3>
+    <p class="muted" style="margin:0">31 Java-файл, ~120 КБ вместе с XML. Это небольшая доля окна одного чата. Структурированные docs и Grep найдут нужное точнее, чем семантический поиск: в Android-проекте ищут по точным именам (<code>ContactDao</code>, <code>R.id.*</code>), а эмбеддинги на этом путаются.</p>
+  </div>
+  <div class="card">
+    <span class="badge b-orange">Цена векторной БД</span>
+    <h3 style="margin-top:8px">Что пришлось бы поддерживать</h3>
+    <ul class="tight muted">
+      <li>MCP-сервер, модель эмбеддингов, переиндексация после каждой фазы</li>
+      <li>Устаревший индекс выдаёт старый код как актуальный — хуже, чем ничего</li>
+      <li>Ещё одна точка отказа в каждой сессии</li>
+    </ul>
+    <p class="muted" style="margin:8px 0 0">Вернуться к вопросу при <b>&gt;50k строк</b> кода или большом корпусе внешней документации (например, спецификации TDLib).</p>
+  </div>
+</div>
+
+<!-- ============ QUESTIONS ============ -->
+<h2 id="questions">Вопросы к вам</h2>
+<p class="lede">Выбор сохраняется на странице, пока вы не нажмёте «В очередь» — после этого ответ уходит мне. Порядок такой: сначала то, что блокирует ближайшие фазы.</p>
+
+<div class="grid g2">
+
+<form class="q" data-lavish-question="q1-navigation">
+  <h3><span class="qid">Q1</span> Навигация <span class="badge b-violet">фаза 4</span></h3>
+  <p class="why">Переход на одну Activity — самая крупная переделка UI в плане.</p>
+  <label class="opt"><input type="radio" name="q1" value="Single Activity + Navigation component"><span>Одна Activity + Navigation component <span class="rec">рекомендую</span><small>back stack, Up, аргументы и deep link'и бесплатно</small></span></label>
+  <label class="opt"><input type="radio" name="q1" value="Keep multiple Activities + Action pattern"><span>Оставить несколько Activity и Action'ы<small>меньше переделок, но «назад» и состояние придётся писать вручную</small></span></label>
+  <div class="actions"><button class="btn" type="submit">В очередь</button></div>
+</form>
+
+<form class="q" data-lavish-question="q2-tdlib">
+  <h3><span class="qid">Q2</span> TDLib (Telegram) <span class="badge b-violet">фазы 0, 7</span></h3>
+  <p class="why">Зависимость подключена, но не используется. Это ваш собственный репозиторий с обёрткой — возможно, у неё есть отдельная цель.</p>
+  <label class="opt"><input type="radio" name="q2" value="Remove TDLib from MVP, intents only"><span>Убрать из MVP, только intent'ы <span class="rec">рекомендую</span><small>меньше APK, нет авторизации и вопросов приватности</small></span></label>
+  <label class="opt"><input type="radio" name="q2" value="Keep TDLib in a separate module for later"><span>Вынести в отдельный модуль на потом<small>сохранит работу над обёрткой, но не помешает MVP</small></span></label>
+  <label class="opt"><input type="radio" name="q2" value="TDLib is a core goal: auto-track Telegram chats"><span>Это ключевая цель — автоматически отслеживать переписку<small>тогда нужна отдельная крупная фаза</small></span></label>
+  <div class="actions"><button class="btn" type="submit">В очередь</button></div>
+</form>
+
+<form class="q" data-lavish-question="q3-channels">
+  <h3><span class="qid">Q3</span> Каналы общения <span class="badge b-violet">фаза 3</span></h3>
+  <p class="why">Это значения enum в таблице <code>interactions</code>. Расширять их потом можно, но придётся писать миграцию.</p>
+  <label class="opt"><input type="checkbox" name="q3" value="CALL" checked><span>Звонок</span></label>
+  <label class="opt"><input type="checkbox" name="q3" value="TELEGRAM" checked><span>Telegram</span></label>
+  <label class="opt"><input type="checkbox" name="q3" value="VK" checked><span>VK</span></label>
+  <label class="opt"><input type="checkbox" name="q3" value="MEET" checked><span>Встреча вживую</span></label>
+  <label class="opt"><input type="checkbox" name="q3" value="WHATSAPP"><span>WhatsApp</span></label>
+  <label class="opt"><input type="checkbox" name="q3" value="SMS"><span>SMS</span></label>
+  <label class="opt"><input type="checkbox" name="q3" value="OTHER" checked><span>Другое</span></label>
+  <div class="actions"><button class="btn" type="submit">В очередь</button></div>
+</form>
+
+<form class="q" data-lavish-question="q4-notes">
+  <h3><span class="qid">Q4</span> Заметки <span class="badge b-violet">фаза 3</span></h3>
+  <p class="why">От этого зависит, будет ли <code>contact_id</code> обязательным (NOT NULL).</p>
+  <label class="opt"><input type="radio" name="q4" value="Notes always belong to a contact"><span>Всегда привязаны к контакту <span class="rec">рекомендую</span><small>«день рождения Маши», «спросить про переезд»</small></span></label>
+  <label class="opt"><input type="radio" name="q4" value="Notes can be global or per contact"><span>Бывают общие и привязанные к контакту</span></label>
+  <div class="actions"><button class="btn" type="submit">В очередь</button></div>
+</form>
+
+<form class="q" data-lavish-question="q5-reminders">
+  <h3><span class="qid">Q5</span> Когда напоминать <span class="badge b-violet">фаза 6</span></h3>
+  <p class="why">Определяет логику воркера и то, насколько назойливыми будут уведомления.</p>
+  <label class="opt"><input type="radio" name="q5" value="Notify on CHILLY (before it's too late) and COLD"><span>При переходе в CHILLY и в COLD <span class="rec">рекомендую</span><small>предупредить заранее, пока контакт ещё не остыл</small></span></label>
+  <label class="opt"><input type="radio" name="q5" value="Notify on COLD only"><span>Только при переходе в COLD</span></label>
+  <label class="opt"><input type="radio" name="q5" value="Daily digest of all CHILLY+COLD contacts"><span>Ежедневная сводка по всем «остывающим»</span></label>
+  <div class="actions"><button class="btn" type="submit">В очередь</button></div>
+</form>
+
+<form class="q" data-lavish-question="q6-context">
+  <h3><span class="qid">Q6</span> Формат модульных описаний <span class="badge b-violet">фаза 0</span></h3>
+  <p class="why">Сравнение вариантов — в таблице выше.</p>
+  <label class="opt"><input type="radio" name="q6" value="Nested CLAUDE.md per module (auto-loaded)"><span>Вложенный CLAUDE.md в модуле <span class="rec">рекомендую</span></span></label>
+  <label class="opt"><input type="radio" name="q6" value="ABOUT.md per module, referenced from root"><span>ABOUT.md в модуле, ссылки из корня</span></label>
+  <label class="opt"><input type="radio" name="q6" value="Centralized docs/modules/*.md"><span>Централизованно в docs/modules/</span></label>
+  <div class="actions"><button class="btn" type="submit">В очередь</button></div>
+</form>
+
+<form class="q" data-lavish-question="q7-env">
+  <h3><span class="qid">Q7</span> Эмулятор и устройство <span class="badge b-violet">фазы 3, 4, 9</span></h3>
+  <p class="why">Тест миграции и Espresso выполняются только на эмуляторе или устройстве. Оркестратор запустит их, только если эмулятор уже работает.</p>
+  <label class="opt"><input type="radio" name="q7" value="I have an emulator (AVD) and can start it before phase chats"><span>Эмулятор есть, перед фазой запущу</span></label>
+  <label class="opt"><input type="radio" name="q7" value="Physical device via USB/adb"><span>Физическое устройство через adb</span></label>
+  <label class="opt"><input type="radio" name="q7" value="No emulator: write androidTests but run them manually later"><span>Нет — тесты писать, запускать потом вручную</span></label>
+  <div class="actions"><button class="btn" type="submit">В очередь</button></div>
+</form>
+
+<form class="q" data-lavish-question="q8-release">
+  <h3><span class="qid">Q8</span> Публикация и язык <span class="badge b-violet">фаза 9</span></h3>
+  <p class="why">Влияет на applicationId, R8, политику разрешений Google Play (например, CallLog запрещён) и вынос строк в ресурсы.</p>
+  <label class="opt"><input type="radio" name="q8" value="Google Play, Russian only"><span>Google Play, только русский</span></label>
+  <label class="opt"><input type="radio" name="q8" value="Google Play / RuStore, RU + EN"><span>Google Play / RuStore, RU + EN</span></label>
+  <label class="opt"><input type="radio" name="q8" value="Personal use only (APK), Russian"><span>Только для себя (APK), русский</span></label>
+  <div class="actions"><button class="btn" type="submit">В очередь</button></div>
+</form>
+
+<form class="q" data-lavish-question="q9-commit" style="grid-column: 1 / -1">
+  <h3><span class="qid">Q9</span> Незакоммиченный рефакторинг и всё остальное <span class="badge b-violet">фаза 0</span></h3>
+  <p class="why">В рабочем дереве 23 изменённых или перемещённых файла: переименования пакетов <code>*_ui</code> → без суффикса, удалён <code>ButtonManager</code>, <code>Note</code> перенесён в <code>entities</code>. Закоммитить их как есть первым шагом фазы 0? И напишите здесь всё, чего в плане не хватает.</p>
+  <label class="opt"><input type="radio" name="q9" value="Commit working tree as-is as first commit of phase 0"><span>Да, закоммитить как есть <span class="rec">рекомендую</span></span></label>
+  <label class="opt"><input type="radio" name="q9" value="I will commit it myself before phase 0"><span>Закоммичу сам</span></label>
+  <textarea name="q9-notes" rows="3" placeholder="Что ещё важно: фичи, которых нет в плане, сроки, приоритеты…"></textarea>
+  <div class="actions"><button class="btn" type="submit">В очередь</button></div>
+</form>
+
+</div>
+</main>
+
+<script>
+  // One queued prompt per question, replaced on resubmit via queueKey.
+  document.querySelectorAll('form.q').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const key = form.dataset.lavishQuestion;
+      const title = form.querySelector('h3').textContent.replace(/\s+/g, ' ').trim();
+      const data = new FormData(form);
+      const choices = [];
+      let notes = '';
+      for (const [name, value] of data.entries()) {
+        if (name.endsWith('-notes')) { notes = String(value).trim(); continue; }
+        choices.push(String(value));
+      }
+      if (!choices.length && !notes) return;
+      const answer = choices.join(', ') + (notes ? (choices.length ? ' | notes: ' : 'notes: ') + notes : '');
+      if (window.lavish && typeof window.lavish.queuePrompt === 'function') {
+        window.lavish.queuePrompt(title + ' → ' + answer, {
+          tag: 'choice', text: key + ': ' + answer, element: form, queueKey: key,
+          data: { question: key, answer: choices, notes }
+        });
+      }
+      let mark = form.querySelector('.queued');
+      if (!mark) { mark = document.createElement('span'); mark.className = 'queued'; form.querySelector('.actions').append(mark); }
+      mark.textContent = '✓ в очереди: ' + answer;
+    });
+  });
+</script>
+</body>
+</html>

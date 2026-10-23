@@ -11,7 +11,7 @@ import com.example.keepthem.backend.contact.data.ContactEntity;
 import com.example.keepthem.backend.contact.data.ContactDao;
 
 
-@Database(entities = {ContactEntity.class}, version = 1)
+@Database(entities = {ContactEntity.class}, version = 2)
 @TypeConverters({RoomTypeConverter.class})
 
 public abstract class KEEP_THEM_DATABASE extends RoomDatabase {
