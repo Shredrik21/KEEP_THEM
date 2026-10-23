@@ -1,4 +1,4 @@
-package com.example.keepthem.frontend.notes.ui;
+/*package com.example.keepthem.frontend.notes.ui;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
@@ -10,13 +10,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.DatePicker;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.keepthem.R;
-import com.example.keepthem.backend.models.Note;
+import com.example.keepthem.backend.entities.Note;
 import com.example.keepthem.backend.repository.ContactRepository;
 
 import java.util.Calendar;
@@ -160,3 +159,4 @@ public class EditNoteFragment extends Fragment {
         });
     }
 }
+*/

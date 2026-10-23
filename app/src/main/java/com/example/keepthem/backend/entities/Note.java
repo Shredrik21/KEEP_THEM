@@ -1,4 +1,4 @@
-package com.example.keepthem.backend.models;
+package com.example.keepthem.backend.entities;
 
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;

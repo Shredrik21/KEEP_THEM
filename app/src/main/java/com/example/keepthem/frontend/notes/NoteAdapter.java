@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.keepthem.R;
-import com.example.keepthem.backend.models.Note;
+import com.example.keepthem.backend.entities.Note;
 
 import java.util.List;
 

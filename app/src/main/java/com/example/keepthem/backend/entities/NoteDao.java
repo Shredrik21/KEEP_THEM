@@ -1,12 +1,10 @@
-package com.example.keepthem.backend.database;
+package com.example.keepthem.backend.entities;
 
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
-
-import com.example.keepthem.backend.models.Note;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.example.keepthem.frontend.notes.ui;
+/*package com.example.keepthem.frontend.notes.ui;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
@@ -10,13 +10,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.DatePicker;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.keepthem.R;
-import com.example.keepthem.backend.models.Note;
+import com.example.keepthem.backend.entities.Note;
 import com.example.keepthem.backend.repository.ContactRepository;
 
 import java.util.Calendar;
@@ -94,10 +93,6 @@ public class AddNoteFragment extends Fragment {
                 return;
             }
 
-            Note note = new Note(title, description, type, notificationDate);
-            contactRepository.insertNote(note);
-
-            Toast.makeText(getActivity(), "Заметка сохранена", Toast.LENGTH_SHORT).show();
             
             FragmentActivity activity = getActivity();
             if (activity != null) {
@@ -110,4 +105,4 @@ public class AddNoteFragment extends Fragment {
         // В AddNoteFragment кнопка удаления скрыта или неактивна
         deleteNoteButton.setVisibility(View.GONE);
     }
-}
+}*/
