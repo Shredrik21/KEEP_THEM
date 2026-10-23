@@ -42,14 +42,6 @@ public class GradientTextHelper {
 
                 });
     }
-    
-    /*public static void doGradientTextForLogo(TextView textView) {
-        doGradientText(textView, GradientType.LINEAR,
-            ContextCompat.getColor(textView.getContext(), R.color.hot_orange),
-            ContextCompat.getColor(textView.getContext(), R.color.neon_pink),
-            ContextCompat.getColor(textView.getContext(), R.color.brand_blue)
-        );
-    }*/ /**Изначнальная версия**/
 
     public static void doGradientTextForButton(TextView textView) {
         doGradientText(textView, GradientType.LINEAR,

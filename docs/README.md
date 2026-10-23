@@ -50,6 +50,6 @@ docs/
 ├── plan-overview.html визуальный обзор плана
 ├── design/            раздел Дизайнера: vision, tokens, journal
 ├── phases/            phase-0.md … phase-10.md (карточки фаз; старые брифы — история)
-├── reviews/           diff и черновики коммитов фаз (в .gitignore)
+├── reviews/           рабочий файл фазы phase-N.md (шаблон templates/phase-file.md), diff и коммиты; вне git
 └── templates/         шаблоны фазы, карточки модуля (module.md), ADR
 ```

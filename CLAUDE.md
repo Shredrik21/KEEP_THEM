@@ -71,11 +71,18 @@ Phase cards are run with `/orch-*` commands (skills in `.claude/skills/`, agents
 **Only the Librarian writes the shared documents.** Other threads send it their results (report, decision, summary) instead of editing the files. Re-read a file before writing it.
 
 ## Phase pipeline (threads)
-1. **Planner** writes the phase plan to the developer in chat. After approval the coordinator passes it to the executor. Briefs `phase-N-brief.md` are no longer part of the spec (old ones stay in `docs/phases/` for now).
-2. **Executor** (on the PC) does the phase, writes the diff to `docs/reviews/phase-N.diff` (in `.gitignore`), ends the report with draft commit messages in Russian and waits.
+1. **Planner** writes the phase plan to the developer in chat. After approval the coordinator puts it into the phase file and starts the executor. Briefs `phase-N-brief.md` are no longer part of the spec (old ones stay in `docs/phases/` for now).
+2. **Executor** (on the PC) does the phase, writes the diff to `docs/reviews/phase-N.diff` and draft commit messages in Russian to the phase file, reports in 3–5 lines and waits.
 3. **Designer** runs `docs/design/`. UI tasks are checked against `tokens.md` and `vision.md`; the executor records every visible UI decision in `ui-registry.md` in the same step. A style mismatch is a question for the Designer. Design decisions that change the phase plan go to the Planner.
 4. **Summarizer** summarises the diff and passes the developer's small feedback to the executor. Approves the phase only after the developer has checked it by hand on the phone.
-5. The developer commits. After the commit the Planner checks the DoD and sends the results to the Librarian; the **Librarian** updates STATUS, "Phase results", MODULES and the other shared documents. Then the Planner prepares the next phase.
+5. After the developer approves, the **Summarizer** gives the developer the list of changed files and the commit description(s).
+6. The developer commits. The coordinator closes the executor thread. After the commit the Planner checks the DoD and sends the results to the Librarian; the **Librarian** updates STATUS, "Phase results", MODULES and the other shared documents. Then the Planner prepares the next phase.
+
+**Phase file.** Each phase has one working file `docs/reviews/phase-N.md` (outside git, template `docs/templates/phase-file.md`): plan, current step, feedback, commits. All threads read it and append to it; the coordinator only wakes the executor instead of retelling. The executor writes the developer 3–5 lines; details go to the phase file.
+
+**Paths.** In messages, link files by their path on the PC (`docs/...`), never by cloud copies, so there is one version of each file.
+
+**Docs freeze during a phase.** From the executor's start until the developer commits the phase, the Librarian and the Designer do not write to `docs/` or `CLAUDE.md`: they queue their edits and apply them right after the commit. The executor keeps updating its own files (module cards, `ui-registry.md`, `docs/reviews/`) as part of the phase.
 
 ## Build and check
 ```

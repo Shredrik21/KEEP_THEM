@@ -26,4 +26,4 @@ keystore.properties
 .claude/settings.local.json
 
 # Phase review diffs (working files, not history)
-docs/reviews/*.diff
+docs/reviews/

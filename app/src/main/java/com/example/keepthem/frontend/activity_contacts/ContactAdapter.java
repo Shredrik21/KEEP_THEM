@@ -48,16 +48,18 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
 
     static class ContactViewHolder extends RecyclerView.ViewHolder {
         private final TextView nameTextView;
+        private final View statusAccentView;
 
         public ContactViewHolder(@NonNull View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.contact_name);
+            statusAccentView = itemView.findViewById(R.id.contact_status_accent);
         }
 
         public void bind(ContactListItem contact) {
             nameTextView.setText(contact.getName());
             int colorRes = ConnectionStatusColorHelper.of(contact.getStatus());
-            itemView.setBackgroundColor(ContextCompat.getColor(itemView.getContext(), colorRes));
+            statusAccentView.setBackgroundColor(ContextCompat.getColor(itemView.getContext(), colorRes));
         }
     }
 }

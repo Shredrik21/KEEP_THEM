@@ -43,8 +43,8 @@ public class AddContactFragment extends Fragment implements CreateContactUseCase
 
     @Override
     public void onCreated() {
-        if(!isAdded()) return;;
-        Toast.makeText(requireContext(), "Contact was successfully created!", Toast.LENGTH_SHORT).show();
+        if(!isAdded()) return;
+        Toast.makeText(requireContext(), R.string.contact_created_message, Toast.LENGTH_SHORT).show();
         closeFragment();
 
     }

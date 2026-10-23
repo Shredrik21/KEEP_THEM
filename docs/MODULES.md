@@ -1,7 +1,7 @@
 # Module registry
 
 > Summary: what a module does, what it depends on, how ready it is. **Module status is stored only here**; cards do not repeat it. Details are in `modules/<module>.md`.
-> Package root: `app/src/main/java/com/example/keepthem/`. Verified against code 2026-10-23, phase 2 (38 Java files, 9 test classes + 2 test helpers, 50 tests). Legend: ⬜ stub · 🟡 partial · ✅ works and tested · ⛔ broken · ⏸ disabled (full legend in the root `CLAUDE.md`).
+> Package root: `app/src/main/java/com/example/keepthem/`. Verified against code 2026-10-23, phase 2 (10 test classes + 2 test helpers, 51 tests). Legend: ⬜ stub · 🟡 partial · ✅ works and tested · ⛔ broken · ⏸ disabled (full legend in the root `CLAUDE.md`).
 
 | Module (package) | Purpose | Depends on | Status | Tests | Next phase | Details |
 |---|---|---|---|---|---|---|
@@ -18,7 +18,7 @@
 | `frontend/activity_contacts` | Contact list, `ContactsViewModel`, `ListAdapter` | di, domain, helpers | ✅ | `ContactsViewModelTest` (3) | 4 | [screen-contacts](modules/screen-contacts.md) |
 | `backend/entities` + `frontend/notes` | Notes | — | ⏸ disabled | none | 3 | [notes](modules/notes.md) |
 | `frontend/activity_statistics`, `activity_settings` | Statistics, settings | — | ⬜ empty | none | 4 | [screens-stub](modules/screens-stub.md) |
-| `frontend/helpers` | Status colour, text gradient | domain | 🟡 status→colour map differs from `design/tokens.md` | none | — | [helpers](modules/helpers.md) |
+| `frontend/helpers` | Status colour, text gradient | domain | 🟡 single status→colour map; NPE on null status | `ConnectionStatusColorHelperTest` (1) | — | [helpers](modules/helpers.md) |
 
 "Next phase" is the nearest phase that changes the module; the full plan is in the card. Dependency graph: [ARCHITECTURE.md](ARCHITECTURE.md#module-graph). Libraries: [LIBRARIES.md](LIBRARIES.md). Where code paints UI: [design/ui-audit.md](design/ui-audit.md).
 
