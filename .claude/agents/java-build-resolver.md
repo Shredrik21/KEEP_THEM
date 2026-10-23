@@ -1,6 +1,6 @@
 ---
 name: java-build-resolver
-description: Java/Maven/Gradle build, compilation, and dependency error resolution specialist. Automatically detects Spring Boot or Quarkus and applies framework-specific fixes. Fixes build errors, Java compiler errors, and Maven/Gradle issues with minimal changes. Use when Java builds fail.
+description: Java/Gradle build, compilation, and dependency error resolution specialist for the KEEP_THEM Android app (Java 21, Views, Room, version catalog). Fixes build errors, Java compiler errors, Room annotation-processor errors and Gradle issues with minimal changes. Use when the Android build fails.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
 ---
