@@ -18,6 +18,8 @@
 | [ADR-11](#adr-11) | ViewModel gets `LiveData` and `LongSupplier` via constructor; repository main executor from `AppContainer` | accepted | 2026-10-23 |
 | [ADR-12](#adr-12) | Agent-facing docs in English, developer-facing docs in Russian | accepted | 2026-10-23 |
 | [ADR-13](#adr-13) | MVP ships with the dark theme only | accepted | 2026-10-23 |
+| [ADR-14](#adr-14) | Interaction history in its own table; `last_interaction` is a cache updated in the same transaction | accepted | 2026-10-24 |
+| [ADR-15](#adr-15) | Instrumented tests via `adb shell am instrument`, not `connectedAndroidTest` | accepted | 2026-10-24 |
 
 ---
 
@@ -92,3 +94,19 @@
 **Decision:** the MVP has the dark theme only. Status scale and palette: `docs/design/tokens.md`.
 **Alternatives:** light + dark following the system (more work, not needed for the MVP).
 **Consequences:** no `values-night` split and no light palette in the MVP; revisit after release.
+
+### ADR-14
+**Status:** accepted · **Date:** 2026-10-24 · **Phase:** 3
+
+**Context:** v2 kept history as a JSON list in `contacts.interaction_checker`; it could not be queried, joined or tested, and the status needs the latest interaction for every contact on every list update.
+**Decision:** history lives in table `interactions` (FK CASCADE, index `(contact_id, timestamp)`). `contacts.last_interaction` stays as a cache; `InteractionDao.recordInteraction` inserts the row and raises the cache in one `@Transaction`; a new contact is created with its first interaction in one `@Transaction`.
+**Alternatives:** compute status with `MAX(timestamp)` JOIN on every read (slower list, more complex DAO); keep JSON (no queries, no FK).
+**Consequences:** every write of an interaction must go through `recordInteraction`, otherwise the cache drifts; the cache only goes up (deleting an interaction does not lower it — revisit in phase 5 if deletion is added).
+
+### ADR-15
+**Status:** accepted · **Date:** 2026-10-24 · **Phase:** 3
+
+**Context:** `connectedAndroidTest` uninstalls the app after the run and wipes its data; the developer tests on a personal phone with real contacts.
+**Decision:** run instrumented tests with `adb shell am instrument -w -e package <package> com.example.keepthem.test/androidx.test.runner.AndroidJUnitRunner` after installing the app and test APKs.
+**Alternatives:** `connectedAndroidTest` (loses data); emulator only (does not check the real upgrade).
+**Consequences:** phase cards and the executor use `am instrument`; before an upgrade that changes the schema, back up the DB if the data matters.

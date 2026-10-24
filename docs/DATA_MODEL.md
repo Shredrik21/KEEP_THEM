@@ -1,32 +1,28 @@
 # Data model
 
 > Room schema and migration history. Any schema change = new version + hand-written migration + migration test + an entry here.
+> Schemas are exported to `app/schemas/com.example.keepthem.backend.database.KEEP_THEM_DATABASE/{N}.json` (`exportSchema = true`).
 
-## Current schema — v2
-
-| Table | Fields | Note |
-|---|---|---|
-| `contacts` | `id` (UUID, PK), `name`, `threshold_days`, `last_interaction`, `interaction_checker` (JSON `List<String>`) | `last_interaction` is set only on creation |
-| ~~`notes`~~ | — | class `Note` exists but is not registered in `@Database`, no `contact_id` |
-
-Migrations: none, `fallbackToDestructiveMigration`, `exportSchema` off.
-
-DAO `ContactDao`: synchronous CRUD methods (called from the repository IO executor) and `observeAll(): LiveData<List<ContactEntity>>` (`SELECT * FROM contacts`, phase 2) — Room re-emits the list on every table change. Schema unchanged.
-
-## Target schema — v3 (phase 3)
+## Current schema — v3 (phase 3)
 
 | Table | Fields | Relation |
 |---|---|---|
-| `contacts` | `id` PK, `name`, `threshold_days`, `last_interaction` (cache) | — |
-| `interactions` | `id` PK, `contact_id` FK, `timestamp`, `channel`, `comment` | N:1 contacts, CASCADE, index `(contact_id, timestamp)` |
-| `notes` | `id` PK, `contact_id` FK NOT NULL, `title`, `description`, `notification_date` | N:1 contacts, CASCADE |
-| `contact_channels` | `id` PK, `contact_id` FK, `type` (CALL/TELEGRAM/VK/MEET), `handle` | N:1 contacts, CASCADE |
+| `contacts` | `id` TEXT PK, `name`, `last_interaction` NOT NULL (cache), `threshold_days` NOT NULL | — |
+| `interactions` | `id` PK, `contact_id` NOT NULL, `timestamp` NOT NULL, `channel` (nullable, `ChannelType` name), `comment` (nullable) | N:1 contacts, FK CASCADE, index `(contact_id, timestamp)` |
+| `notes` | `id` PK, `contact_id` NOT NULL, `title`, `description`, `notification_date` NOT NULL | N:1 contacts, FK CASCADE, index `contact_id` |
+| `contact_channels` | `id` PK, `contact_id` NOT NULL, `type` NOT NULL (CALL/TELEGRAM/VK/MEET by name), `handle` NOT NULL | N:1 contacts, FK CASCADE, index `contact_id` |
 
-`last_interaction` is updated in the same `@Transaction` as the insert into `interactions`, so status is computed without a JOIN.
+`last_interaction` is a cache: `InteractionDao.recordInteraction` inserts into `interactions` and raises `last_interaction` in one `@Transaction`, so status is computed without a JOIN (ADR-14). A new contact is written together with its first interaction in one `@Transaction` (`ContactRepository.createContact`).
+
+Enum values (`ChannelType`) are stored by name: renaming a constant needs a migration.
+
+## v2 history format (for the record)
+
+`contacts.interaction_checker` held a Gson JSON `List<String>`. v2 code never added items (always `[]` or null). `Migration2To3` rules: numeric item → interaction at that timestamp; text item → comment at `last_interaction`; empty, null or broken JSON → one interaction at `last_interaction`. Broken JSON never fails the migration.
 
 ## Migration history
 
 | Version | Phase | What changed | Test |
 |---|---|---|---|
 | 1 → 2 | before the plan | <!-- TODO: restore if it matters --> | none |
-| 2 → 3 | 3 | interactions, notes(contact_id), contact_channels; move JSON history | `MigrationTestHelper` |
+| 2 → 3 | 3 | new tables `interactions`, `notes(contact_id)`, `contact_channels`; JSON history moved to `interactions`; `contacts` rebuilt without `interaction_checker`; `fallbackToDestructiveMigration` removed | `Migration2To3Test` (`MigrationTestHelper`, device) |

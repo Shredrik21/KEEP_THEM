@@ -4,6 +4,7 @@
 
 | Дата | Фаза | Что сделано | Кто |
 |---|---|---|---|
+| 2026-10-23 | 1 | Потоки `ContactRepository` исправлены, `ContactInputValidator`, ADR-9; 38 JUnit-тестов зелёные | Claude |
 | 2026-10-23 | 0b | `assembleDebug` зелёный: исправлен id RecyclerView, убран дубль material, объявлен cardview, wrapper по https; 12 карточек сверены после чистки | Claude |
 | 2026-10-23 | 0a | Правки по ревью: ADR-8 (карточки вместо вложенных CLAUDE.md), правило обновлять docs сразу после правки кода, шаблон `module.md` | Claude |
 | 2026-10-23 | 0a | Описаны 12 модулей в `docs/modules/`, MODULES.md сверен с кодом (domain ✅→🟡: тестов нет) | Claude |

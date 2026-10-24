@@ -1,22 +1,24 @@
 # Module registry
 
 > Summary: what a module does, what it depends on, how ready it is. **Module status is stored only here**; cards do not repeat it. Details are in `modules/<module>.md`.
-> Package root: `app/src/main/java/com/example/keepthem/`. Verified against code 2026-10-23, phase 2 (10 test classes + 2 test helpers, 51 tests). Legend: ⬜ stub · 🟡 partial · ✅ works and tested · ⛔ broken · ⏸ disabled (full legend in the root `CLAUDE.md`).
+> Package root: `app/src/main/java/com/example/keepthem/`. Verified against code 2026-10-24, phase 3 (JVM: 51 tests; on device: `Migration2To3Test` 2, `DaoV3Test` 5). Legend: ⬜ stub · 🟡 partial · ✅ works and tested · ⛔ broken · ⏸ disabled (full legend in the root `CLAUDE.md`).
 
 | Module (package) | Purpose | Depends on | Status | Tests | Next phase | Details |
 |---|---|---|---|---|---|---|
-| `backend/contact/domain` | `Contact` model, `ConnectionStatus` calculation, `ContactRules` | — | ✅ | `ContactTest` (13) | 5 | [contact-domain](modules/contact-domain.md) |
-| `backend/contact/data` | Room: `ContactEntity`, `ContactDao` (+ `observeAll` LiveData), `ContactMapper` | domain | 🟡 DAO untested | `ContactMapperTest` (4) | 3 | [contact-data](modules/contact-data.md) |
-| `backend/repository` | `ContactRepository`: `observeAll` (LiveData), writes on executor | data, domain | ✅ | `ContactRepositoryTest` (7) | 3 | [repository](modules/repository.md) |
-| `backend/database` | Room DB v2, converters | data | 🟡 destructive migration | `RoomTypeConverterTest` (4) | 3 | [database](modules/database.md) |
+| `backend/contact/domain` | `Contact` model, `ConnectionStatus` calculation, `ContactRules` | — | ✅ | `ContactTest` (11) | 5 | [contact-domain](modules/contact-domain.md) |
+| `backend/contact/data` | Room: `ContactEntity`, `ContactDao` (+ `observeAll` LiveData), `ContactMapper` | domain, interaction/data | ✅ | `ContactMapperTest` (2), `DaoV3Test` (device) | 5 | [contact-data](modules/contact-data.md) |
+| `backend/repository` | `ContactRepository` (`observeAll`, `createContact` with first interaction), `WriteRunner` | data, domain | ✅ | `ContactRepositoryTest` (8) | 5 | [repository](modules/repository.md) |
+| `backend/database` | Room DB v3, `Migration2To3`, converters | contact/interaction/note/channel data | ✅ | `RoomTypeConverterTest` (2), `InteractionHistoryParserTest` (5), `Migration2To3Test` (device) | — | [database](modules/database.md) |
 | `backend` (`KEEP_THEM_APP`) | Application, holds `AppContainer` | di | 🟡 | none | 10 | [app](modules/app.md) |
-| `di` | `AppContainer` (manual DI), `ViewModelFactory` | database, repository, usecase, screens (ViewModels) | 🟡 | none | 3 | [di](modules/di.md) |
+| `di` | `AppContainer` (manual DI), `ViewModelFactory` | database, repository, interaction, note, channel, usecase, screens (ViewModels) | 🟡 | none | 4 | [di](modules/di.md) |
 | `usecase` | `CreateContactUseCase`, `ContactInputValidator` | repository, domain | ✅ | `CreateContactUseCaseTest` (3), `ContactInputValidatorTest` (11) | 5 | [usecase](modules/usecase.md) |
 | `actions` | Click → navigation action | — | 🟡 removed in phase 4 | none | 4 | [actions](modules/actions.md) |
 | `frontend/activity_main` | Main screen, `MainViewModel` (counters from DB) | di, domain, actions, helpers, all screens | ✅ | `MainViewModelTest` (4) | 4 | [screen-main](modules/screen-main.md) |
 | `frontend/activity_add_contact` | Add contact form | di, usecase, actions | 🟡 saves to Room | none | 4 | [screen-add-contact](modules/screen-add-contact.md) |
 | `frontend/activity_contacts` | Contact list, `ContactsViewModel`, `ListAdapter` | di, domain, helpers | ✅ | `ContactsViewModelTest` (3) | 4 | [screen-contacts](modules/screen-contacts.md) |
-| `backend/entities` + `frontend/notes` | Notes | — | ⏸ disabled | none | 3 | [notes](modules/notes.md) |
+| `backend/note` + `frontend/notes` | Notes with `contact_id` (data layer); UI fragments | contact/data, repository | 🟡 data works, UI ⏸ commented out | `DaoV3Test` (device) | 5c | [notes](modules/notes.md) |
+| `backend/interaction` | Interaction history (`interactions`), `InteractionRepository`, `recordInteraction` in one transaction | contact/data, channel/domain, repository | 🟡 no callers until phase 5 | `DaoV3Test`, `Migration2To3Test` (device) | 5b | [interaction](modules/interaction.md) |
+| `backend/channel` | `ContactChannel` (type + handle), `ChannelType` | contact/data, repository | 🟡 no callers until phase 5 | `DaoV3Test` (device) | 5d | [channel](modules/channel.md) |
 | `frontend/activity_statistics`, `activity_settings` | Statistics, settings | — | ⬜ empty | none | 4 | [screens-stub](modules/screens-stub.md) |
 | `frontend/helpers` | Status colour, text gradient | domain | 🟡 single status→colour map; NPE on null status | `ConnectionStatusColorHelperTest` (1) | — | [helpers](modules/helpers.md) |
 
@@ -26,9 +28,6 @@
 
 | Module | Purpose | Phase |
 |---|---|---|
-| `backend/interaction` | interaction history, `LogInteractionUseCase` | 3, 5 |
-| `backend/note` | notes with `contact_id` | 3 |
-| `backend/channel` | `ContactChannel` (type + handle) | 3, 7 |
 | contact screen | status, history, notes | 5 |
 | `reminders` | WorkManager, notifications | 6 |
 | `:telegram` | TDLib behind `MessengerActivitySource` | 8 |
@@ -37,7 +36,7 @@
 
 | Module | When | Phase | Where the logic went |
 |---|---|---|---|
-| — | | | |
+| `backend/entities` (`Note`, `NoteDao`) | 2026-10-24 | 3 | `backend/note` with `contact_id` |
 
 ## Maintenance rules
 

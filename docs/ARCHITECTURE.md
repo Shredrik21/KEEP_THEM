@@ -8,6 +8,7 @@
 - Main screen and contact list are MVVM: the Activity observes ViewModel `LiveData` (`MainViewModel`, `ContactsViewModel`); the ViewModel gets `LiveData<List<Contact>>` from `ContactRepository.observeAll()` and a `LongSupplier` clock.
 - The add form calls `CreateContactUseCase` (package `usecase`); navigation buttons are `Action` classes via `ActionBinder` (until phase 4).
 - `ContactRepository`: reads via Room `LiveData`, writes on a single-thread executor with callbacks via the main executor.
+- Room v3 (phase 3): `contacts`, `interactions`, `notes`, `contact_channels`; repositories `InteractionRepository`, `NoteRepository`, `ContactChannelRepository` share one `WriteRunner` (write on `io`, callback on main). They have no callers until phase 5.
 - Manual DI: `KEEP_THEM_APP` creates `AppContainer` (package `di`), which creates the DB, executor, repository, use cases and `ViewModelFactory`; screens get it via `AppContainer.from(context)`. No static fields.
 - UI is painted in Java in a few places (status colours, text gradients, manual `setVisibility`): full list in `docs/design/ui-audit.md`.
 
@@ -16,15 +17,16 @@
 Duplicates the "Depends on" column of `MODULES.md`; redrawn only in architectural phases (2, 3, 4, 8).
 
 ```
-KEEP_THEM_APP ─► di (AppContainer, ViewModelFactory) ─► database ─► contact/data ─► contact/domain
-                  ├─► repository ─► contact/data, contact/domain
+KEEP_THEM_APP ─► di (AppContainer, ViewModelFactory) ─► database ─► contact/data, interaction, note, channel
+                  ├─► repository (ContactRepository, WriteRunner) ─► contact/data, contact/domain
+                  ├─► interaction, note, channel repositories ─► WriteRunner
                   ├─► usecase ─► repository, contact/domain
                   └─► MainViewModel, ContactsViewModel ─► contact/domain
 activity_main (MainViewModel) ─► di, actions, helpers
      ├─► activity_add_contact ─► di, usecase, actions
      ├─► activity_contacts (ContactsViewModel, ListAdapter) ─► di, helpers ─► contact/domain
      └─► activity_settings, activity_statistics
-notes (entities + frontend/notes) — not wired to anything
+frontend/notes — commented out; backend/note wired in di only
 ```
 
 ## Target
@@ -40,7 +42,7 @@ Domain models (Contact, Interaction, Note, ConnectionStatus) — immutable
    │
 Repositories (read: LiveData from DAO, write: executor)
    │
-Room v3 (DAO · Entity · Mapper · Migration)
+Room v3 (DAO · Entity · Mapper · Migration) — done in phase 3
 
 AppContainer (in Application) creates and hands out: db, executor, repos, use cases, VM Factory
 ReminderWorker (WorkManager) → notification
