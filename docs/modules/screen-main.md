@@ -11,4 +11,5 @@
 **Paints UI:** `HomeFragment.renderStatusCircle` passes the status to `StatusCircleHelper.doCircle(view, status, count)`, which tints the circle with `ConnectionStatusColorHelper.of(status)` (single source, `design/tokens.md`); `HomeFragment.onViewCreated` applies text gradients to the logo and 4 buttons. See [ui-audit](../design/ui-audit.md).
 **Problems:** statuses and greeting are not recomputed as time passes without data changes (screen left open).
 **Plans:** —
+**Tabs (phase 14):** `PagerFragment` attaches a `TabLayout` (`R.id.tabs`, style `Widget.KeepThem.TabLayout`) above the `ViewPager2` with `TabLayoutMediator`; first launch shows a one-time 24dp `fakeDrag` hint (prefs `pager`/`swipe_hint_shown`); Home status counters open Contacts.
 **Verified against code:** 2026-10-24, phase 9

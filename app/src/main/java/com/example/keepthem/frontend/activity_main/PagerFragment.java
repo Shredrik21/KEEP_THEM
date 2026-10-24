@@ -1,5 +1,8 @@
 package com.example.keepthem.frontend.activity_main;
 
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 
@@ -11,6 +14,8 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.keepthem.R;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 import com.example.keepthem.frontend.activity_contacts.ContactsFragment;
 import com.example.keepthem.frontend.activity_settings.SettingsFragment;
 import com.example.keepthem.frontend.activity_statistics.StatisticsFragment;
@@ -26,6 +31,16 @@ public class PagerFragment extends Fragment {
     public static final int PAGE_STATISTICS = 2;
     public static final int PAGE_SETTINGS = 3;
     private static final int PAGE_COUNT = 4;
+    private static final int[] PAGE_TITLES = {
+        R.string.tab_home,
+        R.string.contacts_button_message,
+        R.string.statistics_button_message,
+        R.string.settings_button_message
+    };
+    private static final String PREFS_FILE = "pager";
+    private static final String KEY_SWIPE_HINT_SHOWN = "swipe_hint_shown";
+    private static final int SWIPE_HINT_DP = 24;
+    private static final long SWIPE_HINT_MS = 600L;
 
     private ViewPager2 pager;
 
@@ -38,6 +53,10 @@ public class PagerFragment extends Fragment {
         pager = view.findViewById(R.id.pager);
         pager.setAdapter(new PagesAdapter(this));
         pager.setOffscreenPageLimit(PAGE_COUNT - 1);
+        TabLayout tabs = view.findViewById(R.id.tabs);
+        new TabLayoutMediator(tabs, pager, (tab, position) -> tab.setText(PAGE_TITLES[position]))
+                .attach();
+        showSwipeHintOnce();
 
         OnBackPressedCallback backToHome =
                 new OnBackPressedCallback(false) {
@@ -62,6 +81,34 @@ public class PagerFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         pager = null;
+    }
+
+    /** First launch only: nudges the pager 24dp toward the next page and back, so swiping is discoverable. */
+    private void showSwipeHintOnce() {
+        SharedPreferences prefs =
+                requireContext().getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE);
+        if (prefs.getBoolean(KEY_SWIPE_HINT_SHOWN, false)) return;
+        prefs.edit().putBoolean(KEY_SWIPE_HINT_SHOWN, true).apply();
+
+        float distance = SWIPE_HINT_DP * getResources().getDisplayMetrics().density;
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, distance, 0f);
+        animator.setDuration(SWIPE_HINT_MS);
+        float[] dragged = {0f};
+        animator.addUpdateListener(a -> {
+            if (pager == null || !pager.isFakeDragging()) return;
+            float offset = (float) a.getAnimatedValue();
+            pager.fakeDragBy(dragged[0] - offset);
+            dragged[0] = offset;
+        });
+        animator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                if (pager != null && pager.isFakeDragging()) pager.endFakeDrag();
+            }
+        });
+        pager.post(() -> {
+            if (pager != null && pager.beginFakeDrag()) animator.start();
+        });
     }
 
     public void showPage(int page) {

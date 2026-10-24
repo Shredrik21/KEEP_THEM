@@ -50,6 +50,8 @@ public class HomeFragment extends Fragment {
 
         view.findViewById(R.id.contacts_button)
                 .setOnClickListener(v -> showPage(PagerFragment.PAGE_CONTACTS));
+        view.findViewById(R.id.status_container_main_activity)
+                .setOnClickListener(v -> showPage(PagerFragment.PAGE_CONTACTS));
         view.findViewById(R.id.statistics_button)
                 .setOnClickListener(v -> showPage(PagerFragment.PAGE_STATISTICS));
         view.findViewById(R.id.settings_button)
