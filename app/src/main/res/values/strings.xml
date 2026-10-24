@@ -5,6 +5,8 @@
     <string name="add_contact_button_message">Добавить контакт</string>
     <string name="statistics_button_message">Статистика</string>
     <string name="settings_button_message">Настройки</string>
+    <string name="statistics_stub_message">Это экран Статистики</string>
+    <string name="settings_stub_message">Это экран Настроек</string>
     <string name="cute_motto">Ближе к тем, кто важен</string>
     <string name="add_contact_name_hint">Имя контакта: </string>
 
