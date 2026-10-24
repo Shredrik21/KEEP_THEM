@@ -56,4 +56,8 @@
         <item quantity="many">%d контактов остывают</item>
         <item quantity="other">%d контакта остывают</item>
     </plurals>
+    <string name="channel_open_failed">Не удалось открыть приложение</string>
+    <string name="channel_did_talk">Получилось поговорить (%1$s)?</string>
+    <string name="channel_did_talk_yes">Да, записать</string>
+    <string name="channel_did_talk_no">Нет</string>
 </resources>

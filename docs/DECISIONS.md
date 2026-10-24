@@ -135,3 +135,11 @@
 **Decision:** every 12 hours (`PeriodicWork`, configurable later) one grouped notification lists contacts whose status crossed into CHILLY or COLD since the previous check; each contact is reported once per step. A note with a date gets a `OneTimeWork` at that date, 10:00 of the chosen day. A tap opens the contact screen (deep link via `NavDeepLinkBuilder`; for several contacts — the pager). `POST_NOTIFICATIONS` is asked once at start on API 33+. Reminders can be switched off in `ReminderSettings`.
 **Alternatives:** a daily digest of all CHILLY/COLD contacts (repeats the same names every day); exact alarms (`SCHEDULE_EXACT_ALARM`, extra permission, battery cost).
 **Consequences:** dependency `work-runtime` 2.10.0; timing is inexact under Doze; the developer can change the rule in phase 9 settings.
+
+### ADR-19
+**Status:** accepted · **Date:** 2026-10-24 · **Phase:** 7
+
+**Context:** channel buttons must open the right app and the visit must end up in history.
+**Decision:** URIs are built in plain Java (`ChannelLinks`): CALL → `ACTION_DIAL tel:` (no `CALL_PHONE` permission), TELEGRAM → `tg://resolve?domain=` and `https://t.me/` if no app, VK → `https://vk.com/`, MEET has no app and is logged by hand. Launch goes through `startActivity` with `ActivityNotFoundException` fallback instead of `resolveActivity` (no `<queries>` in the manifest). When the user returns (`onResume`), a dialog asks "Получилось поговорить?"; "Да" writes the interaction with that channel.
+**Alternatives:** log the interaction automatically on launch (logs calls that did not happen); `<queries>` + `resolveActivity` (manifest entries per app).
+**Consequences:** history gets the real channel; the question also appears if the user returns without talking.

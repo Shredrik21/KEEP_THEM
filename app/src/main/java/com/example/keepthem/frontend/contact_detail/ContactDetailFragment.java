@@ -41,12 +41,15 @@ public class ContactDetailFragment extends Fragment {
 
     public static final String ARG_CONTACT_ID = "contactId";
     private static final long NO_DATE = -1L;
+    private static final String STATE_PENDING_CHANNEL = "pendingChannel";
     private static final int REMINDER_HOUR = 10;
 
     private AppContainer container;
     private UUID contactId;
     private Contact contact;
     private Note editedNote;
+    /** Channel opened from this screen; asked about when the user comes back. */
+    private ChannelType pendingChannel;
 
     public ContactDetailFragment() {
         super(R.layout.fragment_contact_detail);
@@ -60,6 +63,10 @@ public class ContactDetailFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        if (savedInstanceState != null) {
+            String saved = savedInstanceState.getString(STATE_PENDING_CHANNEL);
+            if (saved != null) pendingChannel = ChannelType.valueOf(saved);
+        }
         container = AppContainer.from(requireContext());
         contactId = UUID.fromString(requireArguments().getString(ARG_CONTACT_ID));
         ContactDetailViewModel viewModel =
@@ -80,6 +87,12 @@ public class ContactDetailFragment extends Fragment {
         view.findViewById(R.id.detail_note_remind_button).setOnClickListener(v -> pickReminder(view));
         view.findViewById(R.id.detail_save_button).setOnClickListener(v -> saveContact(view));
         view.findViewById(R.id.detail_delete_button).setOnClickListener(v -> confirmDelete());
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (pendingChannel != null) outState.putString(STATE_PENDING_CHANNEL, pendingChannel.name());
     }
 
     private void renderHeader(View view, ContactDetailViewModel.Header header) {
@@ -112,8 +125,9 @@ public class ContactDetailFragment extends Fragment {
             return;
         }
         for (ContactChannel channel : channels) {
-            list.addView(
-                    row(getString(channelLabel(channel.getType())) + ": " + channel.getHandle()));
+            TextView row = row(getString(channelLabel(channel.getType())) + ": " + channel.getHandle());
+            row.setOnClickListener(v -> openChannel(channel));
+            list.addView(row);
         }
     }
 
@@ -179,6 +193,51 @@ public class ContactDetailFragment extends Fragment {
                                 toast(error);
                             }
                         });
+    }
+
+    /** Phase 7: opens the channel app; on return asks whether the talk happened. */
+    private void openChannel(ContactChannel channel) {
+        if (channel.getType() == ChannelType.MEET) {
+            askDidTalk(channel.getType());
+            return;
+        }
+        if (ChannelLauncher.open(requireContext(), channel)) {
+            pendingChannel = channel.getType();
+        } else {
+            toast(getString(R.string.channel_open_failed));
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (pendingChannel == null) return;
+        ChannelType channel = pendingChannel;
+        pendingChannel = null;
+        askDidTalk(channel);
+    }
+
+    private void askDidTalk(ChannelType channel) {
+        new AlertDialog.Builder(requireContext())
+                .setMessage(getString(R.string.channel_did_talk, getString(channelLabel(channel))))
+                .setNegativeButton(R.string.channel_did_talk_no, null)
+                .setPositiveButton(R.string.channel_did_talk_yes, (dialog, which) -> logWith(channel))
+                .show();
+    }
+
+    private void logWith(ChannelType channel) {
+        container.logInteractionUseCase().execute(contactId, channel, null,
+                new LogInteractionUseCase.Listener() {
+                    @Override
+                    public void onLogged() {
+                        toast(getString(R.string.detail_logged_message));
+                    }
+
+                    @Override
+                    public void onFailed(String error) {
+                        toast(error);
+                    }
+                });
     }
 
     private void startEditing(View view, Note note) {
