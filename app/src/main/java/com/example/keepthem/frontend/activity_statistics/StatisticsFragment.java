@@ -1,6 +1,8 @@
 package com.example.keepthem.frontend.activity_statistics;
 
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -12,12 +14,17 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.keepthem.R;
+import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 
-/** Statistics page: distribution by status, contacts over a period, who is missing longest. */
+/**
+ * Statistics page in cards: share of contacts in touch with the status scale, interactions per
+ * week, channels of the last month, who cools down soon and who is missing longest.
+ */
 public class StatisticsFragment extends Fragment {
+    private static final int DOT_PADDING_DP = 10;
 
     public StatisticsFragment() {
         super(R.layout.fragment_statistics);
@@ -25,45 +32,175 @@ public class StatisticsFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        StatisticsViewModel viewModel = new ViewModelProvider(
-                this, AppContainer.from(requireContext()).getViewModelFactory()).get(StatisticsViewModel.class);
+        StatisticsViewModel viewModel =
+                new ViewModelProvider(
+                                this, AppContainer.from(requireContext()).getViewModelFactory())
+                        .get(StatisticsViewModel.class);
         viewModel.getStatistics().observe(getViewLifecycleOwner(), stats -> render(view, stats));
     }
 
     private void render(View view, Statistics stats) {
-        ((TextView) view.findViewById(R.id.statistics_total)).setText(
-                getString(R.string.statistics_total, stats.total));
-        LinearLayout byStatus = view.findViewById(R.id.statistics_by_status);
-        byStatus.removeAllViews();
-        for (ConnectionStatus status : ConnectionStatus.values()) {
-            TextView row = row(getString(statusLabel(status)) + ": " + stats.byStatus.get(status));
-            row.setTextColor(ContextCompat.getColor(requireContext(), ConnectionStatusColorHelper.of(status)));
-            byStatus.addView(row);
+        renderPulse(view, stats);
+        ((TextView) view.findViewById(R.id.stats_week_count))
+                .setText(String.valueOf(stats.interactionsLastWeek));
+        ((TextView) view.findViewById(R.id.stats_month_count))
+                .setText(String.valueOf(stats.interactionsLastMonth));
+        ((WeeklyBarsView) view.findViewById(R.id.stats_weekly)).setWeekly(stats.weekly);
+        renderChannels(view.findViewById(R.id.stats_channels), stats);
+
+        LinearLayout cooling = view.findViewById(R.id.stats_cooling);
+        cooling.removeAllViews();
+        if (stats.coolingSoon.isEmpty())
+            cooling.addView(caption(getString(R.string.stats_nobody_cooling)));
+        for (Statistics.ContactDays item : stats.coolingSoon) {
+            cooling.addView(
+                    line(
+                            row(
+                                    item.name,
+                                    getString(R.string.stats_cooling_row, item.days),
+                                    R.color.brand_violet)));
         }
-        ((TextView) view.findViewById(R.id.statistics_period)).setText(getString(
-                R.string.statistics_period, stats.contactedLastWeek, stats.contactedLastMonth));
-        LinearLayout missing = view.findViewById(R.id.statistics_missing);
+
+        LinearLayout missing = view.findViewById(R.id.stats_missing);
         missing.removeAllViews();
-        if (stats.missingLongest.isEmpty()) {
-            missing.addView(row(getString(R.string.statistics_nobody_missing)));
-        }
-        for (Statistics.Overdue overdue : stats.missingLongest) {
-            missing.addView(row(getString(R.string.statistics_missing_row, overdue.name, overdue.days)));
+        if (stats.missingLongest.isEmpty())
+            missing.addView(caption(getString(R.string.statistics_nobody_missing)));
+        for (Statistics.ContactDays item : stats.missingLongest) {
+            missing.addView(
+                    line(
+                            row(
+                                    item.name,
+                                    getString(R.string.stats_missing_row, item.days),
+                                    R.color.cold_blue)));
         }
     }
 
-    private TextView row(String text) {
-        TextView row = new TextView(requireContext(), null, 0, R.style.DetailRow);
-        row.setText(text);
-        return row;
+    private void renderPulse(View view, Statistics stats) {
+        ((TextView) view.findViewById(R.id.stats_in_touch_percent))
+                .setText(stats.inTouchPercent + "%");
+        ((TextView) view.findViewById(R.id.stats_in_touch_caption))
+                .setText(
+                        stats.total == 0
+                                ? getString(R.string.stats_empty)
+                                : getString(
+                                        R.string.stats_in_touch_caption,
+                                        stats.total - stats.byStatus.get(ConnectionStatus.COLD),
+                                        stats.total));
+        ((StatusBarView) view.findViewById(R.id.stats_status_bar)).setCounts(stats.byStatus);
+        LinearLayout legend = view.findViewById(R.id.stats_status_legend);
+        legend.removeAllViews();
+        for (ConnectionStatus status : ConnectionStatus.values()) {
+            int count = stats.byStatus.get(status);
+            int percent = stats.total == 0 ? 0 : count * 100 / stats.total;
+            TextView label =
+                    row(
+                            getString(statusLabel(status)),
+                            getString(R.string.stats_legend_row, count, percent),
+                            0);
+            Drawable dot =
+                    ContextCompat.getDrawable(requireContext(), R.drawable.statistics_dot).mutate();
+            dot.setTint(
+                    ContextCompat.getColor(
+                            requireContext(), ConnectionStatusColorHelper.of(status)));
+            label.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null);
+            label.setCompoundDrawablePadding(dp(DOT_PADDING_DP));
+            legend.addView(line(label));
+        }
+    }
+
+    private void renderChannels(LinearLayout container, Statistics stats) {
+        container.removeAllViews();
+        int total = stats.interactionsLastMonth;
+        if (total == 0) {
+            container.addView(caption(getString(R.string.stats_no_channels)));
+            return;
+        }
+        for (ChannelType channel : ChannelType.values()) {
+            Integer count = stats.byChannelLastMonth.get(channel);
+            if (count == null) continue;
+            container.addView(
+                    line(
+                            row(
+                                    getString(channelLabel(channel)),
+                                    getString(
+                                            R.string.stats_legend_row, count, count * 100 / total),
+                                    0)));
+        }
+        if (stats.noChannelLastMonth > 0) {
+            int count = stats.noChannelLastMonth;
+            container.addView(
+                    line(
+                            row(
+                                    getString(R.string.stats_channel_none),
+                                    getString(
+                                            R.string.stats_legend_row, count, count * 100 / total),
+                                    0)));
+        }
+    }
+
+    /**
+     * Builds a "label ... value" line and returns its label view; {@link #line} gives the line to
+     * add to a container. {@code valueColor} 0 keeps the secondary text colour.
+     */
+    private TextView row(String label, String value, int valueColor) {
+        LinearLayout line = new LinearLayout(requireContext());
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        TextView labelView = new TextView(requireContext(), null, 0, R.style.DetailRow);
+        labelView.setText(label);
+        line.addView(
+                labelView,
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView valueView = new TextView(requireContext(), null, 0, R.style.DetailRow);
+        valueView.setText(value);
+        valueView.setTextColor(
+                ContextCompat.getColor(
+                        requireContext(), valueColor == 0 ? R.color.secondary_text : valueColor));
+        line.addView(
+                valueView,
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT));
+        return labelView;
+    }
+
+    private static View line(TextView label) {
+        return (View) label.getParent();
+    }
+
+    private View caption(String text) {
+        TextView view = new TextView(requireContext(), null, 0, R.style.StatsCaption);
+        view.setText(text);
+        return view;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private static int statusLabel(ConnectionStatus status) {
         switch (status) {
-            case HOT: return R.string.status_hot;
-            case WARM: return R.string.status_warm;
-            case CHILLY: return R.string.status_chilly;
-            default: return R.string.status_cold;
+            case HOT:
+                return R.string.status_hot;
+            case WARM:
+                return R.string.status_warm;
+            case CHILLY:
+                return R.string.status_chilly;
+            default:
+                return R.string.status_cold;
+        }
+    }
+
+    private static int channelLabel(ChannelType channel) {
+        switch (channel) {
+            case CALL:
+                return R.string.stats_channel_call;
+            case TELEGRAM:
+                return R.string.stats_channel_telegram;
+            case VK:
+                return R.string.stats_channel_vk;
+            default:
+                return R.string.stats_channel_meet;
         }
     }
 }

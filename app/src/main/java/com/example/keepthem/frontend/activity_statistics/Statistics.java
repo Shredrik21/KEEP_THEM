@@ -1,65 +1,136 @@
 package com.example.keepthem.frontend.activity_statistics;
 
+import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.contact.domain.Contact;
+import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.frontend.activity_main.StatusCounts;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
-/** Immutable statistics snapshot computed from the contact list at {@code now}. */
+/** Immutable statistics snapshot computed from contacts and their interactions at {@code now}. */
 public final class Statistics {
 
-    /** A contact past its limit, with how many days it is overdue. */
-    public static final class Overdue {
+    /**
+     * A contact with a number of days: overdue days for "missing", days left for "cooling soon".
+     */
+    public static final class ContactDays {
         public final String name;
         public final long days;
 
-        Overdue(String name, long days) {
+        ContactDays(String name, long days) {
             this.name = name;
             this.days = days;
         }
     }
 
-    public static final int MISSING_LIMIT = 5;
+    public static final int LIST_LIMIT = 5;
+    public static final int WEEKS = 8;
+
+    /** A contact that is not cold yet but has this many days left or fewer is "cooling soon". */
+    public static final int COOLING_SOON_DAYS = 3;
+
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
+    private static final long WEEK_MS = 7 * DAY_MS;
 
     public final int total;
     public final StatusCounts byStatus;
-    public final int contactedLastWeek;
-    public final int contactedLastMonth;
-    public final List<Overdue> missingLongest;
 
-    private Statistics(int total, StatusCounts byStatus, int week, int month, List<Overdue> missing) {
-        this.total = total;
-        this.byStatus = byStatus;
-        this.contactedLastWeek = week;
-        this.contactedLastMonth = month;
-        this.missingLongest = Collections.unmodifiableList(missing);
+    /** Share of contacts that are not COLD, 0..100; 0 when there are no contacts. */
+    public final int inTouchPercent;
+
+    public final int interactionsLastWeek;
+    public final int interactionsLastMonth;
+
+    /** Interactions per week, oldest first; the last element is the current 7 days. */
+    public final List<Integer> weekly;
+
+    /** Interactions of the last 30 days that have a channel, by channel. */
+    public final Map<ChannelType, Integer> byChannelLastMonth;
+
+    /** Interactions of the last 30 days without a channel (contact created, logged by hand). */
+    public final int noChannelLastMonth;
+
+    public final List<ContactDays> coolingSoon;
+    public final List<ContactDays> missingLongest;
+
+    private Statistics(Builder b) {
+        total = b.total;
+        byStatus = b.byStatus;
+        inTouchPercent =
+                b.total == 0
+                        ? 0
+                        : (b.total - b.byStatus.get(ConnectionStatus.COLD)) * 100 / b.total;
+        interactionsLastWeek = b.week;
+        interactionsLastMonth = b.month;
+        weekly = Collections.unmodifiableList(b.weekly);
+        byChannelLastMonth = Collections.unmodifiableMap(b.byChannel);
+        noChannelLastMonth = b.noChannel;
+        coolingSoon = Collections.unmodifiableList(b.coolingSoon);
+        missingLongest = Collections.unmodifiableList(b.missing);
     }
 
-    public static Statistics of(List<Contact> contacts, long now) {
-        List<Contact> list = contacts == null ? List.of() : contacts;
-        int week = 0;
-        int month = 0;
-        List<long[]> overdue = new ArrayList<>();
-        List<String> names = new ArrayList<>();
-        for (Contact contact : list) {
-            long since = now - contact.getLastInteraction();
-            if (since <= 7 * DAY_MS) week++;
-            if (since <= 30 * DAY_MS) month++;
-            if (contact.getConnectionStatus(now) == ConnectionStatus.COLD) {
-                long days = (since - contact.getThresholdDays() * DAY_MS) / DAY_MS;
-                overdue.add(new long[] {days, names.size()});
-                names.add(contact.getName());
+    public static Statistics of(List<Contact> contacts, List<Interaction> interactions, long now) {
+        Builder b = new Builder();
+        List<Contact> contactList = contacts == null ? List.of() : contacts;
+        b.total = contactList.size();
+        b.byStatus = StatusCounts.of(contactList, now);
+        collectContacts(b, contactList, now);
+        collectInteractions(b, interactions == null ? List.of() : interactions, now);
+        return new Statistics(b);
+    }
+
+    private static void collectContacts(Builder b, List<Contact> contacts, long now) {
+        for (Contact contact : contacts) {
+            long left = contact.getThresholdDays() * DAY_MS - (now - contact.getLastInteraction());
+            if (left <= 0) {
+                b.missing.add(new ContactDays(contact.getName(), -left / DAY_MS));
+            } else if (left <= COOLING_SOON_DAYS * DAY_MS) {
+                b.coolingSoon.add(new ContactDays(contact.getName(), (left + DAY_MS - 1) / DAY_MS));
             }
         }
-        overdue.sort((a, b) -> Long.compare(b[0], a[0]));
-        List<Overdue> missing = new ArrayList<>();
-        for (int i = 0; i < overdue.size() && i < MISSING_LIMIT; i++) {
-            missing.add(new Overdue(names.get((int) overdue.get(i)[1]), overdue.get(i)[0]));
+        b.missing.sort(Comparator.comparingLong((ContactDays c) -> c.days).reversed());
+        b.coolingSoon.sort(Comparator.comparingLong(c -> c.days));
+        b.missing = top(b.missing);
+        b.coolingSoon = top(b.coolingSoon);
+    }
+
+    private static void collectInteractions(Builder b, List<Interaction> interactions, long now) {
+        for (Interaction interaction : interactions) {
+            long since = now - interaction.getTimestamp();
+            if (since < 0) continue;
+            if (since <= 7 * DAY_MS) b.week++;
+            if (since <= 30 * DAY_MS) {
+                b.month++;
+                if (interaction.getChannel() == null) b.noChannel++;
+                else b.byChannel.merge(interaction.getChannel(), 1, Integer::sum);
+            }
+            int weeksAgo = (int) (since / WEEK_MS);
+            if (weeksAgo < WEEKS) {
+                int index = WEEKS - 1 - weeksAgo;
+                b.weekly.set(index, b.weekly.get(index) + 1);
+            }
         }
-        return new Statistics(list.size(), StatusCounts.of(list, now), week, month, missing);
+    }
+
+    private static List<ContactDays> top(List<ContactDays> sorted) {
+        return new ArrayList<>(sorted.subList(0, Math.min(LIST_LIMIT, sorted.size())));
+    }
+
+    private static final class Builder {
+        int total;
+        StatusCounts byStatus;
+        int week;
+        int month;
+        int noChannel;
+        final List<Integer> weekly = new ArrayList<>(Collections.nCopies(WEEKS, 0));
+        final Map<ChannelType, Integer> byChannel = new EnumMap<>(ChannelType.class);
+        List<ContactDays> coolingSoon = new ArrayList<>();
+        List<ContactDays> missing = new ArrayList<>();
     }
 }

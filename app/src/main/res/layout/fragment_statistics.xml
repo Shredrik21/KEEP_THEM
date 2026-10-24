@@ -8,47 +8,139 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="32dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="40dp"
+            android:fontFamily="@font/contrail_one"
             android:text="@string/statistics_stub_message"
             android:textColor="@color/primary_text"
-            android:textSize="24sp" />
+            android:textSize="28sp" />
 
-        <TextView
-            android:id="@+id/statistics_total"
-            style="@style/DetailRow"
-            android:layout_marginTop="12dp" />
+        <!-- Pulse: share of contacts that are not cold, and the status scale -->
+        <LinearLayout style="@style/StatsCard">
 
-        <TextView
-            style="@style/DetailSectionTitle"
-            android:text="@string/statistics_by_status_title" />
+            <TextView
+                android:id="@+id/stats_in_touch_percent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/hot_orange"
+                android:textSize="56sp"
+                android:textStyle="bold" />
 
-        <LinearLayout
-            android:id="@+id/statistics_by_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            <TextView
+                android:id="@+id/stats_in_touch_caption"
+                style="@style/StatsCaption" />
 
-        <TextView
-            style="@style/DetailSectionTitle"
-            android:text="@string/statistics_period_title" />
+            <com.example.keepthem.frontend.activity_statistics.StatusBarView
+                android:id="@+id/stats_status_bar"
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:layout_marginTop="16dp" />
 
-        <TextView
-            android:id="@+id/statistics_period"
-            style="@style/DetailRow" />
+            <LinearLayout
+                android:id="@+id/stats_status_legend"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+        </LinearLayout>
 
-        <TextView
-            style="@style/DetailSectionTitle"
-            android:text="@string/statistics_missing_title" />
+        <!-- Activity: interactions over 7/30 days and per week -->
+        <LinearLayout style="@style/StatsCard">
 
-        <LinearLayout
-            android:id="@+id/statistics_missing"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            <TextView
+                style="@style/StatsCardTitle"
+                android:text="@string/stats_activity_title" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/stats_week_count"
+                        style="@style/StatsBigNumber" />
+
+                    <TextView
+                        style="@style/StatsCaption"
+                        android:text="@string/stats_week_label" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/stats_month_count"
+                        style="@style/StatsBigNumber" />
+
+                    <TextView
+                        style="@style/StatsCaption"
+                        android:text="@string/stats_month_label" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <com.example.keepthem.frontend.activity_statistics.WeeklyBarsView
+                android:id="@+id/stats_weekly"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:layout_marginTop="16dp" />
+
+            <TextView
+                style="@style/StatsCaption"
+                android:layout_marginTop="8dp"
+                android:text="@string/stats_weeks_caption" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/StatsCard">
+
+            <TextView
+                style="@style/StatsCardTitle"
+                android:text="@string/stats_channels_title" />
+
+            <LinearLayout
+                android:id="@+id/stats_channels"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/StatsCard">
+
+            <TextView
+                style="@style/StatsCardTitle"
+                android:text="@string/stats_cooling_title" />
+
+            <LinearLayout
+                android:id="@+id/stats_cooling"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/StatsCard">
+
+            <TextView
+                style="@style/StatsCardTitle"
+                android:text="@string/statistics_missing_title" />
+
+            <LinearLayout
+                android:id="@+id/stats_missing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

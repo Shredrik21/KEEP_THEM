@@ -12,7 +12,7 @@ import com.example.keepthem.backend.repository.WriteRunner;
 import java.util.List;
 import java.util.UUID;
 
-/** Interaction history of a contact, newest first. UI arrives in phase 5. */
+/** Interaction history of a contact, newest first. Also feeds the statistics page. */
 public class InteractionRepository {
     private final InteractionDao interactionDao;
     private final WriteRunner writer;
@@ -25,6 +25,11 @@ public class InteractionRepository {
     public LiveData<List<Interaction>> observeForContact(UUID contactId) {
         return Transformations.map(
                 interactionDao.observeForContact(contactId), InteractionMapper::toDomain);
+    }
+
+    /** All interactions of every contact at or after {@code since}, for statistics. */
+    public LiveData<List<Interaction>> observeSince(long since) {
+        return Transformations.map(interactionDao.observeSince(since), InteractionMapper::toDomain);
     }
 
     /**

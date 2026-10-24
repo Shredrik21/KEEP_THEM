@@ -60,7 +60,7 @@ public final class AppContainer {
         noteRepository = new NoteRepository(database.noteDao(), writer);
         contactChannelRepository =
                 new ContactChannelRepository(database.contactChannelDao(), writer);
-        viewModelFactory = new ViewModelFactory(contactRepository, clock);
+        viewModelFactory = new ViewModelFactory(contactRepository, interactionRepository, clock);
     }
 
     /** The container of the running app; {@code context} is any context of this app. */
