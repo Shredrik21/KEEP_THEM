@@ -11,7 +11,7 @@ android {
         minSdk 31
         targetSdk 36
         versionCode 1
-        versionName "1.0"
+        versionName "1.0-mvp"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -29,8 +29,9 @@ android {
 
     buildTypes {
         release {
+            // R8 shrinking + obfuscation; keep rules in src/main/keepRules (phase 10).
             optimization {
-                enable false
+                enable true
             }
         }
     }

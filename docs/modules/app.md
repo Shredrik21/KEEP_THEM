@@ -9,5 +9,5 @@
 **Invariants:** no static fields; the container is created once per process.
 **Tests:** none (one line of wiring).
 **Problems:** class name breaks Java convention (`KEEP_THEM_APP`).
-**Plans:** phase 10 — rename together with packages (and the manifest).
-**Verified against code:** 2026-10-23, phase 2
+**Plans:** after MVP (postponed, needs the developer): own `applicationId` instead of `com.example.keepthem` (a new id installs as a separate app, data on the phone would not move), release signing, app icon, publishing and languages. See STATUS "Отложено".
+**Verified against code:** 2026-10-24, phase 10 (`KEEP_THEM_APP.onCreate` also creates the reminder channel and enqueues the cooling check, phase 6)

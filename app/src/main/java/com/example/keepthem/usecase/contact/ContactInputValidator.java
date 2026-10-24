@@ -5,8 +5,13 @@ import com.example.keepthem.backend.contact.domain.ContactRules;
 /** Checks raw "add contact" form input against {@link ContactRules}. Pure Java, no Android calls. */
 public final class ContactInputValidator {
 
-    public static final String NAME_ERROR = "Incorrect name input!";
-    public static final String THRESHOLD_DAYS_ERROR = "Incorrect threshold days input!";
+    public static final String NAME_ERROR =
+            "Имя: от " + ContactRules.NAME_MIN_LENGTH + " до " + ContactRules.NAME_MAX_LENGTH + " символов";
+    public static final String THRESHOLD_DAYS_ERROR =
+            "Лимит дней: целое число от "
+                    + ContactRules.THRESHOLD_DAYS_MIN
+                    + " до "
+                    + ContactRules.THRESHOLD_DAYS_MAX;
 
     private ContactInputValidator() {}
 

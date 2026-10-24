@@ -1,6 +1,6 @@
 # External libraries
 
-> From `app/build.gradle` and `gradle/libs.versions.toml`, verified 2026-10-24, phase 6.
+> From `app/build.gradle` and `gradle/libs.versions.toml`, verified 2026-10-24, phase 10.
 
 | Library | Used in | Note |
 |---|---|---|
@@ -18,3 +18,8 @@
 | `testOptions.unitTests.returnDefaultValues = true` | JVM use case tests | `android.util.Log` returns defaults in tests instead of throwing |
 | CardView 1.0.0 | layouts `fragment_add_contact.xml`, `note_item.xml` | declared in `libs.versions.toml` in 0b |
 | Gradle wrapper 9.6.1 | build | `distributionUrl` over https, `networkTimeout=60000` (10 s was not enough to download) |
+
+## Release build (phase 10)
+
+- R8 is on for `release` (`optimization { enable true }` in `app/build.gradle`; AGP 9 needs `android.r8.gradual.support=true` in `gradle.properties`). `./gradlew :app:assembleRelease` gives `app-release-unsigned.apk` (no signing config yet).
+- Keep rules: `app/src/main/keepRules/rules.keep` — fragments and workers by class name, Gson `TypeToken` + `Signature`, enums of the app, `-dontwarn` for the unused TDLib JNA wrapper. Room, WorkManager, Navigation, Lifecycle use their consumer rules.

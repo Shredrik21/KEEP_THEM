@@ -9,7 +9,7 @@
 **Used by:** `KEEP_THEM_APP.onCreate` (channel + periodic work), `AppContainer.saveNoteUseCase()` (schedule/cancel on note writes), `SettingsFragment` (on/off, period).
 **Invariants:** a contact is reported once per cooling step (HOT/WARM → CHILLY, CHILLY → COLD); nothing is posted without `POST_NOTIFICATIONS` (API 33+) or when reminders are off; note reminder in the past or 0 cancels the job.
 **Tests:** `reminders/CoolingDetectorTest` (5), `ReminderSchedulerTest` (2). Workers are not covered (no work-testing yet).
-**Paints UI:** notification texts: title "N контактов остывают" (plurals `reminder_cooled_title`), names separated by commas; note reminder "Напоминание из заметки" + note title; small icon `ic_launcher`.
-**Problems:** the period is inexact (WorkManager, Doze); no work-testing tests; small icon is the launcher icon, not a monochrome one.
-**Plans:** phase 10 — monochrome notification icon.
-**Verified against code:** 2026-10-24, phase 9
+**Paints UI:** notification texts: title "N контактов остывают" (plurals `reminder_cooled_title`), names separated by commas; note reminder "Напоминание из заметки" + note title; small icon `drawable/ic_heart` (monochrome vector).
+**Problems:** the period is inexact (WorkManager, Doze); no work-testing tests.
+**Plans:** work-testing tests for both workers.
+**Verified against code:** 2026-10-24, phase 10

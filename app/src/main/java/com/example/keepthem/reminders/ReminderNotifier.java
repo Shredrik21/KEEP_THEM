@@ -48,7 +48,7 @@ public final class ReminderNotifier {
                 ? contactScreen(context, cooled.get(0).getId())
                 : homeScreen(context);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_heart)
                 .setContentTitle(context.getResources().getQuantityString(
                         R.plurals.reminder_cooled_title, cooled.size(), cooled.size()))
                 .setContentText(text)
@@ -61,7 +61,7 @@ public final class ReminderNotifier {
     public static void notifyNote(Context context, UUID contactId, String noteId, String title) {
         if (!canPost(context)) return;
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_heart)
                 .setContentTitle(context.getString(R.string.reminder_note_title))
                 .setContentText(title)
                 .setContentIntent(contactScreen(context, contactId))

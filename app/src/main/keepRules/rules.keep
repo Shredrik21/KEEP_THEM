@@ -1,12 +1,24 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# KEEP THEM! R8 rules (phase 10). AGP combines all files in src/main/keepRules.
+# Room, WorkManager, Navigation, Lifecycle and AppCompat ship their own consumer rules.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Fragments are created by class name from nav_graph.xml and FragmentFactory.
+-keep class * extends androidx.fragment.app.Fragment { public <init>(); }
+
+# Workers are created by class name by WorkManager.
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+
+# Gson (InteractionHistoryParser, migration 2 -> 3): generic type of TypeToken must survive.
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep class com.google.gson.reflect.TypeToken { *; }
+
+# Enums stored in Room by name (ChannelType, ConnectionStatus): valueOf by name must work.
+-keepclassmembers enum com.example.keepthem.** { *; }
+
+# TDLib JNA wrapper is not used until phase 8; do not fail on its missing references.
+-dontwarn com.sun.jna.**
+-dontwarn it.tdlight.**
+-keep class com.sun.jna.** { *; }

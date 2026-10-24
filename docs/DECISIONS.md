@@ -151,3 +151,11 @@
 **Decision:** statistics are text rows computed in plain Java (`Statistics.of`), no chart library; settings live in two SharedPreferences files (`app` for the default limit, `reminders` for reminders) instead of DataStore or a Room table; greetings are chosen by `WelcomeMessages.pick` from status counters and hour. Phase 8 is postponed (⏸ in STATUS) until the developer provides keys and answers.
 **Alternatives:** MPAndroidChart for charts (new dependency, design work); DataStore (Kotlin-first API, coroutines).
 **Consequences:** no new dependencies; charts and Telegram are after-MVP items.
+
+### ADR-21
+**Status:** accepted · **Date:** 2026-10-24 · **Phase:** 10
+
+**Context:** release prep without the developer: publishing target, languages, `applicationId`, icon and signing need their decision or their keys.
+**Decision:** done now — R8 for release with explicit keep rules, `versionName` `1.0-mvp`, all user-visible text in Russian (validator messages translated; use-case messages stay Java constants because use cases have no `Context`), monochrome notification icon. Postponed to "Отложено": `applicationId` (changing it makes a new app on the phone without the current data), signing config, app icon, publishing and languages.
+**Alternatives:** move use-case errors to `strings.xml` through error codes (more code for one language); change `applicationId` now (the developer's installed data would stay in the old app).
+**Consequences:** `assembleRelease` builds an unsigned, shrunk APK; publishing needs the postponed items.
