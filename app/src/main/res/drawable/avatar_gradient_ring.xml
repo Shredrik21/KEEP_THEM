@@ -1,25 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar with a hot_orange to neon_pink ring (phase 12). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <size
-                android:width="60dp"
-                android:height="60dp" />
             <gradient
-                android:type="linear"
                 android:angle="135"
                 android:startColor="@color/hot_orange"
                 android:endColor="@color/neon_pink" />
         </shape>
     </item>
-
     <item
+        android:bottom="2dp"
         android:left="2dp"
-        android:top="2dp"
         android:right="2dp"
-        android:bottom="2dp">
+        android:top="2dp">
         <shape android:shape="oval">
-            <solid android:color="@color/background" />
+            <solid android:color="@color/background_button_dark_blue" />
         </shape>
     </item>
 </layer-list>

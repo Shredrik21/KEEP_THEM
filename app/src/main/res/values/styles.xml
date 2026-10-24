@@ -19,4 +19,67 @@
         <item name="android:textColor">@color/primary_text</item>
         <item name="android:textSize">15sp</item>
     </style>
+
+    <!-- Section label of the add-contact sheet (phase 12). -->
+    <style name="SheetLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textColor">@color/secondary_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <!-- Text field on the calm surface (phase 12). -->
+    <style name="SheetField">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:background">@drawable/field_background</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:textColor">@color/primary_text</item>
+        <item name="android:textColorHint">@color/secondary_text</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- Day-limit and channel chips (phase 12). -->
+    <style name="SheetChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/background_button_dark_blue</item>
+        <item name="chipStrokeColor">@color/chip_limit_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipCornerRadius">16dp</item>
+    </style>
+
+    <!-- Segment of the temperature scale (phase 12). -->
+    <style name="TemperatureSegment">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">4dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">3dp</item>
+        <item name="android:background">@drawable/temperature_segment</item>
+    </style>
+
+    <!-- Bottom sheet over the blurred home screen (phase 12, ADR-22). -->
+    <style name="ThemeOverlay.KEEPTHEM.AddContactSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.KEEPTHEM.AddContactSheet</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:navigationBarColor">@color/background</item>
+    </style>
+
+    <style name="Widget.KEEPTHEM.AddContactSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/background</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.KEEPTHEM.Sheet</item>
+    </style>
+
+    <style name="ShapeAppearance.KEEPTHEM.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
 </resources>
