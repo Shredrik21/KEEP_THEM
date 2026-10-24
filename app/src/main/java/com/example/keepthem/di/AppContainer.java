@@ -8,6 +8,7 @@ import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.note.data.NoteMapper;
 import com.example.keepthem.backend.note.domain.Note;
 import com.example.keepthem.frontend.contact_detail.ContactDetailViewModel;
+import com.example.keepthem.reminders.ReminderScheduler;
 import com.example.keepthem.usecase.contact.UpdateContactUseCase;
 import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
@@ -46,9 +47,10 @@ public final class AppContainer {
     private final ViewModelProvider.Factory viewModelFactory;
     private final KEEP_THEM_DATABASE database;
     private final WriteRunner writer;
+    private final Context appContext;
 
     public AppContainer(Context context) {
-        Context appContext = context.getApplicationContext();
+        appContext = context.getApplicationContext();
         database = KEEP_THEM_DATABASE.getInstance(appContext);
         ExecutorService dbExecutor = Executors.newSingleThreadExecutor();
         Executor mainExecutor = appContext.getMainExecutor();
@@ -94,23 +96,41 @@ public final class AppContainer {
         return new UpdateContactUseCase(contactRepository);
     }
 
+    /** Note writes also (re)schedule or cancel the note reminder (phase 6). */
     public SaveNoteUseCase saveNoteUseCase() {
         return new SaveNoteUseCase(new SaveNoteUseCase.Store() {
             @Override
             public void insert(Note note, ContactRepository.CallbackWrite callback) {
-                noteRepository.insertNote(note, callback);
+                noteRepository.insertNote(note, thenSchedule(note, callback));
             }
 
             @Override
             public void update(Note note, ContactRepository.CallbackWrite callback) {
-                noteRepository.updateNote(note, callback);
+                noteRepository.updateNote(note, thenSchedule(note, callback));
             }
 
             @Override
             public void delete(UUID id, ContactRepository.CallbackWrite callback) {
+                ReminderScheduler.cancelNote(appContext, id.toString());
                 noteRepository.deleteNoteById(id, callback);
             }
         });
+    }
+
+    private ContactRepository.CallbackWrite thenSchedule(
+            Note note, ContactRepository.CallbackWrite callback) {
+        return new ContactRepository.CallbackWrite() {
+            @Override
+            public void onSuccess() {
+                ReminderScheduler.scheduleNote(appContext, note, clock.getAsLong());
+                callback.onSuccess();
+            }
+
+            @Override
+            public void onError(Exception e) {
+                callback.onError(e);
+            }
+        };
     }
 
     /** Factory for the contact screen, bound to one contact id. */

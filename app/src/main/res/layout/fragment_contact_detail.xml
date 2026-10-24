@@ -103,6 +103,15 @@
                 android:backgroundTint="@color/background_button_dark_blue"
                 android:text="@string/detail_note_save"
                 android:textColor="@color/brand_blue" />
+
+            <Button
+                android:id="@+id/detail_note_remind_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:backgroundTint="@color/background_button_dark_blue"
+                android:text="@string/detail_note_remind"
+                android:textColor="@color/brand_violet" />
         </LinearLayout>
 
         <LinearLayout

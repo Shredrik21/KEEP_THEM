@@ -1,5 +1,6 @@
 package com.example.keepthem.frontend.contact_detail;
 
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.View;
@@ -29,6 +30,7 @@ import com.example.keepthem.usecase.contact.UpdateContactUseCase;
 import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
 
+import java.util.Calendar;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,6 +40,8 @@ import java.util.UUID;
 public class ContactDetailFragment extends Fragment {
 
     public static final String ARG_CONTACT_ID = "contactId";
+    private static final long NO_DATE = -1L;
+    private static final int REMINDER_HOUR = 10;
 
     private AppContainer container;
     private UUID contactId;
@@ -72,7 +76,8 @@ public class ContactDetailFragment extends Fragment {
         viewModel.getHistory().observe(getViewLifecycleOwner(), list -> renderHistory(view, list));
 
         view.findViewById(R.id.detail_log_button).setOnClickListener(v -> logInteraction(view));
-        view.findViewById(R.id.detail_note_save_button).setOnClickListener(v -> saveNote(view));
+        view.findViewById(R.id.detail_note_save_button).setOnClickListener(v -> saveNote(view, NO_DATE));
+        view.findViewById(R.id.detail_note_remind_button).setOnClickListener(v -> pickReminder(view));
         view.findViewById(R.id.detail_save_button).setOnClickListener(v -> saveContact(view));
         view.findViewById(R.id.detail_delete_button).setOnClickListener(v -> confirmDelete());
     }
@@ -120,7 +125,9 @@ public class ContactDetailFragment extends Fragment {
             return;
         }
         for (Note note : notes) {
-            TextView row = row("• " + note.getTitle());
+            String reminder = note.getNotificationDate() > 0
+                    ? " ⏰ " + DateFormat.format("dd.MM HH:mm", note.getNotificationDate()) : "";
+            TextView row = row("• " + note.getTitle() + reminder);
             row.setOnClickListener(v -> startEditing(view, note));
             row.setOnLongClickListener(
                     v -> {
@@ -179,7 +186,20 @@ public class ContactDetailFragment extends Fragment {
         ((EditText) view.findViewById(R.id.detail_note_field)).setText(note.getTitle());
     }
 
-    private void saveNote(View view) {
+    /** Date picker; the reminder fires at {@link #REMINDER_HOUR}:00 of the chosen day. */
+    private void pickReminder(View view) {
+        Calendar calendar = Calendar.getInstance();
+        new DatePickerDialog(requireContext(), (picker, year, month, day) -> {
+            Calendar at = Calendar.getInstance();
+            at.set(year, month, day, REMINDER_HOUR, 0, 0);
+            at.set(Calendar.MILLISECOND, 0);
+            saveNote(view, at.getTimeInMillis());
+            toast(getString(R.string.detail_note_reminder_set, DateFormat.format("dd.MM.yyyy HH:mm", at)));
+        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+                .show();
+    }
+
+    private void saveNote(View view, long reminderAt) {
         EditText field = view.findViewById(R.id.detail_note_field);
         SaveNoteUseCase.Listener listener =
                 new SaveNoteUseCase.Listener() {
@@ -197,13 +217,15 @@ public class ContactDetailFragment extends Fragment {
                 };
         String title = field.getText().toString();
         if (editedNote != null) {
+            long date = reminderAt == NO_DATE ? editedNote.getNotificationDate() : reminderAt;
             container
                     .saveNoteUseCase()
-                    .edit(editedNote, title, editedNote.getNotificationDate(), listener);
+                    .edit(editedNote, title, date, listener);
         } else {
+            long date = reminderAt == NO_DATE ? SaveNoteUseCase.NO_REMINDER : reminderAt;
             container
                     .saveNoteUseCase()
-                    .create(contactId, title, SaveNoteUseCase.NO_REMINDER, listener);
+                    .create(contactId, title, date, listener);
         }
     }
 

@@ -1,6 +1,6 @@
 # External libraries
 
-> From `app/build.gradle` and `gradle/libs.versions.toml`, verified 2026-10-24, phase 4.
+> From `app/build.gradle` and `gradle/libs.versions.toml`, verified 2026-10-24, phase 6.
 
 | Library | Used in | Note |
 |---|---|---|
@@ -10,6 +10,7 @@
 | AppCompat, Fragment, RecyclerView, ConstraintLayout, Material 1.14.0 | frontend | |
 | Navigation 2.9.0 (`navigation-fragment`, `navigation-ui`) | `MainActivity` nav host, `nav_graph.xml`, `HomeFragment`, `AddContactFragment` | added in phase 4 (ADR-16); Safe Args not used yet |
 | ViewPager2 1.1.0 | `PagerFragment` | added in phase 4 |
+| WorkManager 2.10.0 (`work-runtime`) | `reminders` (`CoolingCheckWorker`, `NoteReminderWorker`, `ReminderScheduler`) | added in phase 6 (ADR-18) |
 | `tdlib-jna-android:1.2.0` | unused | phase 8 |
 | lifecycle 2.11.0 (livedata/viewmodel/runtime) | `MainViewModel`, `ContactsViewModel`, `ContactRepository.observeAll` (`Transformations.map`), `ContactDao.observeAll`, `di` | `-ktx` artifacts, called from Java without Kotlin extensions |
 | kotlinx-coroutines 1.9.0 | unused | |

@@ -127,3 +127,11 @@
 **Decision:** one contact screen (`contactDetail` destination) holds status, "I contacted them", channels, notes, history and edit/delete; notes are edited inline (tap fills the field, long tap deletes) instead of separate note screens. The contact id is passed as a `Bundle` string (`ContactDetailFragment.args`), without Safe Args. Use cases write through small interfaces (`Recorder`, `Store`, `ExtrasWriter`) bound in `AppContainer`.
 **Alternatives:** revive the two note fragments as graph destinations (more screens, more navigation for a one-line note); Safe Args plugin (one string argument does not justify a Gradle plugin on AGP 9).
 **Consequences:** `frontend/notes` deleted; contact and its form extras are saved in two transactions; adding Safe Args later is a local change.
+
+### ADR-18
+**Status:** accepted · **Date:** 2026-10-24 · **Phase:** 6
+
+**Context:** the phase card left the reminder rule open (CHILLY, COLD or a digest); the developer cancelled manual decisions for this run.
+**Decision:** every 12 hours (`PeriodicWork`, configurable later) one grouped notification lists contacts whose status crossed into CHILLY or COLD since the previous check; each contact is reported once per step. A note with a date gets a `OneTimeWork` at that date, 10:00 of the chosen day. A tap opens the contact screen (deep link via `NavDeepLinkBuilder`; for several contacts — the pager). `POST_NOTIFICATIONS` is asked once at start on API 33+. Reminders can be switched off in `ReminderSettings`.
+**Alternatives:** a daily digest of all CHILLY/COLD contacts (repeats the same names every day); exact alarms (`SCHEDULE_EXACT_ALARM`, extra permission, battery cost).
+**Consequences:** dependency `work-runtime` 2.10.0; timing is inexact under Doze; the developer can change the rule in phase 9 settings.

@@ -1,7 +1,7 @@
 # Module registry
 
 > Summary: what a module does, what it depends on, how ready it is. **Module status is stored only here**; cards do not repeat it. Details are in `modules/<module>.md`.
-> Package root: `app/src/main/java/com/example/keepthem/`. Verified against code 2026-10-24, phase 5 (JVM: 68 tests; on device: `Migration2To3Test` 2, `DaoV3Test` 5, `NavigationTest` 3). Legend: ⬜ stub · 🟡 partial · ✅ works and tested · ⛔ broken · ⏸ disabled (full legend in the root `CLAUDE.md`).
+> Package root: `app/src/main/java/com/example/keepthem/`. Verified against code 2026-10-24, phase 6 (JVM: 75 tests; on device: `Migration2To3Test` 2, `DaoV3Test` 5, `NavigationTest` 3). Legend: ⬜ stub · 🟡 partial · ✅ works and tested · ⛔ broken · ⏸ disabled (full legend in the root `CLAUDE.md`).
 
 | Module (package) | Purpose | Depends on | Status | Tests | Next phase | Details |
 |---|---|---|---|---|---|---|
@@ -15,10 +15,11 @@
 | `frontend/activity_main` | `MainActivity` (nav host), `PagerFragment` (`ViewPager2`), `HomeFragment`, `MainViewModel` | di, domain, helpers, all screens, navigation | ✅ | `MainViewModelTest` (4), `NavigationTest` (device, 3, not run yet) | 5 | [screen-main](modules/screen-main.md) |
 | `frontend/activity_add_contact` | Add contact form with channel handles and notes (`nav_graph` destination) | di, usecase, navigation | 🟡 works, no form ViewModel | `CreateContactExtrasTest`, `NavigationTest` (device) | — | [screen-add-contact](modules/screen-add-contact.md) |
 | `frontend/activity_contacts` | `ContactsFragment` (page 2, row → contact screen), `ContactsViewModel`, `ListAdapter` | di, domain, helpers, contact_detail | ✅ | `ContactsViewModelTest` (3) | 9 | [screen-contacts](modules/screen-contacts.md) |
-| `backend/note` | Notes with `contact_id`; UI on the contact screen | contact/data, repository | ✅ | `DaoV3Test` (device), `SaveNoteUseCaseTest` (4) | 6 | [notes](modules/notes.md) |
+| `backend/note` | Notes with `contact_id`; UI on the contact screen; reminders | contact/data, repository | ✅ | `DaoV3Test` (device), `SaveNoteUseCaseTest` (4) | — | [notes](modules/notes.md) |
 | `backend/interaction` | Interaction history, `recordInteraction` in one transaction | contact/data, channel/domain, repository | ✅ | `DaoV3Test`, `Migration2To3Test` (device), `LogInteractionUseCaseTest` (4) | 7 | [interaction](modules/interaction.md) |
 | `backend/channel` | `ContactChannel` (type + handle), `ChannelType` | contact/data, repository | 🟡 shown and saved from the add form; no intents | `DaoV3Test` (device), `CreateContactExtrasTest` | 7 | [channel](modules/channel.md) |
 | `frontend/contact_detail` | Contact screen: status, "I contacted them", channels, notes, history, edit/delete | di, usecase, domains, helpers | ✅ | `ContactDetailViewModelTest` (3) | 6 | [contact-detail](modules/contact-detail.md) |
+| `reminders` | WorkManager: cooling check every 12 h, note reminders, notifications with deep link | contact/data, database, note/domain, navigation | 🟡 workers untested | `CoolingDetectorTest` (5), `ReminderSchedulerTest` (2) | 9 | [reminders](modules/reminders.md) |
 | `frontend/activity_statistics`, `activity_settings` | `StatisticsFragment`, `SettingsFragment` (pages 3–4) | — | ⬜ stub | none | 9 | [screens-stub](modules/screens-stub.md) |
 | `frontend/helpers` | Status colour, text gradient | domain | 🟡 single status→colour map; NPE on null status | `ConnectionStatusColorHelperTest` (1) | — | [helpers](modules/helpers.md) |
 
@@ -28,7 +29,6 @@
 
 | Module | Purpose | Phase |
 |---|---|---|
-| `reminders` | WorkManager, notifications | 6 |
 | `:telegram` | TDLib behind `MessengerActivitySource` | 8 |
 
 ## Deleted

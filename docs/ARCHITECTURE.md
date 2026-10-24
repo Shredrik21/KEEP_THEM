@@ -9,6 +9,7 @@
 - The add form calls `CreateContactUseCase` (package `usecase`); menu buttons call `PagerFragment.showPage` or `NavController.navigate`.
 - `ContactRepository`: reads via Room `LiveData`, writes on a single-thread executor with callbacks via the main executor.
 - Room v3 (phase 3): `contacts`, `interactions`, `notes`, `contact_channels`; repositories `InteractionRepository`, `NoteRepository`, `ContactChannelRepository` share one `WriteRunner` (write on `io`, callback on main). They have no callers until phase 5.
+- Reminders (phase 6, ADR-18): `KEEP_THEM_APP` creates the notification channel and enqueues the periodic `CoolingCheckWorker`; note writes through `AppContainer.saveNoteUseCase()` schedule or cancel `NoteReminderWorker`; notifications open `contactDetail` through `NavDeepLinkBuilder`.
 - Manual DI: `KEEP_THEM_APP` creates `AppContainer` (package `di`), which creates the DB, executor, repository, use cases and `ViewModelFactory`; screens get it via `AppContainer.from(context)`. No static fields.
 - UI is painted in Java in a few places (status colours, text gradients, manual `setVisibility`): full list in `docs/design/ui-audit.md`.
 

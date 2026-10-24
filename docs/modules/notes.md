@@ -10,5 +10,5 @@
 **Tests:** `androidTest/.../database/DaoV3Test` (round trip, cascade); `usecase/note/SaveNoteUseCaseTest` (4) over the store interface.
 **Paints UI:** —
 **Problems:** notes without a reminder are stored with `notification_date = 0`; unused note layouts are left in `res/layout`.
-**Plans:** phase 6 — reminders from `notification_date`.
-**Verified against code:** 2026-10-24, phase 5. Status is in [MODULES.md](../MODULES.md).
+**Plans:** — (reminders scheduled by [reminders](reminders.md) since phase 6).
+**Verified against code:** 2026-10-24, phase 6. Status is in [MODULES.md](../MODULES.md).
