@@ -15,7 +15,7 @@
             app:destination="@id/contactDetail" />
     </fragment>
 
-    <fragment
+    <dialog
         android:id="@+id/addContact"
         android:name="com.example.keepthem.frontend.activity_add_contact.AddContactFragment" />
     <fragment
