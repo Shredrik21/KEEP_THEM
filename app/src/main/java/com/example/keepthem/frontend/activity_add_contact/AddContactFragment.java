@@ -8,10 +8,9 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.keepthem.R;
-import com.example.keepthem.actions.ActionBinder;
-import com.example.keepthem.actions.navigation.FragmentBackAction;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.usecase.contact.CreateContactUseCase;
 
@@ -35,9 +34,7 @@ public class AddContactFragment extends Fragment implements CreateContactUseCase
             AppContainer.from(requireContext()).createContactUseCase().execute(name, days, this);
         });
 
-        ActionBinder.bind(view.findViewById(R.id.add_contact_return_button), new FragmentBackAction(
-                R.id.fragment_add_contact_fragment_container_view,
-                R.id.changeable_main_activity_container));
+        view.findViewById(R.id.add_contact_return_button).setOnClickListener(v -> closeFragment());
         return view;
     }
 
@@ -56,9 +53,6 @@ public class AddContactFragment extends Fragment implements CreateContactUseCase
      }
 
     private void closeFragment() {
-        new FragmentBackAction(
-                R.id.fragment_add_contact_fragment_container_view,
-                R.id.changeable_main_activity_container)
-                .execute(requireActivity());
+        NavHostFragment.findNavController(this).popBackStack();
     }
 }

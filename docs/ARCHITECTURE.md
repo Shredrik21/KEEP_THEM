@@ -2,11 +2,11 @@
 
 > Answers "who calls whom". "Now" describes the code as it is, "Target" is where we are going. After each architectural phase (2, 3, 4, 8) move what is done from "Target" to "Now".
 
-## Now (2026-10-23)
+## Now (2026-10-24)
 
-- Several Activities; fragments are shown and hidden by hand by id.
-- Main screen and contact list are MVVM: the Activity observes ViewModel `LiveData` (`MainViewModel`, `ContactsViewModel`); the ViewModel gets `LiveData<List<Contact>>` from `ContactRepository.observeAll()` and a `LongSupplier` clock.
-- The add form calls `CreateContactUseCase` (package `usecase`); navigation buttons are `Action` classes via `ActionBinder` (until phase 4).
+- One `MainActivity` with a `NavHostFragment` (ADR-7, ADR-16). Start destination `PagerFragment` (`ViewPager2`: Home → Contacts → Statistics → Settings, swipes, no bottom navigation). AddContact is a `nav_graph.xml` destination on top of the pager. Back: Navigation pops AddContact; not on Home → Home; on Home → exit.
+- Main screen and contact list are MVVM: the fragment observes ViewModel `LiveData` (`MainViewModel`, `ContactsViewModel`); the ViewModel gets `LiveData<List<Contact>>` from `ContactRepository.observeAll()` and a `LongSupplier` clock.
+- The add form calls `CreateContactUseCase` (package `usecase`); menu buttons call `PagerFragment.showPage` or `NavController.navigate`.
 - `ContactRepository`: reads via Room `LiveData`, writes on a single-thread executor with callbacks via the main executor.
 - Room v3 (phase 3): `contacts`, `interactions`, `notes`, `contact_channels`; repositories `InteractionRepository`, `NoteRepository`, `ContactChannelRepository` share one `WriteRunner` (write on `io`, callback on main). They have no callers until phase 5.
 - Manual DI: `KEEP_THEM_APP` creates `AppContainer` (package `di`), which creates the DB, executor, repository, use cases and `ViewModelFactory`; screens get it via `AppContainer.from(context)`. No static fields.
@@ -22,8 +22,8 @@ KEEP_THEM_APP ─► di (AppContainer, ViewModelFactory) ─► database ─► 
                   ├─► interaction, note, channel repositories ─► WriteRunner
                   ├─► usecase ─► repository, contact/domain
                   └─► MainViewModel, ContactsViewModel ─► contact/domain
-activity_main (MainViewModel) ─► di, actions, helpers
-     ├─► activity_add_contact ─► di, usecase, actions
+MainActivity ─► nav_graph: PagerFragment ─► HomeFragment (MainViewModel) ─► di, helpers
+     ├─► activity_add_contact (graph destination) ─► di, usecase
      ├─► activity_contacts (ContactsViewModel, ListAdapter) ─► di, helpers ─► contact/domain
      └─► activity_settings, activity_statistics
 frontend/notes — commented out; backend/note wired in di only

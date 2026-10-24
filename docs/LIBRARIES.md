@@ -1,13 +1,15 @@
 # External libraries
 
-> From `app/build.gradle` and `gradle/libs.versions.toml`, verified 2026-10-24, phase 3.
+> From `app/build.gradle` and `gradle/libs.versions.toml`, verified 2026-10-24, phase 4.
 
 | Library | Used in | Note |
 |---|---|---|
 | Room 2.7.2 | contact/data, interaction, note, channel, database | schema exported to `app/schemas/` (upgraded from 2.6.1 in phase 3) |
 | `androidx.room:room-testing` 2.7.2 (androidTest) | `Migration2To3Test` (`MigrationTestHelper`) | added in phase 3 |
 | Gson 2.10.1 | `InteractionHistoryParser` (migration 2→3 only) | outside `libs.versions.toml` |
-| AppCompat, Fragment, RecyclerView, ConstraintLayout, Material 1.14.0 | frontend, actions | |
+| AppCompat, Fragment, RecyclerView, ConstraintLayout, Material 1.14.0 | frontend | |
+| Navigation 2.9.0 (`navigation-fragment`, `navigation-ui`) | `MainActivity` nav host, `nav_graph.xml`, `HomeFragment`, `AddContactFragment` | added in phase 4 (ADR-16); Safe Args not used yet |
+| ViewPager2 1.1.0 | `PagerFragment` | added in phase 4 |
 | `tdlib-jna-android:1.2.0` | unused | phase 8 |
 | lifecycle 2.11.0 (livedata/viewmodel/runtime) | `MainViewModel`, `ContactsViewModel`, `ContactRepository.observeAll` (`Transformations.map`), `ContactDao.observeAll`, `di` | `-ktx` artifacts, called from Java without Kotlin extensions |
 | kotlinx-coroutines 1.9.0 | unused | |

@@ -54,6 +54,9 @@ dependencies {
     implementation libs.recyclerview
     implementation libs.cardview
     implementation libs.annotation
+    implementation libs.navigation.fragment
+    implementation libs.navigation.ui
+    implementation libs.viewpager2
 
     implementation libs.coroutines.android
     implementation libs.lifecycle.livedata.ktx
