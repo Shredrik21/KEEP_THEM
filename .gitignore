@@ -27,3 +27,7 @@ keystore.properties
 
 # Phase review diffs (working files, not history)
 docs/reviews/
+
+# JVM crash logs
+hs_err_*.log
+replay_pid*.log
