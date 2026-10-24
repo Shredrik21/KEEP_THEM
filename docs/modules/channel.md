@@ -5,10 +5,10 @@
 **Files:** `ContactChannelRepository`; `data/ContactChannelEntity` (`id`, `contact_id` FK CASCADE + index, `type` NOT NULL, `handle` NOT NULL), `data/ContactChannelDao`, `data/ContactChannelMapper`; `domain/ChannelType` (CALL, TELEGRAM, VK, MEET; stored by name — do not rename constants), `domain/ContactChannel` (immutable, type and non-blank handle required).
 **Public API:** `ContactChannelRepository.observeForContact(UUID)` — `LiveData<List<ContactChannel>>`; `insertChannel`, `deleteChannelById` — writes via `WriteRunner`.
 **Depends on:** contact/data (FK), repository (`WriteRunner`); Room, androidx.lifecycle.
-**Used by:** di (`AppContainer.getContactChannelRepository()`); interaction (`ChannelType`).
+**Used by:** di (`contactDetailViewModelFactory`, `writeContactExtras` inserts the handles from the add form); interaction (`ChannelType`); contact screen (list).
 **Invariants:** a channel always belongs to a contact; deleting the contact deletes its channels.
-**Tests:** `androidTest/.../database/DaoV3Test` (round trip, cascade). Repository is untested (no callers yet).
+**Tests:** `androidTest/.../database/DaoV3Test`; `CreateContactExtrasTest` (handles from the form).
 **Paints UI:** —
 **Problems:** —
-**Plans:** phase 5 — channels on the contact screen; phase 7 — intents per channel.
-**Verified against code:** 2026-10-24, phase 3
+**Plans:** phase 7 — intents per channel; adding/removing channels on the contact screen.
+**Verified against code:** 2026-10-24, phase 5

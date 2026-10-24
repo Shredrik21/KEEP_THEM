@@ -29,8 +29,16 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
                 }
             };
 
-    public ContactAdapter() {
+    /** Row tap; the contacts page opens the contact screen. */
+    public interface OnContactClick {
+        void onClick(ContactListItem contact);
+    }
+
+    private final OnContactClick onClick;
+
+    public ContactAdapter(OnContactClick onClick) {
         super(DIFF_CALLBACK);
+        this.onClick = onClick;
     }
 
     @NonNull
@@ -43,7 +51,9 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull ContactViewHolder holder, int position) {
-        holder.bind(getItem(position));
+        ContactListItem item = getItem(position);
+        holder.bind(item);
+        holder.itemView.setOnClickListener(v -> onClick.onClick(item));
     }
 
     static class ContactViewHolder extends RecyclerView.ViewHolder {

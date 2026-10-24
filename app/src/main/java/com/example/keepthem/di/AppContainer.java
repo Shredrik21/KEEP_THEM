@@ -1,5 +1,20 @@
 package com.example.keepthem.di;
 
+import androidx.annotation.NonNull;
+import androidx.lifecycle.ViewModel;
+
+import com.example.keepthem.backend.channel.data.ContactChannelMapper;
+import com.example.keepthem.backend.channel.domain.ContactChannel;
+import com.example.keepthem.backend.note.data.NoteMapper;
+import com.example.keepthem.backend.note.domain.Note;
+import com.example.keepthem.frontend.contact_detail.ContactDetailViewModel;
+import com.example.keepthem.usecase.contact.UpdateContactUseCase;
+import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
+import com.example.keepthem.usecase.note.SaveNoteUseCase;
+
+import java.util.List;
+import java.util.UUID;
+
 import android.content.Context;
 
 import androidx.lifecycle.ViewModelProvider;
@@ -29,13 +44,15 @@ public final class AppContainer {
     private final ContactChannelRepository contactChannelRepository;
     private final LongSupplier clock = System::currentTimeMillis;
     private final ViewModelProvider.Factory viewModelFactory;
+    private final KEEP_THEM_DATABASE database;
+    private final WriteRunner writer;
 
     public AppContainer(Context context) {
         Context appContext = context.getApplicationContext();
-        KEEP_THEM_DATABASE database = KEEP_THEM_DATABASE.getInstance(appContext);
+        database = KEEP_THEM_DATABASE.getInstance(appContext);
         ExecutorService dbExecutor = Executors.newSingleThreadExecutor();
         Executor mainExecutor = appContext.getMainExecutor();
-        WriteRunner writer = new WriteRunner(dbExecutor, mainExecutor);
+        writer = new WriteRunner(dbExecutor, mainExecutor);
         contactRepository = new ContactRepository(database.contactDao(), dbExecutor, mainExecutor);
         interactionRepository = new InteractionRepository(database.interactionDao(), writer);
         noteRepository = new NoteRepository(database.noteDao(), writer);
@@ -66,7 +83,63 @@ public final class AppContainer {
     }
 
     public CreateContactUseCase createContactUseCase() {
-        return new CreateContactUseCase(contactRepository, clock);
+        return new CreateContactUseCase(contactRepository, clock, this::writeContactExtras);
+    }
+
+    public LogInteractionUseCase logInteractionUseCase() {
+        return new LogInteractionUseCase(interactionRepository::recordInteraction, clock);
+    }
+
+    public UpdateContactUseCase updateContactUseCase() {
+        return new UpdateContactUseCase(contactRepository);
+    }
+
+    public SaveNoteUseCase saveNoteUseCase() {
+        return new SaveNoteUseCase(new SaveNoteUseCase.Store() {
+            @Override
+            public void insert(Note note, ContactRepository.CallbackWrite callback) {
+                noteRepository.insertNote(note, callback);
+            }
+
+            @Override
+            public void update(Note note, ContactRepository.CallbackWrite callback) {
+                noteRepository.updateNote(note, callback);
+            }
+
+            @Override
+            public void delete(UUID id, ContactRepository.CallbackWrite callback) {
+                noteRepository.deleteNoteById(id, callback);
+            }
+        });
+    }
+
+    /** Factory for the contact screen, bound to one contact id. */
+    public ViewModelProvider.Factory contactDetailViewModelFactory(UUID contactId) {
+        return new ViewModelProvider.Factory() {
+            @NonNull
+            @Override
+            @SuppressWarnings("unchecked")
+            public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+                return (T) new ContactDetailViewModel(
+                        contactId,
+                        contactRepository.observeAll(),
+                        interactionRepository.observeForContact(contactId),
+                        noteRepository.observeForContact(contactId),
+                        contactChannelRepository.observeForContact(contactId),
+                        clock);
+            }
+        };
+    }
+
+    /** Channels and notes from the add form, in one transaction after the contact is saved. */
+    private void writeContactExtras(
+            List<ContactChannel> channels, List<Note> notes, ContactRepository.CallbackWrite callback) {
+        writer.run(() -> database.runInTransaction(() -> {
+            for (ContactChannel channel : channels) {
+                database.contactChannelDao().insertChannel(ContactChannelMapper.toEntity(channel));
+            }
+            for (Note note : notes) database.noteDao().insertNote(NoteMapper.toEntity(note));
+        }), callback);
     }
 
     public ViewModelProvider.Factory getViewModelFactory() {

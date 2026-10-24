@@ -4,7 +4,7 @@
 
 ## Now (2026-10-24)
 
-- One `MainActivity` with a `NavHostFragment` (ADR-7, ADR-16). Start destination `PagerFragment` (`ViewPager2`: Home → Contacts → Statistics → Settings, swipes, no bottom navigation). AddContact is a `nav_graph.xml` destination on top of the pager. Back: Navigation pops AddContact; not on Home → Home; on Home → exit.
+- One `MainActivity` with a `NavHostFragment` (ADR-7, ADR-16). Start destination `PagerFragment` (`ViewPager2`: Home → Contacts → Statistics → Settings, swipes, no bottom navigation). AddContact and the contact screen (`contactDetail`, argument `contactId` in a `Bundle`) are `nav_graph.xml` destinations on top of the pager. Back: Navigation pops AddContact; not on Home → Home; on Home → exit.
 - Main screen and contact list are MVVM: the fragment observes ViewModel `LiveData` (`MainViewModel`, `ContactsViewModel`); the ViewModel gets `LiveData<List<Contact>>` from `ContactRepository.observeAll()` and a `LongSupplier` clock.
 - The add form calls `CreateContactUseCase` (package `usecase`); menu buttons call `PagerFragment.showPage` or `NavController.navigate`.
 - `ContactRepository`: reads via Room `LiveData`, writes on a single-thread executor with callbacks via the main executor.
@@ -24,6 +24,7 @@ KEEP_THEM_APP ─► di (AppContainer, ViewModelFactory) ─► database ─► 
                   └─► MainViewModel, ContactsViewModel ─► contact/domain
 MainActivity ─► nav_graph: PagerFragment ─► HomeFragment (MainViewModel) ─► di, helpers
      ├─► activity_add_contact (graph destination) ─► di, usecase
+     ├─► contact_detail (graph destination, ContactDetailViewModel) ─► di, usecase, helpers
      ├─► activity_contacts (ContactsViewModel, ListAdapter) ─► di, helpers ─► contact/domain
      └─► activity_settings, activity_statistics
 frontend/notes — commented out; backend/note wired in di only

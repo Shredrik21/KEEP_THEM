@@ -119,3 +119,11 @@
 **Decision:** `MainActivity` hosts a `NavHostFragment`. The start destination of `nav_graph.xml` is `PagerFragment` with `ViewPager2` (Home → Contacts → Statistics → Settings, swipes; menu buttons call `setCurrentItem`). Everything opened on top of the pages is its own destination in `nav_graph.xml` (AddContact now). Back: Navigation pops overlays; on a non-Home page → Home (`OnBackPressedCallback` in `PagerFragment`); on Home → exit.
 **Alternatives:** `ViewPager2` only with manual fragment transactions for overlays (own back stack and argument passing); Navigation only with swipe gestures emulated (no real paging).
 **Consequences:** dependencies `navigation-fragment`, `navigation-ui` 2.9.0, `viewpager2` 1.1.0; Safe Args is not added yet (no destination takes arguments; add it with the contact screen in phase 5); deep links (phase 6) are declared in the graph; a BottomSheet AddContact (backlog) becomes a `<dialog>` destination without rewriting; `actions` package is deleted.
+
+### ADR-17
+**Status:** accepted · **Date:** 2026-10-24 · **Phase:** 5
+
+**Context:** phase 5 needs the contact screen, "I contacted them" and notes CRUD. The old `AddNoteFragment`/`EditNoteFragment` were fully commented out against the deleted v2 schema; Safe Args was postponed in ADR-16.
+**Decision:** one contact screen (`contactDetail` destination) holds status, "I contacted them", channels, notes, history and edit/delete; notes are edited inline (tap fills the field, long tap deletes) instead of separate note screens. The contact id is passed as a `Bundle` string (`ContactDetailFragment.args`), without Safe Args. Use cases write through small interfaces (`Recorder`, `Store`, `ExtrasWriter`) bound in `AppContainer`.
+**Alternatives:** revive the two note fragments as graph destinations (more screens, more navigation for a one-line note); Safe Args plugin (one string argument does not justify a Gradle plugin on AGP 9).
+**Consequences:** `frontend/notes` deleted; contact and its form extras are saved in two transactions; adding Safe Args later is a local change.
