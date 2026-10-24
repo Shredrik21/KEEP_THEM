@@ -12,4 +12,5 @@
 **Problems:** statuses and greeting are not recomputed as time passes without data changes (screen left open).
 **Plans:** —
 **Tabs (phase 14):** `PagerFragment` attaches a `TabLayout` (`R.id.tabs`, style `Widget.KeepThem.TabLayout`) above the `ViewPager2` with `TabLayoutMediator`; first launch shows a one-time 24dp `fakeDrag` hint (prefs `pager`/`swipe_hint_shown`); Home status counters open Contacts.
-**Verified against code:** 2026-10-24, phase 9
+**Insets:** `PagerFragment#keepTabsBelowSystemBars` pads the floating tabs by `systemBars|displayCutout` and pads every page but Home by the tabs' height (original padding kept in tag `R.id.pager`); `HomeFragment#keepLogoBelow(tabsHeight)` keeps the logo at 90dp or 8dp under the tabs.
+**Verified against code:** 2026-10-24, insets fix

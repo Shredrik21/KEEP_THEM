@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar of a contact row: dark fill and a 2dp ring; the ring colour is the status, set via backgroundTint. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/background" />
+    <stroke android:width="2dp" android:color="@android:color/white" />
+</shape>

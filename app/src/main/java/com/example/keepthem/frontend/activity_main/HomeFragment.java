@@ -2,6 +2,7 @@ package com.example.keepthem.frontend.activity_main;
 
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,6 +20,11 @@ import java.util.Calendar;
 /** Home page of the pager: greeting, status counters and menu buttons. */
 public class HomeFragment extends Fragment {
 
+    /** Logo top margin from fragment_home.xml. */
+    private static final int LOGO_TOP_DP = 90;
+
+    private static final int LOGO_GAP_DP = 8;
+
     private View root;
 
     public HomeFragment() {
@@ -34,11 +40,17 @@ public class HomeFragment extends Fragment {
                 new ViewModelProvider(
                                 this, AppContainer.from(requireContext()).getViewModelFactory())
                         .get(MainViewModel.class);
-        viewModel.getStatusCounts().observe(getViewLifecycleOwner(), counts -> {
-            renderStatusCounts(counts);
-            WelcomeMessageHelper.setWelcomeMessage(view.findViewById(R.id.welcome_card), counts,
-                    Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
-        });
+        viewModel
+                .getStatusCounts()
+                .observe(
+                        getViewLifecycleOwner(),
+                        counts -> {
+                            renderStatusCounts(counts);
+                            WelcomeMessageHelper.setWelcomeMessage(
+                                    view.findViewById(R.id.welcome_card),
+                                    counts,
+                                    Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+                        });
 
         WelcomeMessageHelper.setDefaultWelcomeMessage(view.findViewById(R.id.welcome_card));
 
@@ -67,6 +79,24 @@ public class HomeFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         root = null;
+    }
+
+    /**
+     * The tabs float over Home, so the page keeps its pre-tabs layout; the logo moves down only
+     * when the tabs (status bar included) would overlap its usual 90dp top margin.
+     */
+    void keepLogoBelow(int tabsHeight) {
+        if (root == null) return;
+        View logo = root.findViewById(R.id.logo_container);
+        float density = getResources().getDisplayMetrics().density;
+        int margin =
+                Math.max(
+                        Math.round(LOGO_TOP_DP * density),
+                        tabsHeight + Math.round(LOGO_GAP_DP * density));
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) logo.getLayoutParams();
+        if (params.topMargin == margin) return;
+        params.topMargin = margin;
+        logo.setLayoutParams(params);
     }
 
     private void showPage(int page) {

@@ -9,16 +9,20 @@ import android.view.View;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.keepthem.R;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
 import com.example.keepthem.frontend.activity_contacts.ContactsFragment;
 import com.example.keepthem.frontend.activity_settings.SettingsFragment;
 import com.example.keepthem.frontend.activity_statistics.StatisticsFragment;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 
 /**
  * Start destination of nav_graph: swipeable pages Home → Contacts → Statistics → Settings. Back on
@@ -56,6 +60,7 @@ public class PagerFragment extends Fragment {
         TabLayout tabs = view.findViewById(R.id.tabs);
         new TabLayoutMediator(tabs, pager, (tab, position) -> tab.setText(PAGE_TITLES[position]))
                 .attach();
+        keepTabsBelowSystemBars(tabs);
         showSwipeHintOnce();
 
         OnBackPressedCallback backToHome =
@@ -83,7 +88,69 @@ public class PagerFragment extends Fragment {
         pager = null;
     }
 
-    /** First launch only: nudges the pager 24dp toward the next page and back, so swiping is discoverable. */
+    /**
+     * The tabs float over the pages: they are padded by the status bar and cutout, and every page
+     * but Home is padded by the tabs' height. Home keeps its full-screen layout and only moves the
+     * logo down when the tabs would reach it.
+     */
+    private void keepTabsBelowSystemBars(TabLayout tabs) {
+        ViewCompat.setOnApplyWindowInsetsListener(
+                tabs,
+                (v, insets) -> {
+                    Insets bars =
+                            insets.getInsets(
+                                    WindowInsetsCompat.Type.systemBars()
+                                            | WindowInsetsCompat.Type.displayCutout());
+                    v.setPadding(bars.left, bars.top, bars.right, 0);
+                    return insets;
+                });
+        ViewCompat.requestApplyInsets(tabs);
+        tabs.addOnLayoutChangeListener(
+                (v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+                    if (b - t != oldB - oldT) offsetPages(b - t);
+                });
+        getChildFragmentManager()
+                .registerFragmentLifecycleCallbacks(
+                        new FragmentManager.FragmentLifecycleCallbacks() {
+                            @Override
+                            public void onFragmentViewCreated(
+                                    @NonNull FragmentManager fm,
+                                    @NonNull Fragment f,
+                                    @NonNull View v,
+                                    @Nullable Bundle state) {
+                                offsetPage(f, v, tabs.getHeight());
+                            }
+                        },
+                        false);
+    }
+
+    private void offsetPages(int tabsHeight) {
+        for (Fragment page : getChildFragmentManager().getFragments()) {
+            if (page.getView() != null) offsetPage(page, page.getView(), tabsHeight);
+        }
+    }
+
+    private static void offsetPage(Fragment page, View root, int tabsHeight) {
+        if (page instanceof HomeFragment) {
+            ((HomeFragment) page).keepLogoBelow(tabsHeight);
+            return;
+        }
+        Object original = root.getTag(R.id.pager);
+        if (original == null) {
+            original = root.getPaddingTop();
+            root.setTag(R.id.pager, original);
+        }
+        root.setPadding(
+                root.getPaddingLeft(),
+                (int) original + tabsHeight,
+                root.getPaddingRight(),
+                root.getPaddingBottom());
+    }
+
+    /**
+     * First launch only: nudges the pager 24dp toward the next page and back, so swiping is
+     * discoverable.
+     */
     private void showSwipeHintOnce() {
         SharedPreferences prefs =
                 requireContext().getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE);
@@ -94,21 +161,24 @@ public class PagerFragment extends Fragment {
         ValueAnimator animator = ValueAnimator.ofFloat(0f, distance, 0f);
         animator.setDuration(SWIPE_HINT_MS);
         float[] dragged = {0f};
-        animator.addUpdateListener(a -> {
-            if (pager == null || !pager.isFakeDragging()) return;
-            float offset = (float) a.getAnimatedValue();
-            pager.fakeDragBy(dragged[0] - offset);
-            dragged[0] = offset;
-        });
-        animator.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(android.animation.Animator animation) {
-                if (pager != null && pager.isFakeDragging()) pager.endFakeDrag();
-            }
-        });
-        pager.post(() -> {
-            if (pager != null && pager.beginFakeDrag()) animator.start();
-        });
+        animator.addUpdateListener(
+                a -> {
+                    if (pager == null || !pager.isFakeDragging()) return;
+                    float offset = (float) a.getAnimatedValue();
+                    pager.fakeDragBy(dragged[0] - offset);
+                    dragged[0] = offset;
+                });
+        animator.addListener(
+                new android.animation.AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(android.animation.Animator animation) {
+                        if (pager != null && pager.isFakeDragging()) pager.endFakeDrag();
+                    }
+                });
+        pager.post(
+                () -> {
+                    if (pager != null && pager.beginFakeDrag()) animator.start();
+                });
     }
 
     public void showPage(int page) {

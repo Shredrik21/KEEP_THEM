@@ -1,5 +1,6 @@
 package com.example.keepthem.frontend.activity_contacts;
 
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -64,12 +65,16 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
         private final TextView nameTextView;
         private final TextView statusTextView;
         private final View statusAccentView;
+        private final TextView avatarView;
+        private final ViewGroup scaleView;
 
         public ContactViewHolder(@NonNull View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.contact_name);
             statusTextView = itemView.findViewById(R.id.contact_status_text);
             statusAccentView = itemView.findViewById(R.id.contact_status_accent);
+            avatarView = itemView.findViewById(R.id.contact_avatar);
+            scaleView = itemView.findViewById(R.id.contact_scale);
         }
 
         public void bind(ContactListItem contact) {
@@ -81,9 +86,32 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
                                     itemView.getContext()
                                             .getString(statusLabel(contact.getStatus())),
                                     contact.getDaysLeft()));
-            int colorRes = ConnectionStatusColorHelper.of(contact.getStatus());
-            statusAccentView.setBackgroundColor(
-                    ContextCompat.getColor(itemView.getContext(), colorRes));
+            int color = colorOf(contact.getStatus());
+            statusAccentView.setBackgroundColor(color);
+            avatarView.setText(initial(contact.getName()));
+            avatarView.setBackgroundTintList(ColorStateList.valueOf(color));
+            paintScale(contact.getStatus());
+        }
+
+        /** Lights the segment of the current status in its colour; the others stay inactive. */
+        private void paintScale(ConnectionStatus current) {
+            ConnectionStatus[] scale = ConnectionStatus.values();
+            int inactive = ContextCompat.getColor(itemView.getContext(), R.color.inactive_gray);
+            for (int i = 0; i < scaleView.getChildCount() && i < scale.length; i++) {
+                int tint = scale[i] == current ? colorOf(scale[i]) : inactive;
+                scaleView.getChildAt(i).setBackgroundTintList(ColorStateList.valueOf(tint));
+            }
+        }
+
+        private int colorOf(ConnectionStatus status) {
+            return ContextCompat.getColor(
+                    itemView.getContext(), ConnectionStatusColorHelper.of(status));
+        }
+
+        private static String initial(String name) {
+            String trimmed = name == null ? "" : name.trim();
+            if (trimmed.isEmpty()) return "?";
+            return new String(Character.toChars(trimmed.codePointAt(0))).toUpperCase();
         }
 
         private static int statusLabel(ConnectionStatus status) {
