@@ -14,6 +14,8 @@ import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.helpers.GradientTextHelper;
 
+import java.util.Calendar;
+
 /** Home page of the pager: greeting, status counters and menu buttons. */
 public class HomeFragment extends Fragment {
 
@@ -32,7 +34,11 @@ public class HomeFragment extends Fragment {
                 new ViewModelProvider(
                                 this, AppContainer.from(requireContext()).getViewModelFactory())
                         .get(MainViewModel.class);
-        viewModel.getStatusCounts().observe(getViewLifecycleOwner(), this::renderStatusCounts);
+        viewModel.getStatusCounts().observe(getViewLifecycleOwner(), counts -> {
+            renderStatusCounts(counts);
+            WelcomeMessageHelper.setWelcomeMessage(view.findViewById(R.id.welcome_card), counts,
+                    Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+        });
 
         WelcomeMessageHelper.setDefaultWelcomeMessage(view.findViewById(R.id.welcome_card));
 

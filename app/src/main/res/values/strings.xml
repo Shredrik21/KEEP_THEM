@@ -5,8 +5,8 @@
     <string name="add_contact_button_message">Добавить контакт</string>
     <string name="statistics_button_message">Статистика</string>
     <string name="settings_button_message">Настройки</string>
-    <string name="statistics_stub_message">Это экран Статистики</string>
-    <string name="settings_stub_message">Это экран Настроек</string>
+    <string name="statistics_stub_message">Статистика</string>
+    <string name="settings_stub_message">Настройки</string>
     <string name="cute_motto">Ближе к тем, кто важен</string>
     <string name="add_contact_name_hint">Имя контакта: </string>
 
@@ -60,4 +60,24 @@
     <string name="channel_did_talk">Получилось поговорить (%1$s)?</string>
     <string name="channel_did_talk_yes">Да, записать</string>
     <string name="channel_did_talk_no">Нет</string>
+    <string name="statistics_total">Всего контактов: %1$d</string>
+    <string name="statistics_by_status_title">По статусам</string>
+    <string name="statistics_period_title">Связь за период</string>
+    <string name="statistics_period">За 7 дней: %1$d · за 30 дней: %2$d</string>
+    <string name="statistics_missing_title">Дольше всех без связи</string>
+    <string name="statistics_missing_row">%1$s — просрочено на %2$d дн.</string>
+    <string name="statistics_nobody_missing">Все на связи</string>
+    <string name="settings_default_limit_title">Лимит дней для новых контактов</string>
+    <string name="settings_limit_error">Лимит — целое число от 1</string>
+    <string name="settings_saved">Сохранено</string>
+    <string name="settings_reminders_enabled">Уведомления включены</string>
+    <string name="settings_reminder_period_title">Проверять, кто остывает:</string>
+    <string name="settings_period_6">6 ч</string>
+    <string name="settings_period_12">12 ч</string>
+    <string name="settings_period_24">24 ч</string>
+    <string name="welcome_empty">Добавь первого человека, с кем хочешь быть на связи</string>
+    <string name="welcome_cold">Давно ждут весточки: %1$d. Самое время написать!</string>
+    <string name="welcome_chilly">Остывают: %1$d. Напомни о себе</string>
+    <string name="welcome_all_good_morning">Доброе утро! Со всеми на связи</string>
+    <string name="welcome_all_good">Со всеми на связи. Так держать!</string>
 </resources>

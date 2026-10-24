@@ -1,6 +1,6 @@
 # Phase 8 — Telegram via TDLib
 
-**Status:** ⬜ · **Size:** XL · **Command:** `/orch-add-feature ×3` · **Started:** — · **Closed:** —
+**Status:** ⏸ (postponed 2026-10-24: needs `api_id`/`api_hash` and the developer's answer on TDLib functions; see STATUS "Отложено") · **Size:** XL · **Command:** `/orch-add-feature ×3` · **Started:** — · **Closed:** —
 
 ## Goal
 After chatting in Telegram the contact's status changes by itself.

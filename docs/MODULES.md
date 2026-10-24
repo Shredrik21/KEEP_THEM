@@ -1,7 +1,7 @@
 # Module registry
 
 > Summary: what a module does, what it depends on, how ready it is. **Module status is stored only here**; cards do not repeat it. Details are in `modules/<module>.md`.
-> Package root: `app/src/main/java/com/example/keepthem/`. Verified against code 2026-10-24, phase 7 (JVM: 81 tests; on device: `Migration2To3Test` 2, `DaoV3Test` 5, `NavigationTest` 3). Legend: ⬜ stub · 🟡 partial · ✅ works and tested · ⛔ broken · ⏸ disabled (full legend in the root `CLAUDE.md`).
+> Package root: `app/src/main/java/com/example/keepthem/`. Verified against code 2026-10-24, phase 9 (JVM: 88 tests; on device: `Migration2To3Test` 2, `DaoV3Test` 5, `NavigationTest` 3). Legend: ⬜ stub · 🟡 partial · ✅ works and tested · ⛔ broken · ⏸ disabled (full legend in the root `CLAUDE.md`).
 
 | Module (package) | Purpose | Depends on | Status | Tests | Next phase | Details |
 |---|---|---|---|---|---|---|
@@ -12,15 +12,15 @@
 | `backend` (`KEEP_THEM_APP`) | Application, holds `AppContainer` | di | 🟡 | none | 10 | [app](modules/app.md) |
 | `di` | `AppContainer` (manual DI), `ViewModelFactory` | database, repository, interaction, note, channel, usecase, screens (ViewModels) | 🟡 | none | 5 | [di](modules/di.md) |
 | `usecase` | `CreateContactUseCase` (+ channels/notes), `UpdateContactUseCase`, `LogInteractionUseCase`, `SaveNoteUseCase`, `ContactInputValidator` | repository, domains | ✅ | 6 test classes (28) | 6 | [usecase](modules/usecase.md) |
-| `frontend/activity_main` | `MainActivity` (nav host), `PagerFragment` (`ViewPager2`), `HomeFragment`, `MainViewModel` | di, domain, helpers, all screens, navigation | ✅ | `MainViewModelTest` (4), `NavigationTest` (device, 3, not run yet) | 5 | [screen-main](modules/screen-main.md) |
+| `frontend/activity_main` | `MainActivity` (nav host), `PagerFragment` (`ViewPager2`), `HomeFragment`, `MainViewModel`, dynamic greeting | di, domain, helpers, all screens, navigation | ✅ | `MainViewModelTest` (4), `WelcomeMessagesTest` (4), `NavigationTest` (device, 3, not run yet) | — | [screen-main](modules/screen-main.md) |
 | `frontend/activity_add_contact` | Add contact form with channel handles and notes (`nav_graph` destination) | di, usecase, navigation | 🟡 works, no form ViewModel | `CreateContactExtrasTest`, `NavigationTest` (device) | — | [screen-add-contact](modules/screen-add-contact.md) |
 | `frontend/activity_contacts` | `ContactsFragment` (page 2, row → contact screen), `ContactsViewModel`, `ListAdapter` | di, domain, helpers, contact_detail | ✅ | `ContactsViewModelTest` (3) | 9 | [screen-contacts](modules/screen-contacts.md) |
 | `backend/note` | Notes with `contact_id`; UI on the contact screen; reminders | contact/data, repository | ✅ | `DaoV3Test` (device), `SaveNoteUseCaseTest` (4) | — | [notes](modules/notes.md) |
 | `backend/interaction` | Interaction history, `recordInteraction` in one transaction | contact/data, channel/domain, repository | ✅ | `DaoV3Test`, `Migration2To3Test` (device), `LogInteractionUseCaseTest` (4) | 9 | [interaction](modules/interaction.md) |
 | `backend/channel` | `ContactChannel` (type + handle), `ChannelType`, `ChannelLinks` (URIs for intents) | contact/data, repository | ✅ | `DaoV3Test` (device), `CreateContactExtrasTest`, `ChannelLinksTest` (6) | 8 | [channel](modules/channel.md) |
 | `frontend/contact_detail` | Contact screen: status, "I contacted them", channels, notes, history, edit/delete | di, usecase, domains, helpers | ✅ | `ContactDetailViewModelTest` (3) | 6 | [contact-detail](modules/contact-detail.md) |
-| `reminders` | WorkManager: cooling check every 12 h, note reminders, notifications with deep link | contact/data, database, note/domain, navigation | 🟡 workers untested | `CoolingDetectorTest` (5), `ReminderSchedulerTest` (2) | 9 | [reminders](modules/reminders.md) |
-| `frontend/activity_statistics`, `activity_settings` | `StatisticsFragment`, `SettingsFragment` (pages 3–4) | — | ⬜ stub | none | 9 | [screens-stub](modules/screens-stub.md) |
+| `reminders` | WorkManager: cooling check (6/12/24 h from settings), note reminders, notifications with deep link | contact/data, database, note/domain, navigation | 🟡 workers untested | `CoolingDetectorTest` (5), `ReminderSchedulerTest` (2) | 10 | [reminders](modules/reminders.md) |
+| `frontend/activity_statistics`, `activity_settings`, `backend/AppSettings` | Statistics (by status, period, missing longest), settings (default limit, reminders on/off and period) | di, domain, reminders, helpers | ✅ | `StatisticsTest` (3) | — | [screens-stub](modules/screens-stub.md) |
 | `frontend/helpers` | Status colour, text gradient | domain | 🟡 single status→colour map; NPE on null status | `ConnectionStatusColorHelperTest` (1) | — | [helpers](modules/helpers.md) |
 
 "Next phase" is the nearest phase that changes the module; the full plan is in the card. Dependency graph: [ARCHITECTURE.md](ARCHITECTURE.md#module-graph). Libraries: [LIBRARIES.md](LIBRARIES.md). Where code paints UI: [design/ui-audit.md](design/ui-audit.md).

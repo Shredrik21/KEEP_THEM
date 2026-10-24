@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.keepthem.R;
+import com.example.keepthem.backend.AppSettings;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
@@ -46,6 +47,10 @@ public class AddContactFragment extends Fragment implements CreateContactUseCase
         channelsSummary = view.findViewById(R.id.connect_with_text_view);
         notesSummary = view.findViewById(R.id.empty_notes_text_view);
         restore(savedInstanceState);
+        if (savedInstanceState == null) {
+            thresholdDaysTextFieldInput.setText(
+                    String.valueOf(AppSettings.of(requireContext()).getDefaultThresholdDays()));
+        }
 
         view.findViewById(R.id.add_contact_accept_button).setOnClickListener(v -> {
             String name = nameTextFieldInput.getText().toString().trim();

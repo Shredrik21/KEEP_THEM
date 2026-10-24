@@ -1,5 +1,7 @@
 package com.example.keepthem.di;
 
+import com.example.keepthem.frontend.activity_statistics.StatisticsViewModel;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
@@ -29,6 +31,9 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(ContactsViewModel.class)) {
             return (T) new ContactsViewModel(contactRepository.observeAll(), clock);
+        }
+        if (modelClass.isAssignableFrom(StatisticsViewModel.class)) {
+            return (T) new StatisticsViewModel(contactRepository.observeAll(), clock);
         }
         throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());
     }

@@ -143,3 +143,11 @@
 **Decision:** URIs are built in plain Java (`ChannelLinks`): CALL → `ACTION_DIAL tel:` (no `CALL_PHONE` permission), TELEGRAM → `tg://resolve?domain=` and `https://t.me/` if no app, VK → `https://vk.com/`, MEET has no app and is logged by hand. Launch goes through `startActivity` with `ActivityNotFoundException` fallback instead of `resolveActivity` (no `<queries>` in the manifest). When the user returns (`onResume`), a dialog asks "Получилось поговорить?"; "Да" writes the interaction with that channel.
 **Alternatives:** log the interaction automatically on launch (logs calls that did not happen); `<queries>` + `resolveActivity` (manifest entries per app).
 **Consequences:** history gets the real channel; the question also appears if the user returns without talking.
+
+### ADR-20
+**Status:** accepted · **Date:** 2026-10-24 · **Phase:** 9 (and 8)
+
+**Context:** statistics and settings had to be filled without the developer; phase 8 needs Telegram `api_id`/`api_hash` and an answer about TDLib functions.
+**Decision:** statistics are text rows computed in plain Java (`Statistics.of`), no chart library; settings live in two SharedPreferences files (`app` for the default limit, `reminders` for reminders) instead of DataStore or a Room table; greetings are chosen by `WelcomeMessages.pick` from status counters and hour. Phase 8 is postponed (⏸ in STATUS) until the developer provides keys and answers.
+**Alternatives:** MPAndroidChart for charts (new dependency, design work); DataStore (Kotlin-first API, coroutines).
+**Consequences:** no new dependencies; charts and Telegram are after-MVP items.
