@@ -2,6 +2,9 @@
     <string name="app_name">KEEP THEM!</string>
     <string name="default_welcome_message">Сегодня отличный день для укрепления связей!</string>
     <string name="contacts_button_message">Контакты</string>
+    <string name="contacts_title">Список контактов</string>
+    <string name="contacts_add_description">Добавить контакт</string>
+    <string name="contacts_empty_message">Пока никого нет. Нажми «+», чтобы добавить первого человека.</string>
     <string name="add_contact_button_message">Добавить контакт</string>
     <string name="statistics_button_message">Статистика</string>
     <string name="settings_button_message">Настройки</string>

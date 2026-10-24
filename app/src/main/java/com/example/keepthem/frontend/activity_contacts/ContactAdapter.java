@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.keepthem.R;
+import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 
 public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.ContactViewHolder> {
@@ -19,12 +20,14 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
     private static final DiffUtil.ItemCallback<ContactListItem> DIFF_CALLBACK =
             new DiffUtil.ItemCallback<>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull ContactListItem oldItem, @NonNull ContactListItem newItem) {
+                public boolean areItemsTheSame(
+                        @NonNull ContactListItem oldItem, @NonNull ContactListItem newItem) {
                     return oldItem.getId().equals(newItem.getId());
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull ContactListItem oldItem, @NonNull ContactListItem newItem) {
+                public boolean areContentsTheSame(
+                        @NonNull ContactListItem oldItem, @NonNull ContactListItem newItem) {
                     return oldItem.equals(newItem);
                 }
             };
@@ -44,8 +47,9 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
     @NonNull
     @Override
     public ContactViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.contact_item, parent, false);
+        View view =
+                LayoutInflater.from(parent.getContext())
+                        .inflate(R.layout.contact_item, parent, false);
         return new ContactViewHolder(view);
     }
 
@@ -58,18 +62,41 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
 
     static class ContactViewHolder extends RecyclerView.ViewHolder {
         private final TextView nameTextView;
+        private final TextView statusTextView;
         private final View statusAccentView;
 
         public ContactViewHolder(@NonNull View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.contact_name);
+            statusTextView = itemView.findViewById(R.id.contact_status_text);
             statusAccentView = itemView.findViewById(R.id.contact_status_accent);
         }
 
         public void bind(ContactListItem contact) {
             nameTextView.setText(contact.getName());
+            statusTextView.setText(
+                    itemView.getContext()
+                            .getString(
+                                    R.string.detail_status_format,
+                                    itemView.getContext()
+                                            .getString(statusLabel(contact.getStatus())),
+                                    contact.getDaysLeft()));
             int colorRes = ConnectionStatusColorHelper.of(contact.getStatus());
-            statusAccentView.setBackgroundColor(ContextCompat.getColor(itemView.getContext(), colorRes));
+            statusAccentView.setBackgroundColor(
+                    ContextCompat.getColor(itemView.getContext(), colorRes));
+        }
+
+        private static int statusLabel(ConnectionStatus status) {
+            switch (status) {
+                case HOT:
+                    return R.string.status_hot;
+                case WARM:
+                    return R.string.status_warm;
+                case CHILLY:
+                    return R.string.status_chilly;
+                default:
+                    return R.string.status_cold;
+            }
         }
     }
 }

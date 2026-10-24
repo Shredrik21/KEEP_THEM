@@ -102,4 +102,13 @@ public class ContactTest {
         assertNotNull(first.getId());
         assertNotEquals(first.getId(), second.getId());
     }
+
+    @Test
+    public void getDaysLeft_roundsUpAndStopsAtZero() {
+        assertEquals(THRESHOLD_DAYS, contact().getDaysLeft(LAST));
+        assertEquals(THRESHOLD_DAYS, contact().getDaysLeft(LAST + 1));
+        assertEquals(1, contact().getDaysLeft(LAST + THRESHOLD_DAYS * DAY_MS - 1));
+        assertEquals(0, contact().getDaysLeft(LAST + THRESHOLD_DAYS * DAY_MS));
+        assertEquals(0, contact().getDaysLeft(LAST + 2 * THRESHOLD_DAYS * DAY_MS));
+    }
 }

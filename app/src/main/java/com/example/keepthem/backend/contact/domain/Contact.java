@@ -52,6 +52,12 @@ public class Contact {
         return getConnectionStatus(System.currentTimeMillis());
     }
 
+    /** Whole days until the limit runs out at {@code now}, rounded up; 0 once the limit is over. */
+    public long getDaysLeft(long now) {
+        long remaining = thresholdDays * DAY_MS - (now - lastInteraction);
+        return remaining <= 0 ? 0 : (remaining + DAY_MS - 1) / DAY_MS;
+    }
+
     public ConnectionStatus getConnectionStatus(long now) {
         long thresholdMs = thresholdDays * DAY_MS;
         long remaining = thresholdMs - (now - lastInteraction);

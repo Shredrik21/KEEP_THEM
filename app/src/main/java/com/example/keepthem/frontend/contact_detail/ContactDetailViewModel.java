@@ -30,8 +30,6 @@ public class ContactDetailViewModel extends ViewModel {
         }
     }
 
-    private static final long DAY_MS = 24L * 60L * 60L * 1000L;
-
     private final LiveData<Header> header;
     private final LiveData<List<Interaction>> history;
     private final LiveData<List<Note>> notes;
@@ -44,7 +42,9 @@ public class ContactDetailViewModel extends ViewModel {
             LiveData<List<Note>> notes,
             LiveData<List<ContactChannel>> channels,
             LongSupplier clock) {
-        this.header = Transformations.map(contacts, list -> toHeader(find(list, contactId), clock.getAsLong()));
+        this.header =
+                Transformations.map(
+                        contacts, list -> toHeader(find(list, contactId), clock.getAsLong()));
         this.history = history;
         this.notes = notes;
         this.channels = channels;
@@ -76,8 +76,6 @@ public class ContactDetailViewModel extends ViewModel {
 
     static Header toHeader(Contact contact, long now) {
         if (contact == null) return null;
-        long left = contact.getThresholdDays() * DAY_MS - (now - contact.getLastInteraction());
-        long daysLeft = left <= 0 ? 0 : (left + DAY_MS - 1) / DAY_MS;
-        return new Header(contact, contact.getConnectionStatus(now), daysLeft);
+        return new Header(contact, contact.getConnectionStatus(now), contact.getDaysLeft(now));
     }
 }

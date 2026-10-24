@@ -9,14 +9,15 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.contact.domain.Contact;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import com.example.keepthem.frontend.activity_main.StatusCounts;
 
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 public class ContactsViewModelTest {
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
@@ -44,11 +45,11 @@ public class ContactsViewModelTest {
 
         List<ContactListItem> items = last();
         assertEquals(2, items.size());
-        assertEquals(hot.getId(), items.get(0).getId());
-        assertEquals("Anna", items.get(0).getName());
-        assertEquals(ConnectionStatus.HOT, items.get(0).getStatus());
-        assertEquals(cold.getId(), items.get(1).getId());
-        assertEquals(ConnectionStatus.COLD, items.get(1).getStatus());
+        assertEquals(hot.getId(), items.get(1).getId());
+        assertEquals("Anna", items.get(1).getName());
+        assertEquals(ConnectionStatus.HOT, items.get(1).getStatus());
+        assertEquals(cold.getId(), items.get(0).getId());
+        assertEquals(ConnectionStatus.COLD, items.get(0).getStatus());
     }
 
     @Test
@@ -59,15 +60,53 @@ public class ContactsViewModelTest {
     }
 
     @Test
+    public void contacts_putsMostUrgentFirstThenByName() {
+        Contact relaxed = Contact.create("Vera", 30, NOW);
+        Contact overdue = Contact.create("Gleb", 5, NOW - 9 * DAY_MS);
+        Contact soonB = Contact.create("boris", 10, NOW - 7 * DAY_MS);
+        Contact soonA = Contact.create("Anna", 10, NOW - 7 * DAY_MS);
+
+        contacts.setValue(List.of(relaxed, overdue, soonB, soonA));
+
+        List<ContactListItem> items = last();
+        assertEquals("Gleb", items.get(0).getName());
+        assertEquals(0, items.get(0).getDaysLeft());
+        assertEquals("Anna", items.get(1).getName());
+        assertEquals(3, items.get(1).getDaysLeft());
+        assertEquals("boris", items.get(2).getName());
+        assertEquals("Vera", items.get(3).getName());
+        assertEquals(30, items.get(3).getDaysLeft());
+    }
+
+    @Test
+    public void statusCounts_countsContactsPerStatus() {
+        ContactsViewModel viewModel = new ContactsViewModel(contacts, () -> NOW);
+        List<StatusCounts> counts = new ArrayList<>();
+        viewModel.getStatusCounts().observeForever(counts::add);
+
+        contacts.setValue(
+                List.of(
+                        Contact.create("Anna", 10, NOW),
+                        Contact.create("Boris", 10, NOW),
+                        Contact.create("Gleb", 10, NOW - 11 * DAY_MS)));
+
+        StatusCounts result = counts.get(counts.size() - 1);
+        assertEquals(2, result.get(ConnectionStatus.HOT));
+        assertEquals(0, result.get(ConnectionStatus.WARM));
+        assertEquals(1, result.get(ConnectionStatus.COLD));
+    }
+
+    @Test
     public void contactListItem_equalityFollowsDisplayedFields() {
         UUID id = UUID.randomUUID();
-        ContactListItem item = new ContactListItem(id, "Anna", ConnectionStatus.HOT);
-        ContactListItem same = new ContactListItem(id, "Anna", ConnectionStatus.HOT);
+        ContactListItem item = new ContactListItem(id, "Anna", ConnectionStatus.HOT, 9);
+        ContactListItem same = new ContactListItem(id, "Anna", ConnectionStatus.HOT, 9);
 
         assertEquals(item, same);
         assertEquals(item.hashCode(), same.hashCode());
-        assertNotEquals(item, new ContactListItem(id, "Anna", ConnectionStatus.WARM));
-        assertNotEquals(item, new ContactListItem(id, "Anya", ConnectionStatus.HOT));
+        assertNotEquals(item, new ContactListItem(id, "Anna", ConnectionStatus.WARM, 9));
+        assertNotEquals(item, new ContactListItem(id, "Anya", ConnectionStatus.HOT, 9));
+        assertNotEquals(item, new ContactListItem(id, "Anna", ConnectionStatus.HOT, 8));
     }
 
     private List<ContactListItem> last() {
