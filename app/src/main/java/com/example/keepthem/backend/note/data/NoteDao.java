@@ -1,0 +1,28 @@
+package com.example.keepthem.backend.note.data;
+
+import androidx.lifecycle.LiveData;
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.Query;
+import androidx.room.Update;
+
+import java.util.List;
+import java.util.UUID;
+
+@Dao
+public interface NoteDao {
+    @Query("SELECT * FROM notes WHERE contact_id = :contactId ORDER BY notification_date ASC")
+    List<NoteEntity> getForContact(UUID contactId);
+
+    @Query("SELECT * FROM notes WHERE contact_id = :contactId ORDER BY notification_date ASC")
+    LiveData<List<NoteEntity>> observeForContact(UUID contactId);
+
+    @Insert
+    void insertNote(NoteEntity note);
+
+    @Update
+    void updateNote(NoteEntity note);
+
+    @Query("DELETE FROM notes WHERE id = :id")
+    void deleteNoteById(UUID id);
+}

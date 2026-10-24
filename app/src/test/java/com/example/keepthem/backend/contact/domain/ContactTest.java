@@ -4,12 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
 import org.junit.Test;
+
+import java.util.UUID;
 
 public class ContactTest {
 
@@ -18,7 +16,7 @@ public class ContactTest {
     private static final long LAST = 1_000_000L;
 
     private static Contact contact() {
-        return new Contact(UUID.randomUUID(), "Anna", THRESHOLD_DAYS, LAST, null);
+        return new Contact(UUID.randomUUID(), "Anna", THRESHOLD_DAYS, LAST);
     }
 
     /** Status when {@code percentLeft}% of the threshold is still remaining. */
@@ -57,7 +55,8 @@ public class ContactTest {
     public void status_isColdWhenThresholdExpired() {
         assertEquals(ConnectionStatus.COLD, statusAtPercentLeft(0));
         assertEquals(
-                ConnectionStatus.COLD, contact().getConnectionStatus(LAST + 2 * THRESHOLD_DAYS * DAY_MS));
+                ConnectionStatus.COLD,
+                contact().getConnectionStatus(LAST + 2 * THRESHOLD_DAYS * DAY_MS));
     }
 
     @Test
@@ -70,17 +69,17 @@ public class ContactTest {
     public void constructor_rejectsNullId() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new Contact(null, "Anna", THRESHOLD_DAYS, LAST, null));
+                () -> new Contact(null, "Anna", THRESHOLD_DAYS, LAST));
     }
 
     @Test
     public void constructor_rejectsBlankName() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new Contact(UUID.randomUUID(), " ", THRESHOLD_DAYS, LAST, null));
+                () -> new Contact(UUID.randomUUID(), " ", THRESHOLD_DAYS, LAST));
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new Contact(UUID.randomUUID(), null, THRESHOLD_DAYS, LAST, null));
+                () -> new Contact(UUID.randomUUID(), null, THRESHOLD_DAYS, LAST));
     }
 
     @Test
@@ -89,24 +88,10 @@ public class ContactTest {
                 IllegalArgumentException.class,
                 () ->
                         new Contact(
-                                UUID.randomUUID(), "Anna", ContactRules.THRESHOLD_DAYS_MIN - 1, LAST, null));
-    }
-
-    @Test
-    public void constructor_copiesHistoryAndExposesItReadOnly() {
-        List<String> history = new ArrayList<>(List.of("call"));
-        Contact contact = new Contact(UUID.randomUUID(), "Anna", THRESHOLD_DAYS, LAST, history);
-
-        history.add("sms");
-
-        assertEquals(List.of("call"), contact.getInteractionHistory());
-        assertThrows(
-                UnsupportedOperationException.class, () -> contact.getInteractionHistory().add("x"));
-    }
-
-    @Test
-    public void constructor_treatsNullHistoryAsEmpty() {
-        assertTrue(contact().getInteractionHistory().isEmpty());
+                                UUID.randomUUID(),
+                                "Anna",
+                                ContactRules.THRESHOLD_DAYS_MIN - 1,
+                                LAST));
     }
 
     @Test

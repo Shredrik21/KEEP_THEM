@@ -7,7 +7,7 @@ appcompat = "1.6.1"
 material = "1.14.0"
 activityKtx = "1.8.0"
 constraintlayout = "2.1.4"
-room = "2.6.1"
+room = "2.7.2"
 recyclerview = "1.3.2"
 cardview = "1.0.0"
 coroutines = "1.9.0"
@@ -33,6 +33,7 @@ lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-view
 lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
 arch-core-testing = { group = "androidx.arch.core", name = "core-testing", version.ref = "archCoreTesting" }
+room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

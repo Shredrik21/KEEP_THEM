@@ -7,18 +7,20 @@ import static org.junit.Assert.assertTrue;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 
-import com.example.keepthem.backend.contact.data.ContactEntity;
 import com.example.keepthem.backend.contact.data.ContactMapper;
 import com.example.keepthem.backend.contact.domain.Contact;
+import com.example.keepthem.backend.interaction.data.InteractionEntity;
 import com.example.keepthem.testutil.DirectExecutorService;
 import com.example.keepthem.testutil.FakeContactDao;
+
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Executor;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
 
 public class ContactRepositoryTest {
 
@@ -119,6 +121,21 @@ public class ContactRepositoryTest {
         dao.observed.setValue(null);
 
         assertTrue(emitted.get(0).isEmpty());
+    }
+
+    @Test
+    public void createContact_savesContactAndFirstInteractionAtLastInteraction() {
+        Contact contact = Contact.create("Dina", 7, 5_000L);
+
+        repository.createContact(contact, noopWrite());
+
+        assertEquals(1, dao.entities.size());
+        assertEquals(1, dao.interactions.size());
+        InteractionEntity first = dao.interactions.get(0);
+        assertEquals(contact.getId(), first.contactId);
+        assertEquals(5_000L, first.timestamp);
+        assertNull(first.channel);
+        assertNull(first.comment);
     }
 
     private static <R> ContactRepository.CallbackRead<R> readCallback(List<R> sink) {

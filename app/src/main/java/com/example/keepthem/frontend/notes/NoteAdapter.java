@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.keepthem.R;
-import com.example.keepthem.backend.entities.Note;
+import com.example.keepthem.backend.note.domain.Note;
 
 import java.util.List;
 
@@ -20,13 +20,14 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
 
     public interface OnNoteClickListener {
         void onNoteClick(Note note);
+
         void onAddNoteClick();
     }
 
     public void setOnNoteClickListener(OnNoteClickListener listener) {
         this.onNoteClickListener = listener;
     }
-    
+
     public void setActionListener(OnNoteClickListener listener) {
         this.onNoteClickListener = listener;
     }
@@ -39,8 +40,8 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
     @NonNull
     @Override
     public NoteViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.note_item, parent, false);
+        View view =
+                LayoutInflater.from(parent.getContext()).inflate(R.layout.note_item, parent, false);
         return new NoteViewHolder(view, onNoteClickListener);
     }
 
@@ -69,11 +70,12 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
 
         public void bind(Note note) {
             noteTitleTextView.setText(note.getTitle());
-            itemView.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onNoteClick(note);
-                }
-            });
+            itemView.setOnClickListener(
+                    v -> {
+                        if (listener != null) {
+                            listener.onNoteClick(note);
+                        }
+                    });
         }
     }
 }

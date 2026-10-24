@@ -7,11 +7,15 @@ import com.example.keepthem.backend.repository.ContactRepository;
 
 import java.util.function.LongSupplier;
 
-/** Validates "add contact" form input and saves a new contact with the current time as last interaction. */
+/**
+ * Validates "add contact" form input and saves a new contact with the current time as last
+ * interaction.
+ */
 public class CreateContactUseCase {
 
     public interface Listener {
         void onCreated();
+
         void onFailed(String error);
     }
 
@@ -33,19 +37,21 @@ public class CreateContactUseCase {
             listener.onFailed(error);
             return;
         }
-        Contact contact = Contact.create(
-                nameInput, Integer.parseInt(thresholdDaysInput), clock.getAsLong());
-        contactRepository.insertContact(contact, new ContactRepository.CallbackWrite() {
-            @Override
-            public void onSuccess() {
-                listener.onCreated();
-            }
+        Contact contact =
+                Contact.create(nameInput, Integer.parseInt(thresholdDaysInput), clock.getAsLong());
+        contactRepository.createContact(
+                contact,
+                new ContactRepository.CallbackWrite() {
+                    @Override
+                    public void onSuccess() {
+                        listener.onCreated();
+                    }
 
-            @Override
-            public void onError(Exception e) {
-                Log.e(LOG_TAG, "Не удалось сохранить контакт: " + nameInput, e);
-                listener.onFailed(SAVE_ERROR);
-            }
-        });
+                    @Override
+                    public void onError(Exception e) {
+                        Log.e(LOG_TAG, "Не удалось сохранить контакт: " + nameInput, e);
+                        listener.onFailed(SAVE_ERROR);
+                    }
+                });
     }
 }

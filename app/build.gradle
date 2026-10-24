@@ -14,6 +14,17 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                // Room writes schemas/<db class>/<version>.json; MigrationTestHelper reads them.
+                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
+    }
+
+    sourceSets {
+        androidTest.assets.srcDirs += files("$projectDir/schemas")
     }
 
     buildTypes {
@@ -56,4 +67,6 @@ dependencies {
     testImplementation libs.arch.core.testing
     androidTestImplementation libs.espresso.core
     androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.room.testing
+    androidTestImplementation libs.arch.core.testing
 }

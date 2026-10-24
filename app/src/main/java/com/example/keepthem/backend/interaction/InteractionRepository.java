@@ -1,0 +1,39 @@
+package com.example.keepthem.backend.interaction;
+
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
+
+import com.example.keepthem.backend.interaction.data.InteractionDao;
+import com.example.keepthem.backend.interaction.data.InteractionMapper;
+import com.example.keepthem.backend.interaction.domain.Interaction;
+import com.example.keepthem.backend.repository.ContactRepository;
+import com.example.keepthem.backend.repository.WriteRunner;
+
+import java.util.List;
+import java.util.UUID;
+
+/** Interaction history of a contact, newest first. UI arrives in phase 5. */
+public class InteractionRepository {
+    private final InteractionDao interactionDao;
+    private final WriteRunner writer;
+
+    public InteractionRepository(InteractionDao interactionDao, WriteRunner writer) {
+        this.interactionDao = interactionDao;
+        this.writer = writer;
+    }
+
+    public LiveData<List<Interaction>> observeForContact(UUID contactId) {
+        return Transformations.map(
+                interactionDao.observeForContact(contactId), InteractionMapper::toDomain);
+    }
+
+    /**
+     * Saves the interaction and moves the contact's last interaction forward in one transaction.
+     */
+    public void recordInteraction(
+            Interaction interaction, ContactRepository.CallbackWrite callback) {
+        writer.run(
+                () -> interactionDao.recordInteraction(InteractionMapper.toEntity(interaction)),
+                callback);
+    }
+}
