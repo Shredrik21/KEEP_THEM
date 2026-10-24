@@ -49,7 +49,7 @@ ReminderWorker (WorkManager) → notification
 :telegram → MessengerActivitySource → LogInteractionUseCase
 ```
 
-Navigation (ADR-7): one `MainActivity`, screens are fragments, main screens switch by swipe, no bottom navigation. Whether Navigation component handles AddContact / ContactDetail / deep links is decided in phase 4.
+Navigation (ADR-7, ADR-16): one `MainActivity` with `NavHostFragment`; start destination `PagerFragment` (`ViewPager2`: Home → Contacts → Statistics → Settings, swipes, no bottom navigation); AddContact, ContactDetail and later screens are `nav_graph.xml` destinations on top of the pages; deep links declared in the graph.
 
 ## Layer dependency rules
 

@@ -20,6 +20,7 @@
 | [ADR-13](#adr-13) | MVP ships with the dark theme only | accepted | 2026-10-23 |
 | [ADR-14](#adr-14) | Interaction history in its own table; `last_interaction` is a cache updated in the same transaction | accepted | 2026-10-24 |
 | [ADR-15](#adr-15) | Instrumented tests via `adb shell am instrument`, not `connectedAndroidTest` | accepted | 2026-10-24 |
+| [ADR-16](#adr-16) | Hybrid navigation: Navigation component + `ViewPager2` pages (refines ADR-7) | accepted | 2026-10-24 |
 
 ---
 
@@ -45,7 +46,7 @@
 **Status:** replaced by ADR-8. **Decision:** root `CLAUDE.md` (manifest, imports `@docs/STATUS.md`) + `CLAUDE.md` in each module + `docs/`. No vector DB needed (all code ≈ 35k tokens). **Revisit:** at > 50k lines of code.
 
 ### ADR-7
-**Status:** accepted 2026-10-23 in a changed form (developer, via the Designer). **Was proposed:** one `MainActivity` + Navigation component. **Decision:** `MainActivity` stays the only Activity; screens become fragments; the user moves between main screens by swiping; no BottomNavigation. **Open:** whether Navigation component is still used for non-swipe destinations (add contact, contact screen, deep link from a notification) — decided when phase 4 is planned. **Why:** developer's choice of interaction; one Activity keeps back stack and state simple.
+**Status:** accepted 2026-10-23 in a changed form (developer, via the Designer). **Was proposed:** one `MainActivity` + Navigation component. **Decision:** `MainActivity` stays the only Activity; screens become fragments; the user moves between main screens by swiping; no BottomNavigation. **Open (closed by ADR-16):** Navigation component is used for non-swipe destinations. **Why:** developer's choice of interaction; one Activity keeps back stack and state simple.
 
 ### ADR-8
 **Status:** accepted · **Date:** 2026-10-23 · **Phase:** 0a
@@ -110,3 +111,11 @@
 **Decision:** run instrumented tests with `adb shell am instrument -w -e package <package> com.example.keepthem.test/androidx.test.runner.AndroidJUnitRunner` after installing the app and test APKs.
 **Alternatives:** `connectedAndroidTest` (loses data); emulator only (does not check the real upgrade).
 **Consequences:** phase cards and the executor use `am instrument`; before an upgrade that changes the schema, back up the DB if the data matters.
+
+### ADR-16
+**Status:** accepted · **Date:** 2026-10-24 · **Phase:** 4 · refines ADR-7
+
+**Context:** ADR-7 fixed one `MainActivity` and swipe navigation without bottom navigation, but left open how screens opened on top of the pages (AddContact now; contact screen, notes, history in phase 5; deep links in phase 6) are navigated.
+**Decision:** `MainActivity` hosts a `NavHostFragment`. The start destination of `nav_graph.xml` is `PagerFragment` with `ViewPager2` (Home → Contacts → Statistics → Settings, swipes; menu buttons call `setCurrentItem`). Everything opened on top of the pages is its own destination in `nav_graph.xml` (AddContact now). Back: Navigation pops overlays; on a non-Home page → Home (`OnBackPressedCallback` in `PagerFragment`); on Home → exit.
+**Alternatives:** `ViewPager2` only with manual fragment transactions for overlays (own back stack and argument passing); Navigation only with swipe gestures emulated (no real paging).
+**Consequences:** dependencies `navigation-fragment`, `navigation-ui`, `viewpager2` and the Safe Args plugin; deep links (phase 6) are declared in the graph; a BottomSheet AddContact (backlog) becomes a `<dialog>` destination without rewriting; `actions` package is deleted.

@@ -6,28 +6,30 @@
 Back works everywhere; one `MainActivity`; main screens switch by swipe, no bottom navigation.
 
 ## Before start
-ADR-7 accepted in a changed form (swipes, no BottomNavigation). Phases 2–3 closed. At planning: decide whether Navigation component is used for non-swipe destinations.
+ADR-7 and ADR-16 (hybrid Navigation + `ViewPager2`). Phases 2–3 closed. Working file with the approved plan: `docs/reviews/phase-4.md`.
 
 ## Scope
-- [ ] one `MainActivity` hosting fragments; swipe between main screens (e.g. `ViewPager2`), no BottomNavigation
-- [ ] Contacts / Statistics / Settings → Fragment; AddContact opens on top (not a swipe page)
+- [ ] 4a: `ContactsActivity` → `ContactsFragment` (parallel with 4b)
+- [ ] 4b: Statistics, Settings → `StatisticsFragment`, `SettingsFragment` (parallel with 4a)
+- [ ] 4c (after 4a, 4b): `MainActivity` + `NavHostFragment`, `nav_graph.xml`, `PagerFragment` with `ViewPager2`, main screen → `HomeFragment`, menu buttons → `setCurrentItem`, AddContact as a graph destination; no BottomNavigation
 - [ ] delete `ActionBinder`, `OpenActivityAction`, `OpenFragmentAction`, `FragmentBackAction`
-- [ ] close the back-press TODO in `MainActivity`
+- [ ] Back: overlay → close; non-Home page → Home; Home → exit (close the TODO)
+- [ ] manifest: remove old Activities; `libs.versions.toml`: viewpager2, navigation, Safe Args
 
 ## Out of scope
-- <!-- clarify at the start of the phase -->
+- Bottom navigation, deep links (phase 6), custom transition animations, AddContact redesign (backlog), contact screen (phase 5)
 
 ## Affected files and modules
 | Module | What changes |
 |---|---|
-| [screen-main](../modules/screen-main.md) | the only `MainActivity`, swipe host |
+| [screen-main](../modules/screen-main.md) | `MainActivity` hosts `NavHostFragment`; `HomeFragment`, `PagerFragment` |
 | [screen-contacts](../modules/screen-contacts.md), [screens-stub](../modules/screens-stub.md) | Activity → Fragment |
 | [screen-add-contact](../modules/screen-add-contact.md) | destination instead of manual showing |
 | [actions](../modules/actions.md) | navigation actions deleted |
 | [ARCHITECTURE.md](../ARCHITECTURE.md) | navigation "Target" → "Now" |
 
 ## Tests
-Espresso test of swipes and Back on the phone
+Espresso: swipe to every page, menu button → page, Back by all three rules (on the phone, `am instrument`, ADR-15)
 
 ## Definition of Done (DoD)
 - [ ] Check command is green
@@ -39,7 +41,7 @@ Espresso test of swipes and Back on the phone
 
 ## Start prompt
 ```
-Phase 4. Read docs/phases/phase-4.md. /orch-refine-code migrate to a single MainActivity with swipe navigation between fragments, no bottom navigation (ADR-7).
+Phase 4. Read docs/phases/phase-4.md. /orch-refine-code follow the plan in docs/reviews/phase-4.md (ADR-7, ADR-16).
 ```
 
 ## Phase results
