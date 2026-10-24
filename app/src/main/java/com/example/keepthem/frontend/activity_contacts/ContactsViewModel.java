@@ -1,31 +1,61 @@
 package com.example.keepthem.frontend.activity_contacts;
 
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
+import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.Contact;
+import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.frontend.activity_main.StatusCounts;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.LongSupplier;
 
 /**
  * Contacts screen state: list rows with the status computed once per update, most urgent first
- * (fewest days left, then by name), and the number of contacts per status for the counters.
+ * (fewest days left, then by name), and the number of contacts per status for the counters. The
+ * channel of each contact's newest interaction feeds the row's "call" / "write" hint.
  */
 public class ContactsViewModel extends ViewModel {
+    private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final Comparator<ContactListItem> MOST_URGENT_FIRST =
             Comparator.comparingLong(ContactListItem::getDaysLeft)
                     .thenComparing(ContactListItem::getName, String.CASE_INSENSITIVE_ORDER);
 
-    private final LiveData<List<ContactListItem>> contacts;
+    private final MediatorLiveData<List<ContactListItem>> contacts = new MediatorLiveData<>();
     private final LiveData<StatusCounts> statusCounts;
+    private List<Contact> lastContacts;
+    private List<Interaction> lastInteractions = Collections.emptyList();
 
     public ContactsViewModel(LiveData<List<Contact>> contacts, LongSupplier clock) {
-        this.contacts = Transformations.map(contacts, list -> toItems(list, clock.getAsLong()));
+        this(contacts, new MutableLiveData<>(Collections.emptyList()), clock);
+    }
+
+    public ContactsViewModel(
+            LiveData<List<Contact>> contacts,
+            LiveData<List<Interaction>> interactions,
+            LongSupplier clock) {
+        this.contacts.addSource(
+                contacts,
+                list -> {
+                    lastContacts = list;
+                    publish(clock.getAsLong());
+                });
+        this.contacts.addSource(
+                interactions,
+                list -> {
+                    lastInteractions = list == null ? Collections.emptyList() : list;
+                    if (lastContacts != null) publish(clock.getAsLong());
+                });
         this.statusCounts =
                 Transformations.map(contacts, list -> StatusCounts.of(list, clock.getAsLong()));
     }
@@ -38,7 +68,30 @@ public class ContactsViewModel extends ViewModel {
         return statusCounts;
     }
 
-    private static List<ContactListItem> toItems(List<Contact> contacts, long now) {
+    private void publish(long now) {
+        contacts.setValue(toItems(lastContacts, newestChannels(lastInteractions), now));
+    }
+
+    /** Channel of the newest interaction per contact; contacts whose newest one had none are absent. */
+    static Map<UUID, ChannelType> newestChannels(List<Interaction> interactions) {
+        Map<UUID, Interaction> newest = new HashMap<>();
+        for (Interaction interaction : interactions) {
+            Interaction known = newest.get(interaction.getContactId());
+            if (known == null || interaction.getTimestamp() > known.getTimestamp()) {
+                newest.put(interaction.getContactId(), interaction);
+            }
+        }
+        Map<UUID, ChannelType> channels = new HashMap<>();
+        for (Map.Entry<UUID, Interaction> entry : newest.entrySet()) {
+            if (entry.getValue().getChannel() != null) {
+                channels.put(entry.getKey(), entry.getValue().getChannel());
+            }
+        }
+        return channels;
+    }
+
+    private static List<ContactListItem> toItems(
+            List<Contact> contacts, Map<UUID, ChannelType> channels, long now) {
         List<ContactListItem> items = new ArrayList<>();
         if (contacts == null) return items;
         for (Contact contact : contacts) {
@@ -47,7 +100,10 @@ public class ContactsViewModel extends ViewModel {
                             contact.getId(),
                             contact.getName(),
                             contact.getConnectionStatus(now),
-                            contact.getDaysLeft(now)));
+                            contact.getDaysLeft(now),
+                            contact.getThresholdDays(),
+                            Math.max(0, (now - contact.getLastInteraction()) / DAY_MS),
+                            channels.get(contact.getId())));
         }
         items.sort(MOST_URGENT_FIRST);
         return items;

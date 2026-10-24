@@ -37,7 +37,8 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
             return (T) new MainViewModel(contactRepository.observeAll(), clock);
         }
         if (modelClass.isAssignableFrom(ContactsViewModel.class)) {
-            return (T) new ContactsViewModel(contactRepository.observeAll(), clock);
+            return (T) new ContactsViewModel(
+                    contactRepository.observeAll(), interactionRepository.observeSince(0), clock);
         }
         if (modelClass.isAssignableFrom(StatisticsViewModel.class)) {
             long since = clock.getAsLong() - Statistics.WEEKS * 7L * 24 * 60 * 60 * 1000;

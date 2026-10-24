@@ -7,8 +7,10 @@ import static org.junit.Assert.assertTrue;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.contact.domain.Contact;
+import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.frontend.activity_main.StatusCounts;
 
 import org.junit.Before;
@@ -17,6 +19,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class ContactsViewModelTest {
@@ -107,6 +110,39 @@ public class ContactsViewModelTest {
         assertNotEquals(item, new ContactListItem(id, "Anna", ConnectionStatus.WARM, 9));
         assertNotEquals(item, new ContactListItem(id, "Anya", ConnectionStatus.HOT, 9));
         assertNotEquals(item, new ContactListItem(id, "Anna", ConnectionStatus.HOT, 8));
+    }
+
+    @Test
+    public void contacts_carryLimitDaysSinceAndNewestChannel() {
+        MutableLiveData<List<Interaction>> interactions = new MutableLiveData<>();
+        ContactsViewModel viewModel = new ContactsViewModel(contacts, interactions, () -> NOW);
+        List<List<ContactListItem>> rows = new ArrayList<>();
+        viewModel.getContacts().observeForever(rows::add);
+        Contact anna = Contact.create("Anna", 10, NOW - 4 * DAY_MS);
+
+        contacts.setValue(List.of(anna));
+        interactions.setValue(
+                List.of(
+                        Interaction.create(anna.getId(), NOW - 9 * DAY_MS, ChannelType.CALL, null),
+                        Interaction.create(anna.getId(), NOW - 4 * DAY_MS, ChannelType.VK, null)));
+
+        ContactListItem item = rows.get(rows.size() - 1).get(0);
+        assertEquals(10, item.getThresholdDays());
+        assertEquals(4, item.getDaysSince());
+        assertEquals(ChannelType.VK, item.getLastChannel());
+    }
+
+    @Test
+    public void newestChannels_skipsContactWhoseNewestInteractionHasNoChannel() {
+        UUID id = UUID.randomUUID();
+
+        Map<UUID, ChannelType> channels =
+                ContactsViewModel.newestChannels(
+                        List.of(
+                                Interaction.create(id, 1, ChannelType.CALL, null),
+                                Interaction.create(id, 2, null, "coffee")));
+
+        assertTrue(channels.isEmpty());
     }
 
     private List<ContactListItem> last() {

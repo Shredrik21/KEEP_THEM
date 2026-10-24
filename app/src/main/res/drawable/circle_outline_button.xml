@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round 44dp "we talked" check button of a contact row. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#3300E5FF">
+    <item>
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="@color/divider" />
+        </shape>
+    </item>
+</ripple>

@@ -1,6 +1,7 @@
 package com.example.keepthem.frontend.contact_detail;
 
 import android.app.DatePickerDialog;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.View;
@@ -13,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -26,6 +28,9 @@ import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.backend.note.domain.Note;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
+import com.example.keepthem.frontend.helpers.ContactTexts;
+import com.example.keepthem.frontend.helpers.StatusRingView;
+import com.example.keepthem.frontend.helpers.TemperatureScaleView;
 import com.example.keepthem.usecase.contact.UpdateContactUseCase;
 import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
@@ -43,11 +48,14 @@ public class ContactDetailFragment extends Fragment {
     private static final long NO_DATE = -1L;
     private static final String STATE_PENDING_CHANNEL = "pendingChannel";
     private static final int REMINDER_HOUR = 10;
+    private static final long DAY_MS = 24L * 60L * 60L * 1000L;
+    private static final int PILL_ALPHA = 0x1F;
 
     private AppContainer container;
     private UUID contactId;
     private Contact contact;
     private Note editedNote;
+
     /** Channel opened from this screen; asked about when the user comes back. */
     private ChannelType pendingChannel;
 
@@ -83,33 +91,52 @@ public class ContactDetailFragment extends Fragment {
         viewModel.getHistory().observe(getViewLifecycleOwner(), list -> renderHistory(view, list));
 
         view.findViewById(R.id.detail_log_button).setOnClickListener(v -> logInteraction(view));
-        view.findViewById(R.id.detail_note_save_button).setOnClickListener(v -> saveNote(view, NO_DATE));
-        view.findViewById(R.id.detail_note_remind_button).setOnClickListener(v -> pickReminder(view));
+        view.findViewById(R.id.detail_note_save_button)
+                .setOnClickListener(v -> saveNote(view, NO_DATE));
+        view.findViewById(R.id.detail_note_remind_button)
+                .setOnClickListener(v -> pickReminder(view));
         view.findViewById(R.id.detail_save_button).setOnClickListener(v -> saveContact(view));
         view.findViewById(R.id.detail_delete_button).setOnClickListener(v -> confirmDelete());
+        view.findViewById(R.id.detail_back_button)
+                .setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
+        view.findViewById(R.id.detail_edit_button)
+                .setOnClickListener(v -> toggle(view.findViewById(R.id.detail_edit_section)));
+        view.findViewById(R.id.detail_notes_add)
+                .setOnClickListener(v -> toggle(view.findViewById(R.id.detail_note_input_row)));
+    }
+
+    private static void toggle(View section) {
+        section.setVisibility(section.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        if (pendingChannel != null) outState.putString(STATE_PENDING_CHANNEL, pendingChannel.name());
+        if (pendingChannel != null)
+            outState.putString(STATE_PENDING_CHANNEL, pendingChannel.name());
     }
 
     private void renderHeader(View view, ContactDetailViewModel.Header header) {
         if (header == null) return;
         boolean first = contact == null;
         contact = header.contact;
+        int threshold = contact.getThresholdDays();
+        StatusRingView avatar = view.findViewById(R.id.detail_avatar);
+        avatar.setName(contact.getName());
+        avatar.setStatus(header.status, header.daysLeft, threshold);
         ((TextView) view.findViewById(R.id.detail_name)).setText(contact.getName());
-        ((TextView) view.findViewById(R.id.detail_status))
+        renderMood(view.findViewById(R.id.detail_status), header.status);
+        ((TemperatureScaleView) view.findViewById(R.id.detail_scale))
+                .setProgress(header.daysLeft, threshold);
+        long daysSince =
+                Math.max(0, (System.currentTimeMillis() - contact.getLastInteraction()) / DAY_MS);
+        ((TextView) view.findViewById(R.id.detail_talked_ago))
                 .setText(
                         getString(
-                                R.string.detail_status_format,
-                                getString(statusLabel(header.status)),
-                                header.daysLeft));
-        view.findViewById(R.id.detail_status_accent)
-                .setBackgroundColor(
-                        ContextCompat.getColor(
-                                requireContext(), ConnectionStatusColorHelper.of(header.status)));
+                                R.string.detail_talked_ago,
+                                ContactTexts.daysAgo(requireContext(), daysSince)));
+        ((TextView) view.findViewById(R.id.detail_limit))
+                .setText(getString(R.string.detail_limit, threshold));
         if (first) {
             ((EditText) view.findViewById(R.id.detail_name_field)).setText(contact.getName());
             ((EditText) view.findViewById(R.id.detail_threshold_field))
@@ -117,21 +144,37 @@ public class ContactDetailFragment extends Fragment {
         }
     }
 
+    /** Encouraging pill: the status shows as colour, never by name (design canvas). */
+    private void renderMood(TextView pill, ConnectionStatus status) {
+        int color = ContactTexts.textColor(requireContext(), status);
+        int dot = ContextCompat.getColor(requireContext(), ConnectionStatusColorHelper.of(status));
+        pill.setText(ContactTexts.mood(status));
+        pill.setTextColor(color);
+        pill.setBackgroundTintList(
+                ColorStateList.valueOf(ColorUtils.setAlphaComponent(dot, PILL_ALPHA)));
+        pill.setCompoundDrawableTintList(ColorStateList.valueOf(dot));
+    }
+
     private void renderChannels(View view, List<ContactChannel> channels) {
         LinearLayout list = view.findViewById(R.id.detail_channels_list);
         list.removeAllViews();
-        if (channels == null || channels.isEmpty()) {
-            list.addView(row(getString(R.string.detail_no_channels)));
-            return;
-        }
-        for (ContactChannel channel : channels) {
-            TextView row = row(getString(channelLabel(channel.getType())) + ": " + channel.getHandle());
-            row.setOnClickListener(v -> openChannel(channel));
-            list.addView(row);
+        list.setVisibility(channels == null || channels.isEmpty() ? View.GONE : View.VISIBLE);
+        if (channels == null) return;
+        for (int i = 0; i < channels.size(); i++) {
+            ContactChannel channel = channels.get(i);
+            TextView tile = DetailRows.channelTile(requireContext(), channel, i == 0);
+            tile.setOnClickListener(v -> openChannel(channel));
+            list.addView(tile);
         }
     }
 
     private void renderNotes(View view, List<Note> notes) {
+        Note hint = DetailRows.hintNote(notes, System.currentTimeMillis());
+        view.findViewById(R.id.detail_note_hint_card)
+                .setVisibility(hint == null ? View.GONE : View.VISIBLE);
+        if (hint != null) {
+            ((TextView) view.findViewById(R.id.detail_note_hint_text)).setText(hint.getTitle());
+        }
         LinearLayout list = view.findViewById(R.id.detail_notes_list);
         list.removeAllViews();
         if (notes == null || notes.isEmpty()) {
@@ -139,9 +182,7 @@ public class ContactDetailFragment extends Fragment {
             return;
         }
         for (Note note : notes) {
-            String reminder = note.getNotificationDate() > 0
-                    ? " ⏰ " + DateFormat.format("dd.MM HH:mm", note.getNotificationDate()) : "";
-            TextView row = row("• " + note.getTitle() + reminder);
+            View row = DetailRows.noteCard(requireContext(), note);
             row.setOnClickListener(v -> startEditing(view, note));
             row.setOnLongClickListener(
                     v -> {
@@ -159,16 +200,9 @@ public class ContactDetailFragment extends Fragment {
             list.addView(row(getString(R.string.detail_no_history)));
             return;
         }
-        for (Interaction interaction : history) {
-            StringBuilder text =
-                    new StringBuilder(
-                            DateFormat.format("dd.MM.yyyy HH:mm", interaction.getTimestamp()));
-            if (interaction.getChannel() != null) {
-                text.append(" · ").append(getString(channelLabel(interaction.getChannel())));
-            }
-            if (interaction.getComment() != null)
-                text.append(" · ").append(interaction.getComment());
-            list.addView(row(text.toString()));
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < history.size(); i++) {
+            list.addView(DetailRows.historyRow(requireContext(), history.get(i), i == 0, now));
         }
     }
 
@@ -221,40 +255,55 @@ public class ContactDetailFragment extends Fragment {
         new AlertDialog.Builder(requireContext())
                 .setMessage(getString(R.string.channel_did_talk, getString(channelLabel(channel))))
                 .setNegativeButton(R.string.channel_did_talk_no, null)
-                .setPositiveButton(R.string.channel_did_talk_yes, (dialog, which) -> logWith(channel))
+                .setPositiveButton(
+                        R.string.channel_did_talk_yes, (dialog, which) -> logWith(channel))
                 .show();
     }
 
     private void logWith(ChannelType channel) {
-        container.logInteractionUseCase().execute(contactId, channel, null,
-                new LogInteractionUseCase.Listener() {
-                    @Override
-                    public void onLogged() {
-                        toast(getString(R.string.detail_logged_message));
-                    }
+        container
+                .logInteractionUseCase()
+                .execute(
+                        contactId,
+                        channel,
+                        null,
+                        new LogInteractionUseCase.Listener() {
+                            @Override
+                            public void onLogged() {
+                                toast(getString(R.string.detail_logged_message));
+                            }
 
-                    @Override
-                    public void onFailed(String error) {
-                        toast(error);
-                    }
-                });
+                            @Override
+                            public void onFailed(String error) {
+                                toast(error);
+                            }
+                        });
     }
 
     private void startEditing(View view, Note note) {
         editedNote = note;
+        view.findViewById(R.id.detail_note_input_row).setVisibility(View.VISIBLE);
         ((EditText) view.findViewById(R.id.detail_note_field)).setText(note.getTitle());
     }
 
     /** Date picker; the reminder fires at {@link #REMINDER_HOUR}:00 of the chosen day. */
     private void pickReminder(View view) {
         Calendar calendar = Calendar.getInstance();
-        new DatePickerDialog(requireContext(), (picker, year, month, day) -> {
-            Calendar at = Calendar.getInstance();
-            at.set(year, month, day, REMINDER_HOUR, 0, 0);
-            at.set(Calendar.MILLISECOND, 0);
-            saveNote(view, at.getTimeInMillis());
-            toast(getString(R.string.detail_note_reminder_set, DateFormat.format("dd.MM.yyyy HH:mm", at)));
-        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+        new DatePickerDialog(
+                        requireContext(),
+                        (picker, year, month, day) -> {
+                            Calendar at = Calendar.getInstance();
+                            at.set(year, month, day, REMINDER_HOUR, 0, 0);
+                            at.set(Calendar.MILLISECOND, 0);
+                            saveNote(view, at.getTimeInMillis());
+                            toast(
+                                    getString(
+                                            R.string.detail_note_reminder_set,
+                                            DateFormat.format("dd.MM.yyyy HH:mm", at)));
+                        },
+                        calendar.get(Calendar.YEAR),
+                        calendar.get(Calendar.MONTH),
+                        calendar.get(Calendar.DAY_OF_MONTH))
                 .show();
     }
 
@@ -277,14 +326,10 @@ public class ContactDetailFragment extends Fragment {
         String title = field.getText().toString();
         if (editedNote != null) {
             long date = reminderAt == NO_DATE ? editedNote.getNotificationDate() : reminderAt;
-            container
-                    .saveNoteUseCase()
-                    .edit(editedNote, title, date, listener);
+            container.saveNoteUseCase().edit(editedNote, title, date, listener);
         } else {
             long date = reminderAt == NO_DATE ? SaveNoteUseCase.NO_REMINDER : reminderAt;
-            container
-                    .saveNoteUseCase()
-                    .create(contactId, title, date, listener);
+            container.saveNoteUseCase().create(contactId, title, date, listener);
         }
     }
 

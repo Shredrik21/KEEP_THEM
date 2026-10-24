@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Add-contact FAB: surface disc inside a 2dp hot_orange → neon_pink ring. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FF4FD8">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="oval">
+                    <gradient android:angle="315" android:startColor="@color/hot_orange" android:endColor="@color/neon_pink" />
+                </shape>
+            </item>
+            <item android:bottom="2dp" android:left="2dp" android:right="2dp" android:top="2dp">
+                <shape android:shape="oval">
+                    <solid android:color="@color/background_button_dark_blue" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

@@ -1,28 +1,51 @@
 package com.example.keepthem.frontend.activity_contacts;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
-import com.example.keepthem.frontend.activity_main.StatusCircleHelper;
 import com.example.keepthem.frontend.activity_main.StatusCounts;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
+import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
+import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
- * Contacts page: header with the add button, status counters and the list of contacts with status
- * stripes, fed by {@link ContactsViewModel}.
+ * Contacts page (design canvas): status filter chips, the "waiting to hear from you" section
+ * (CHILLY, COLD) above "in touch" (HOT, WARM), a check button on each row to log a talk and the FAB
+ * that opens the add-contact sheet. Fed by {@link ContactsViewModel}.
  */
 public class ContactsFragment extends Fragment {
+    private static final int[] STATUS_CHIPS = {
+        R.id.filter_hot, R.id.filter_warm, R.id.filter_chilly, R.id.filter_cold
+    };
+
+    private final SectionHeaderAdapter waitingHeader =
+            new SectionHeaderAdapter(R.string.contacts_section_waiting);
+    private final SectionHeaderAdapter okHeader =
+            new SectionHeaderAdapter(R.string.contacts_section_ok);
+    private List<ContactListItem> allItems = Collections.emptyList();
+    @Nullable private ConnectionStatus filter;
 
     public ContactsFragment() {
         super(R.layout.fragment_contacts);
@@ -32,16 +55,11 @@ public class ContactsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        ContactAdapter waiting = new ContactAdapter(this::openContact, this::logTalk);
+        ContactAdapter ok = new ContactAdapter(this::openContact, this::logTalk);
         RecyclerView recyclerView = view.findViewById(R.id.contacts_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        ContactAdapter contactAdapter =
-                new ContactAdapter(
-                        item ->
-                                NavHostFragment.findNavController(this)
-                                        .navigate(
-                                                R.id.action_pager_to_contactDetail,
-                                                ContactDetailFragment.args(item.getId())));
-        recyclerView.setAdapter(contactAdapter);
+        recyclerView.setAdapter(new ConcatAdapter(waitingHeader, waiting, okHeader, ok));
 
         view.findViewById(R.id.contacts_add_contact_button)
                 .setOnClickListener(
@@ -49,7 +67,8 @@ public class ContactsFragment extends Fragment {
                                 NavHostFragment.findNavController(this)
                                         .navigate(R.id.action_pager_to_addContact));
 
-        View emptyText = view.findViewById(R.id.contacts_empty_text);
+        TextView emptyText = view.findViewById(R.id.contacts_empty_text);
+        setUpFilter(view, () -> render(waiting, ok, emptyText));
         renderStatusCounts(view, StatusCounts.empty());
 
         ContactsViewModel viewModel =
@@ -61,23 +80,99 @@ public class ContactsFragment extends Fragment {
                 .observe(
                         getViewLifecycleOwner(),
                         items -> {
-                            contactAdapter.submitList(items);
-                            emptyText.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+                            allItems = items;
+                            render(waiting, ok, emptyText);
                         });
         viewModel
                 .getStatusCounts()
                 .observe(getViewLifecycleOwner(), counts -> renderStatusCounts(view, counts));
     }
 
-    private static void renderStatusCounts(View root, StatusCounts counts) {
-        renderStatusCircle(root, R.id.hot_status, ConnectionStatus.HOT, counts);
-        renderStatusCircle(root, R.id.warm_status, ConnectionStatus.WARM, counts);
-        renderStatusCircle(root, R.id.chilly_status, ConnectionStatus.CHILLY, counts);
-        renderStatusCircle(root, R.id.cold_status, ConnectionStatus.COLD, counts);
+    private void setUpFilter(View root, Runnable onChange) {
+        ConnectionStatus[] statuses = ConnectionStatus.values();
+        for (int i = 0; i < STATUS_CHIPS.length; i++) {
+            Chip chip = root.findViewById(STATUS_CHIPS[i]);
+            chip.setChipIconTint(
+                    ColorStateList.valueOf(
+                            ContextCompat.getColor(
+                                    requireContext(),
+                                    ConnectionStatusColorHelper.of(statuses[i]))));
+        }
+        ChipGroup group = root.findViewById(R.id.contacts_filter_group);
+        group.setOnCheckedStateChangeListener(
+                (chipGroup, checked) -> {
+                    filter = checked.isEmpty() ? null : statusOfChip(checked.get(0));
+                    onChange.run();
+                });
     }
 
-    private static void renderStatusCircle(
-            View root, int viewId, ConnectionStatus status, StatusCounts counts) {
-        StatusCircleHelper.doCircle(root.findViewById(viewId), status, counts.get(status));
+    @Nullable
+    private static ConnectionStatus statusOfChip(int chipId) {
+        for (int i = 0; i < STATUS_CHIPS.length; i++) {
+            if (STATUS_CHIPS[i] == chipId) return ConnectionStatus.values()[i];
+        }
+        return null;
+    }
+
+    private void render(ContactAdapter waiting, ContactAdapter ok, TextView emptyText) {
+        List<ContactListItem> waitingItems = new ArrayList<>();
+        List<ContactListItem> okItems = new ArrayList<>();
+        for (ContactListItem item : allItems) {
+            if (filter != null && item.getStatus() != filter) continue;
+            (item.isWaiting() ? waitingItems : okItems).add(item);
+        }
+        waiting.submitList(waitingItems);
+        ok.submitList(okItems);
+        waitingHeader.setVisible(!waitingItems.isEmpty());
+        okHeader.setVisible(!okItems.isEmpty());
+        boolean empty = waitingItems.isEmpty() && okItems.isEmpty();
+        emptyText.setText(
+                allItems.isEmpty()
+                        ? R.string.contacts_empty_message
+                        : R.string.contacts_filter_empty);
+        emptyText.setVisibility(empty ? View.VISIBLE : View.GONE);
+    }
+
+    private void renderStatusCounts(View root, StatusCounts counts) {
+        int total = 0;
+        ConnectionStatus[] statuses = ConnectionStatus.values();
+        for (int i = 0; i < STATUS_CHIPS.length; i++) {
+            int count = counts.get(statuses[i]);
+            total += count;
+            ((Chip) root.findViewById(STATUS_CHIPS[i])).setText(String.valueOf(count));
+        }
+        ((Chip) root.findViewById(R.id.filter_all))
+                .setText(getString(R.string.contacts_filter_all, total));
+    }
+
+    private void openContact(ContactListItem item) {
+        NavHostFragment.findNavController(this)
+                .navigate(
+                        R.id.action_pager_to_contactDetail,
+                        ContactDetailFragment.args(item.getId()));
+    }
+
+    private void logTalk(ContactListItem item) {
+        AppContainer.from(requireContext())
+                .logInteractionUseCase()
+                .execute(
+                        item.getId(),
+                        null,
+                        null,
+                        new LogInteractionUseCase.Listener() {
+                            @Override
+                            public void onLogged() {
+                                toast(getString(R.string.detail_logged_message));
+                            }
+
+                            @Override
+                            public void onFailed(String error) {
+                                toast(error);
+                            }
+                        });
+    }
+
+    private void toast(String text) {
+        if (isAdded()) Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show();
     }
 }

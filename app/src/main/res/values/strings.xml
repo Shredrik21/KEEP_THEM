@@ -3,7 +3,7 @@
     <string name="default_welcome_message">Сегодня отличный день для укрепления связей!</string>
     <string name="contacts_button_message">Контакты</string>
     <string name="tab_home">Главная</string>
-    <string name="contacts_title">Список контактов</string>
+    <string name="contacts_title">Контакты</string>
     <string name="contacts_add_description">Добавить контакт</string>
     <string name="contacts_empty_message">Пока никого нет. Нажми «+», чтобы добавить первого человека.</string>
     <string name="add_contact_button_message">Добавить контакт</string>
@@ -22,7 +22,7 @@
     <string name="notes_title">Заметки</string>
     <string name="there_is_no_notes_yet_message">Заметок пока нет</string>
     <string name="detail_comment_hint">Комментарий (необязательно)</string>
-    <string name="detail_log_button">Я связался</string>
+    <string name="detail_log_button">Мы пообщались</string>
     <string name="detail_logged_message">Связь записана</string>
     <string name="detail_status_format">%1$s · осталось дней: %2$d</string>
     <string name="detail_channels_title">Каналы</string>
@@ -99,4 +99,33 @@
     <string name="welcome_chilly">Остывают: %1$d. Напомни о себе</string>
     <string name="welcome_all_good_morning">Доброе утро! Со всеми на связи</string>
     <string name="welcome_all_good">Со всеми на связи. Так держать!</string>
+
+    <!-- Contacts list and contact screen, design canvas 2026-10-24 -->
+    <string name="contacts_filter_all">Все %1$d</string>
+    <string name="contacts_section_waiting">Ждут весточки</string>
+    <string name="contacts_section_ok">На связи</string>
+    <string name="contacts_filter_empty">В этом фильтре пока никого</string>
+    <string name="contact_hint_call">позвони</string>
+    <string name="contact_hint_write">напиши</string>
+    <string name="contact_hint_meet">встреться</string>
+    <string name="contact_hint_any">свяжись</string>
+    <string name="contact_in_days">через %1$d дн</string>
+    <string name="contact_mark_talked">Отметить, что пообщались с %1$s</string>
+    <string name="contact_sub_with_channel">%1$s · %2$s</string>
+    <string name="time_today">сегодня</string>
+    <string name="time_yesterday">вчера</string>
+    <string name="time_days_ago">%1$d дн. назад</string>
+    <string name="detail_mood_hot">Недавно общались, всё хорошо</string>
+    <string name="detail_mood_warm">Хороший момент написать на днях</string>
+    <string name="detail_mood_chilly">Пора напомнить о себе</string>
+    <string name="detail_mood_cold">Давно не общались, самое время</string>
+    <string name="detail_talked_ago">общались %1$s</string>
+    <string name="detail_limit">лимит — раз в %1$d дн.</string>
+    <string name="detail_from_notes">Из твоих заметок</string>
+    <string name="detail_notes_add">+ добавить</string>
+    <string name="detail_back">Назад</string>
+    <string name="detail_edit">Изменить контакт</string>
+    <string name="channel_action_call">Позвонить</string>
+    <string name="history_manual">Отметка</string>
+    <string name="history_message">%1$s · сообщение</string>
 </resources>

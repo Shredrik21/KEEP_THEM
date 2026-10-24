@@ -1,86 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Contact card: 4dp status stripe, avatar ring in the status colour, name, "status · days left"
-     and the HOT→COLD scale with the current status lit (design/tokens.md). -->
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Contact row (design canvas, Row): ring avatar showing the share of the limit left, name,
+     "channel · when", a hint in the status colour and the round "we talked" button. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="68dp"
     android:layout_marginBottom="8dp"
-    android:background="@drawable/contact_item_background"
-    android:foreground="?attr/selectableItemBackground">
+    android:background="@drawable/contact_row_background"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp">
 
-    <View
-        android:id="@+id/contact_status_accent"
-        android:layout_width="4dp"
-        android:layout_height="0dp"
-        android:layout_marginVertical="12dp"
-        android:layout_marginStart="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
+    <com.example.keepthem.frontend.helpers.StatusRingView
         android:id="@+id/contact_avatar"
         android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:layout_marginStart="12dp"
-        android:background="@drawable/contact_avatar_ring"
-        android:gravity="center"
-        android:textColor="@color/primary_text"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@id/contact_status_accent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/contact_name"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="16dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/primary_text"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/contact_avatar"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/contact_status_text"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textColor="@color/secondary_text"
-        android:textSize="14sp"
-        app:layout_constraintEnd_toEndOf="@id/contact_name"
-        app:layout_constraintStart_toStartOf="@id/contact_name"
-        app:layout_constraintTop_toBottomOf="@id/contact_name" />
+        android:layout_height="44dp" />
 
     <LinearLayout
-        android:id="@+id/contact_scale"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="12dp"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@id/contact_name"
-        app:layout_constraintStart_toStartOf="@id/contact_name"
-        app:layout_constraintTop_toBottomOf="@id/contact_status_text">
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <View style="@style/TemperatureSegment" />
+        <TextView
+            android:id="@+id/contact_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/primary_text"
+            android:textSize="16sp" />
 
-        <View style="@style/TemperatureSegment" />
-
-        <View style="@style/TemperatureSegment" />
-
-        <View
-            style="@style/TemperatureSegment"
-            android:layout_marginEnd="0dp" />
+        <TextView
+            android:id="@+id/contact_status_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/secondary_text"
+            android:textSize="13sp" />
     </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <TextView
+        android:id="@+id/contact_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="1"
+        android:textSize="13sp" />
+
+    <ImageButton
+        android:id="@+id/contact_talked_button"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/circle_outline_button"
+        android:padding="13dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_check"
+        app:tint="@color/brand_blue" />
+
+</LinearLayout>
