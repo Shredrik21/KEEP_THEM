@@ -17,6 +17,9 @@ public interface InteractionDao {
     @Query("SELECT * FROM interactions WHERE contact_id = :contactId ORDER BY timestamp DESC")
     LiveData<List<InteractionEntity>> observeForContact(UUID contactId);
 
+    @Query("SELECT * FROM interactions WHERE timestamp >= :since")
+    LiveData<List<InteractionEntity>> observeSince(long since);
+
     @Insert
     void insertInteraction(InteractionEntity interaction);
 
