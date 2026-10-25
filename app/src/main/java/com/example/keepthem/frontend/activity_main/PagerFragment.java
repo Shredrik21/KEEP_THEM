@@ -142,6 +142,8 @@ public class PagerFragment extends Fragment {
     private void offsetPage(Fragment page, View root, int tabsHeight) {
         if (page instanceof HomeFragment) {
             ((HomeFragment) page).keepLogoBelow(tabsHeight);
+            // Home stays full screen at the top, but its motto must stay above the navigation bar.
+            root.setPadding(root.getPaddingLeft(), root.getPaddingTop(), root.getPaddingRight(), navBarHeight);
             return;
         }
         Object original = root.getTag(R.id.pager);
