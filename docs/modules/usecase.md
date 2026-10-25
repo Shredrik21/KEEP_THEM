@@ -10,4 +10,4 @@
 **Tests:** `CreateContactUseCaseTest` (3), `CreateContactExtrasTest` (3), `UpdateContactUseCaseTest` (3), `ContactInputValidatorTest` (11), `LogInteractionUseCaseTest` (4), `SaveNoteUseCaseTest` (4). `./gradlew :app:testDebugUnitTest`.
 **Problems:** messages are Russian Java constants (use cases have no `Context`), not `strings.xml` (ADR-21); contact and its extras are two transactions (extras error → `EXTRAS_ERROR`, contact stays).
 **Plans:** phase 6 — reminder scheduling on note save; phase 7 — channel in `LogInteractionUseCase` from intents.
-**Verified against code:** 2026-10-25, iteration B (`LogInteractionUseCase.execute` returns the interaction; `undo(interaction, listener)` with `Remover`, `UNDO_ERROR`; tests +2)
+**Verified against code:** 2026-10-25, iteration C (LogInteractionUseCase.undo(interaction, previousLast, listener); Remover with previous last)

@@ -12,4 +12,4 @@
 **Paints UI:** `StatisticsFragment.render` (legend dots and value colours), `StatusBarView.onDraw` (status colours from `ConnectionStatusColorHelper`), `WeeklyBarsView.onDraw` (gradient `hot_orange → neon_pink`, `brand_violet`, `inactive_gray`); see `docs/design/ui-registry.md`.
 **Problems:** no charts (text rows only); "over a period" ignores older interactions of the same contact.
 **Plans:** charts and interaction counts from the `interactions` table after MVP.
-**Verified against code:** 2026-10-25, iteration B (no page titles; statistics rows open the contact / filtered list, `Statistics.ContactDays.id`; "Без канала" row replaced by hints; settings in `StatsCard` cards with `MaterialSwitch`, messages via `Feedback`)
+**Verified against code:** 2026-10-25, iteration C (Statistics.percentages largest remainder, coolingSoon = WARM, WeeklyBarsView colours by age; Settings: reminder time with MaterialTimePicker, ReminderScheduler.scheduleDaily/delayUntilDaily, ReminderSettings.reminderMinutes)

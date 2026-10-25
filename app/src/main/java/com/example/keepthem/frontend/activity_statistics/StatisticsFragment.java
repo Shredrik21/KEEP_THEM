@@ -62,8 +62,8 @@ public class StatisticsFragment extends Fragment {
                             line(
                                     row(
                                             item.name,
-                                            getString(R.string.stats_cooling_row, item.days),
-                                            R.color.brand_violet_text)),
+                                            getResources().getQuantityString(R.plurals.stats_cooling_row, (int) item.days, (int) item.days),
+                                            R.color.neon_pink)),
                             item));
         }
 
@@ -77,7 +77,7 @@ public class StatisticsFragment extends Fragment {
                             line(
                                     row(
                                             item.name,
-                                            getString(R.string.stats_missing_row, item.days),
+                                            getResources().getQuantityString(R.plurals.stats_missing_row, (int) item.days, (int) item.days),
                                             R.color.cold_blue)),
                             item));
         }
@@ -97,9 +97,13 @@ public class StatisticsFragment extends Fragment {
         ((StatusBarView) view.findViewById(R.id.stats_status_bar)).setCounts(stats.byStatus);
         LinearLayout legend = view.findViewById(R.id.stats_status_legend);
         legend.removeAllViews();
-        for (ConnectionStatus status : ConnectionStatus.values()) {
-            int count = stats.byStatus.get(status);
-            int percent = stats.total == 0 ? 0 : count * 100 / stats.total;
+        ConnectionStatus[] statuses = ConnectionStatus.values();
+        int[] counts = new int[statuses.length];
+        for (int i = 0; i < statuses.length; i++) counts[i] = stats.byStatus.get(statuses[i]);
+        int[] shares = Statistics.percentages(counts);
+        for (ConnectionStatus status : statuses) {
+            int count = counts[status.ordinal()];
+            int percent = shares[status.ordinal()];
             TextView label =
                     row(
                             getString(StatusCopy.label(status)),

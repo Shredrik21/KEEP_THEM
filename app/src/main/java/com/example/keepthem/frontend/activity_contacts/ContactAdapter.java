@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.keepthem.R;
+import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.contact_detail.DetailIcons;
@@ -115,7 +116,7 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
                             contact.getStatus(),
                             contact.getDaysLeft(),
                             contact.getDaysSince(),
-                            contact.getLastChannel(),
+                            verbChannel(contact),
                             channelLabel));
             lineTextView.setTextColor(StatusCopy.lineColor(context, contact.getStatus()));
             bindChannel(context, contact.getQuickChannel());
@@ -124,6 +125,13 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
             talkedButton.setAlpha(done ? DISABLED_ALPHA : 1f);
             talkedButton.setContentDescription(
                     context.getString(R.string.contact_mark_talked, contact.getName()));
+        }
+
+        /** Verb channel: the one used last, else the saved one the row button opens. */
+        private static ChannelType verbChannel(ContactListItem contact) {
+            if (contact.getLastChannel() != null) return contact.getLastChannel();
+            ContactChannel quick = contact.getQuickChannel();
+            return quick == null ? null : quick.getType();
         }
 
         private void bindChannel(Context context, ContactChannel channel) {

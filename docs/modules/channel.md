@@ -11,4 +11,4 @@
 **Paints UI:** —
 **Problems:** —
 **Plans:** adding/removing channels on the contact screen; phase 8 — Telegram activity through TDLib (postponed).
-**Verified against code:** 2026-10-24, phase 7
+**Verified against code:** 2026-10-25, iteration C (ContactChannelDao/Repository.observeAll for row buttons)

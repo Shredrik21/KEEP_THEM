@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Statistics page resources, kept apart from shared strings.xml/styles.xml (phase 13). -->
 <resources>
-    <string name="stats_in_touch_caption">на связи · %1$d из %2$d</string>
+    <string name="stats_in_touch_caption">ещё не заждались · %1$d из %2$d</string>
     <string name="stats_empty">Добавь контакты, и здесь появится картина твоих связей</string>
     <string name="stats_legend_row">%1$d · %2$d%%</string>
     <string name="stats_activity_title">Активность</string>
@@ -17,9 +17,19 @@
     <string name="stats_channels_hint">Пока непонятно, где ты общаешься. Открывай Telegram, VK или звонок прямо с экрана контакта, и здесь появится картина</string>
     <string name="stats_no_channels">За месяц разговоров не было</string>
     <string name="stats_cooling_title">Скоро остынут</string>
-    <string name="stats_cooling_row">написать в ближайшие %1$d дн.</string>
+    <plurals name="stats_cooling_row">
+        <item quantity="one">ещё %1$d день</item>
+        <item quantity="few">ещё %1$d дня</item>
+        <item quantity="many">ещё %1$d дней</item>
+        <item quantity="other">ещё %1$d дня</item>
+    </plurals>
     <string name="stats_nobody_cooling">Сейчас никто не остывает</string>
-    <string name="stats_missing_row">на %1$d дн. дольше обычного</string>
+    <plurals name="stats_missing_row">
+        <item quantity="one">на %1$d день дольше обычного</item>
+        <item quantity="few">на %1$d дня дольше обычного</item>
+        <item quantity="many">на %1$d дней дольше обычного</item>
+        <item quantity="other">на %1$d дня дольше обычного</item>
+    </plurals>
 
     <style name="StatsCard">
         <item name="android:layout_width">match_parent</item>
