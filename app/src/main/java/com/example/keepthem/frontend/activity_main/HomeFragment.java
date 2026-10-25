@@ -77,6 +77,8 @@ public class HomeFragment extends Fragment {
                         v ->
                                 NavHostFragment.findNavController(this)
                                         .navigate(R.id.action_pager_to_addContact));
+        view.findViewById(R.id.today_pick)
+                .setOnClickListener(v -> ThreeClosestSheet.show(getChildFragmentManager()));
         model.getContacts()
                 .observe(
                         getViewLifecycleOwner(),
@@ -85,6 +87,10 @@ public class HomeFragment extends Fragment {
                                     TodayPicker.pick(items, TodayPicker.LIMIT);
                             today.submitList(picked);
                             boolean noContacts = items.isEmpty();
+                            if (noContacts) {
+                                ThreeClosestSheet.showOnce(
+                                        requireContext(), getChildFragmentManager());
+                            }
                             start.setVisibility(noContacts ? View.VISIBLE : View.GONE);
                             empty.setVisibility(
                                     picked.isEmpty() && !noContacts ? View.VISIBLE : View.GONE);

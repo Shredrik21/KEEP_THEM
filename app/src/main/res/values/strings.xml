@@ -188,4 +188,17 @@
     <string name="settings_reminder_hint">Одно напоминание в день: кто заждался</string>
     <string name="detail_field_name">Имя</string>
     <string name="detail_field_limit">Ритм, дней</string>
+
+    <!-- Iteration C, bonus: "Трое главных" -->
+    <string name="three_title">Трое главных</string>
+    <string name="three_question">С кем ты не хочешь терять связь? Выбери троих</string>
+    <string name="three_pick">Выбрать из контактов телефона</string>
+    <string name="three_done">Готово</string>
+    <string name="three_skip">Позже</string>
+    <string name="three_full">Уже трое: убери кого-то, чтобы выбрать другого</string>
+    <string name="three_already">Этот человек уже выбран</string>
+    <string name="three_pick_failed">Не удалось прочитать контакт</string>
+    <string name="three_saved">Готово: начни с них</string>
+    <string name="three_failed">Не удалось добавить: %1$s</string>
+    <string name="today_pick">Выбрать троих из контактов</string>
 </resources>
