@@ -39,6 +39,7 @@ public class HomeFragment extends Fragment {
     private static final int LOGO_GAP_DP = 8;
 
     private View root;
+    private ContactAdapter today;
 
     public HomeFragment() {
         super(R.layout.fragment_home);
@@ -66,7 +67,7 @@ public class HomeFragment extends Fragment {
         WelcomeMessageHelper.setDefaultWelcomeMessage(view.findViewById(R.id.welcome_card));
         GradientTextHelper.doGradientTextForLogo(view.findViewById(R.id.logo));
 
-        ContactAdapter today = new ContactAdapter(this::openContact, this::logTalk, this::openChannel);
+        today = new ContactAdapter(this::openContact, this::logTalk, this::openChannel);
         RecyclerView list = view.findViewById(R.id.today_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(today);
@@ -144,6 +145,11 @@ public class HomeFragment extends Fragment {
         }
     }
 
+    /** A failed quick check: rebind so its button is active again. */
+    private void refreshRows() {
+        if (today != null) today.notifyDataSetChanged();
+    }
+
     private void logTalk(ContactListItem item) {
         TalkLogger.log(
                 this,
@@ -153,7 +159,8 @@ public class HomeFragment extends Fragment {
                 item.getName(),
                 null,
                 null,
-                null);
+                null,
+                this::refreshRows);
     }
 
     private void renderStatusCounts(StatusCounts counts) {

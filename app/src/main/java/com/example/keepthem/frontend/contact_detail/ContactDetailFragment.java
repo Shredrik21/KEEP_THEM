@@ -268,7 +268,7 @@ public class ContactDetailFragment extends Fragment {
         LinearLayout list = view.findViewById(R.id.detail_history_list);
         list.removeAllViews();
         if (history == null || history.isEmpty()) {
-            list.addView(row(getString(R.string.detail_no_history)));
+            list.addView(row(getString(R.string.history_start)));
             shownHistory = List.of();
             return;
         }
@@ -281,6 +281,8 @@ public class ContactDetailFragment extends Fragment {
     }
 
     private void logInteraction(View view) {
+        View button = view.findViewById(R.id.detail_log_button);
+        button.setEnabled(false);
         ((StatusRingView) view.findViewById(R.id.detail_avatar)).warmUp();
         EditText comment = view.findViewById(R.id.detail_comment_field);
         TalkLogger.log(
@@ -291,7 +293,11 @@ public class ContactDetailFragment extends Fragment {
                 contactName(),
                 null,
                 comment.getText().toString(),
-                () -> comment.setText(""));
+                () -> {
+                    comment.setText("");
+                    button.setEnabled(true);
+                },
+                () -> button.setEnabled(true));
     }
 
     private long previousLast() {
@@ -334,7 +340,8 @@ public class ContactDetailFragment extends Fragment {
     }
 
     private void logWith(ChannelType channel) {
-        TalkLogger.log(this, null, contactId, previousLast(), contactName(), channel, null, null);
+        TalkLogger.log(
+                this, null, contactId, previousLast(), contactName(), channel, null, null, null);
     }
 
     private void startEditing(View view, Note note) {

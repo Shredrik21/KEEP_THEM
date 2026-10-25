@@ -42,6 +42,7 @@ import java.util.Map;
 /** Add-contact bottom sheet over the blurred home screen (phase 12, ADR-22). */
 public class AddContactFragment extends BottomSheetDialogFragment
         implements CreateContactUseCase.Listener {
+    private static final long DAY_MS = 24L * 60L * 60L * 1000L;
 
     private static final String STATE_HANDLES = "handles";
     private static final String STATE_NOTES = "notes";
@@ -154,9 +155,21 @@ public class AddContactFragment extends BottomSheetDialogFragment
                 .execute(
                         name,
                         selectedDaysText(),
+                        lastTalkAt(),
                         new EnumMap<>(handles),
                         List.copyOf(noteTitles),
                         this);
+    }
+
+    /** "Когда общались?": today, a week or a month ago, or "Не помню" (countdown from today). */
+    private long lastTalkAt() {
+        ChipGroup group = requireView().findViewById(R.id.last_talk_chip_group);
+        long now = System.currentTimeMillis();
+        int checked = group.getCheckedChipId();
+        if (checked == R.id.last_talk_week) return now - 7 * DAY_MS;
+        if (checked == R.id.last_talk_month) return now - 30 * DAY_MS;
+        if (checked == R.id.last_talk_unknown) return CreateContactUseCase.LAST_TALK_UNKNOWN;
+        return now;
     }
 
     private void restore(Bundle state) {

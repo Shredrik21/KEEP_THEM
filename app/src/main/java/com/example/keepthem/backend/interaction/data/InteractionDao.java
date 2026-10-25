@@ -32,8 +32,15 @@ public interface InteractionDao {
     @Query("DELETE FROM interactions WHERE id = :id")
     void deleteInteraction(UUID id);
 
-    @Query("UPDATE contacts SET last_interaction = :timestamp WHERE id = :contactId")
-    void setLastInteraction(UUID contactId, long timestamp);
+    /**
+     * Puts last_interaction back to the newer of the value before the undone talk and the newest
+     * remaining talk, so an undo never hides a talk logged after it.
+     */
+    @Query(
+            "UPDATE contacts SET last_interaction = MAX(:previous, COALESCE("
+                    + "(SELECT MAX(timestamp) FROM interactions WHERE contact_id = :contactId), 0))"
+                    + " WHERE id = :contactId")
+    void restoreLastInteraction(UUID contactId, long previous);
 
     /**
      * Undo of {@link #recordInteraction}: deletes it and puts back the last_interaction the
@@ -42,7 +49,7 @@ public interface InteractionDao {
     @Transaction
     default void undoInteraction(UUID id, UUID contactId, long previousLastInteraction) {
         deleteInteraction(id);
-        setLastInteraction(contactId, previousLastInteraction);
+        restoreLastInteraction(contactId, previousLastInteraction);
     }
 
     /** Inserts the interaction and updates the contact's last_interaction cache atomically. */

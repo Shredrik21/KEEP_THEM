@@ -94,16 +94,13 @@ public final class StatusCopy {
                 return context.getString(
                         R.string.contact_sub_with_channel,
                         context.getString(verb(lastChannel)),
-                        RuPlurals.format(context, R.array.days_silence, days));
+                        RuPlurals.format(context, R.array.days_count, days));
         }
     }
 
-    /** Colour of the row line: status colour for CHILLY / COLD, secondary text otherwise. */
+    /** Colour of the row line: always secondary text; the status colour lives in the ring only. */
     @ColorInt
     public static int lineColor(Context context, ConnectionStatus status) {
-        if (status == ConnectionStatus.CHILLY || status == ConnectionStatus.COLD) {
-            return ContactTexts.textColor(context, status);
-        }
         return ContextCompat.getColor(context, R.color.secondary_text);
     }
 }

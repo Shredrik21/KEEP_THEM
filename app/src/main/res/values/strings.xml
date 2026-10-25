@@ -195,4 +195,17 @@
     <string name="three_saved">Готово: начни с них</string>
     <string name="three_failed">Не удалось добавить: %1$s</string>
     <string name="today_pick">Выбрать троих из контактов</string>
+
+    <!-- Iteration D, P1 -->
+    <string name="add_contact_last_talk_label">Когда общались?</string>
+    <string name="add_contact_last_talk_today">Сегодня</string>
+    <string name="add_contact_last_talk_week">Неделю назад</string>
+    <string name="add_contact_last_talk_month">Месяц назад</string>
+    <string name="add_contact_last_talk_unknown">Не помню</string>
+    <string name="history_start">Начало отсчёта</string>
+    <string-array name="days_count">
+        <item>%1$d день</item>
+        <item>%1$d дня</item>
+        <item>%1$d дней</item>
+    </string-array>
 </resources>

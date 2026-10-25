@@ -140,6 +140,9 @@ public class ThreeClosestSheet extends BottomSheetDialogFragment {
             useCase.execute(
                     name,
                     days,
+                    CreateContactUseCase.LAST_TALK_UNKNOWN,
+                    java.util.Map.of(),
+                    List.of(),
                     new CreateContactUseCase.Listener() {
                         @Override
                         public void onCreated() {
@@ -152,6 +155,9 @@ public class ThreeClosestSheet extends BottomSheetDialogFragment {
                             finish(content, --left[0], failed);
                         }
                     });
+        }
+        if (requireActivity() instanceof MainActivity) {
+            ((MainActivity) requireActivity()).askNotificationsOnce();
         }
         dismiss();
     }

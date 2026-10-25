@@ -46,6 +46,8 @@ public class ContactsFragment extends Fragment {
     private final SectionHeaderAdapter okHeader =
             new SectionHeaderAdapter(R.string.contacts_section_ok);
     private List<ContactListItem> allItems = Collections.emptyList();
+    private ContactAdapter waiting;
+    private ContactAdapter ok;
     @Nullable private ConnectionStatus filter;
 
     public ContactsFragment() {
@@ -56,8 +58,8 @@ public class ContactsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        ContactAdapter waiting = new ContactAdapter(this::openContact, this::logTalk, this::openChannel);
-        ContactAdapter ok = new ContactAdapter(this::openContact, this::logTalk, this::openChannel);
+        waiting = new ContactAdapter(this::openContact, this::logTalk, this::openChannel);
+        ok = new ContactAdapter(this::openContact, this::logTalk, this::openChannel);
         RecyclerView recyclerView = view.findViewById(R.id.contacts_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerView.setAdapter(new ConcatAdapter(waitingHeader, waiting, okHeader, ok));
@@ -160,6 +162,12 @@ public class ContactsFragment extends Fragment {
         }
     }
 
+    /** A failed quick check: rebind so its button is active again. */
+    private void refreshRows() {
+        if (waiting != null) waiting.notifyDataSetChanged();
+        if (ok != null) ok.notifyDataSetChanged();
+    }
+
     private void logTalk(ContactListItem item) {
         View fab = requireView().findViewById(R.id.contacts_add_contact_button);
         TalkLogger.log(
@@ -170,7 +178,8 @@ public class ContactsFragment extends Fragment {
                 item.getName(),
                 null,
                 null,
-                null);
+                null,
+                this::refreshRows);
     }
 
     /** Selects the filter chip of a status (null = all); used by the statistics page. */

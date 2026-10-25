@@ -1,5 +1,9 @@
 package com.example.keepthem.di;
 
+import com.example.keepthem.backend.interaction.domain.Interaction;
+import com.example.keepthem.backend.interaction.data.InteractionMapper;
+import com.example.keepthem.backend.contact.domain.Contact;
+import com.example.keepthem.backend.contact.data.ContactMapper;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 
@@ -87,7 +91,7 @@ public final class AppContainer {
     }
 
     public CreateContactUseCase createContactUseCase() {
-        return new CreateContactUseCase(contactRepository, clock, this::writeContactExtras);
+        return new CreateContactUseCase(this::createContactAtomically, clock);
     }
 
     public LogInteractionUseCase logInteractionUseCase() {
@@ -155,6 +159,33 @@ public final class AppContainer {
                         clock);
             }
         };
+    }
+
+    /** Contact, its first talk (if any), channels and notes in one transaction. */
+    private void createContactAtomically(
+            Contact contact,
+            Interaction firstTalk,
+            List<ContactChannel> channels,
+            List<Note> notes,
+            ContactRepository.CallbackWrite callback) {
+        writer.run(
+                () ->
+                        database.runInTransaction(
+                                () -> {
+                                    database.contactDao().insertContact(ContactMapper.toEntity(contact));
+                                    if (firstTalk != null) {
+                                        database.interactionDao()
+                                                .insertInteraction(InteractionMapper.toEntity(firstTalk));
+                                    }
+                                    for (ContactChannel channel : channels) {
+                                        database.contactChannelDao()
+                                                .insertChannel(ContactChannelMapper.toEntity(channel));
+                                    }
+                                    for (Note note : notes) {
+                                        database.noteDao().insertNote(NoteMapper.toEntity(note));
+                                    }
+                                }),
+                callback);
     }
 
     /** Channels and notes from the add form, in one transaction after the contact is saved. */

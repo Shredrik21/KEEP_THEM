@@ -34,7 +34,8 @@ public final class TalkLogger {
             String name,
             @Nullable ChannelType channel,
             @Nullable String comment,
-            @Nullable OnLogged onLogged) {
+            @Nullable OnLogged onLogged,
+            @Nullable Runnable onFailed) {
         LogInteractionUseCase useCase =
                 AppContainer.from(fragment.requireContext()).logInteractionUseCase();
         Interaction[] saved = new Interaction[1];
@@ -63,6 +64,7 @@ public final class TalkLogger {
 
                             @Override
                             public void onFailed(String error) {
+                                if (onFailed != null) onFailed.run();
                                 View root = fragment.getView();
                                 if (root != null) Feedback.error(root, error);
                             }

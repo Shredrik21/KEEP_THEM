@@ -150,6 +150,47 @@
 
         <TextView
             style="@style/SheetLabel"
+            android:text="@string/add_contact_last_talk_label" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/last_talk_chip_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/last_talk_today"
+                style="@style/SheetChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/add_contact_last_talk_today" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/last_talk_week"
+                style="@style/SheetChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/add_contact_last_talk_week" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/last_talk_month"
+                style="@style/SheetChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/add_contact_last_talk_month" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/last_talk_unknown"
+                style="@style/SheetChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/add_contact_last_talk_unknown" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView
+            style="@style/SheetLabel"
             android:text="@string/add_contact_channels_label" />
 
         <com.google.android.material.chip.ChipGroup
