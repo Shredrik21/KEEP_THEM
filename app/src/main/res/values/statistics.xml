@@ -5,7 +5,7 @@
     <string name="stats_empty">Добавь контакты, и здесь появится картина твоих связей</string>
     <string name="stats_legend_row">%1$d · %2$d%%</string>
     <string name="stats_activity_title">Активность</string>
-    <string name="stats_week_label">касаний за 7 дней</string>
+    <string name="stats_week_label">разговоров за 7 дней</string>
     <string name="stats_month_label">за 30 дней</string>
     <string name="stats_weeks_caption">по неделям, последние 8 недель</string>
     <string name="stats_channels_title">Каналы за 30 дней</string>
@@ -14,11 +14,11 @@
     <string name="stats_channel_vk">VK</string>
     <string name="stats_channel_meet">Встреча</string>
     <string name="stats_channel_none_hint">Ещё отметок без канала: %1$d. Открывай Telegram или звонок с экрана контакта, и канал запишется сам</string>
-    <string name="stats_channels_hint">Пока непонятно, где вы общаетесь. Открывай Telegram, VK или звонок прямо с экрана контакта, и здесь появится картина</string>
-    <string name="stats_no_channels">За месяц касаний не было</string>
+    <string name="stats_channels_hint">Пока непонятно, где ты общаешься. Открывай Telegram, VK или звонок прямо с экрана контакта, и здесь появится картина</string>
+    <string name="stats_no_channels">За месяц разговоров не было</string>
     <string name="stats_cooling_title">Скоро остынут</string>
     <string name="stats_cooling_row">написать в ближайшие %1$d дн.</string>
-    <string name="stats_nobody_cooling">В ближайшие 3 дня никто не остынет</string>
+    <string name="stats_nobody_cooling">Сейчас никто не остывает</string>
     <string name="stats_missing_row">на %1$d дн. дольше обычного</string>
 
     <style name="StatsCard">

@@ -8,7 +8,9 @@ public final class ReminderSettings {
 
     private static final String FILE = "reminders";
     private static final String KEY_ENABLED = "enabled";
-    private static final String KEY_PERIOD_HOURS = "period_hours";
+    private static final String KEY_REMINDER_MINUTES = "reminder_minutes";
+    /** 19:00, minutes after midnight. */
+    public static final int DEFAULT_REMINDER_MINUTES = 19 * 60;
     private static final String KEY_LAST_CHECK = "last_check";
 
     private final SharedPreferences prefs;
@@ -30,12 +32,13 @@ public final class ReminderSettings {
         prefs.edit().putBoolean(KEY_ENABLED, enabled).apply();
     }
 
-    public long getPeriodHours() {
-        return prefs.getLong(KEY_PERIOD_HOURS, ReminderScheduler.DEFAULT_PERIOD_HOURS);
+    /** Time of the daily reminder, minutes after midnight. */
+    public int getReminderMinutes() {
+        return prefs.getInt(KEY_REMINDER_MINUTES, DEFAULT_REMINDER_MINUTES);
     }
 
-    public void setPeriodHours(long hours) {
-        prefs.edit().putLong(KEY_PERIOD_HOURS, hours).apply();
+    public void setReminderMinutes(int minutes) {
+        prefs.edit().putInt(KEY_REMINDER_MINUTES, minutes).apply();
     }
 
     /** 0 before the first check. */

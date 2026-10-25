@@ -57,18 +57,30 @@ public class StatisticsTest {
     }
 
     @Test
-    public void coolingSoonSortedByDaysLeft() {
+    public void coolingSoonListsWarmContactsByDaysLeft() {
         List<Contact> contacts =
                 List.of(
-                        Contact.create("Three", 10, NOW - 7 * DAY),
-                        Contact.create("One", 10, NOW - 9 * DAY),
-                        Contact.create("Far", 10, NOW - DAY));
+                        Contact.create("Seven", 10, NOW - 3 * DAY),
+                        Contact.create("Five", 10, NOW - 5 * DAY),
+                        Contact.create("Chilly", 10, NOW - 7 * DAY),
+                        Contact.create("Hot", 10, NOW - DAY));
 
         Statistics stats = Statistics.of(contacts, null, NOW);
 
         assertEquals(2, stats.coolingSoon.size());
-        assertEquals("One", stats.coolingSoon.get(0).name);
-        assertEquals(1, stats.coolingSoon.get(0).days);
+        assertEquals("Five", stats.coolingSoon.get(0).name);
+        assertEquals(5, stats.coolingSoon.get(0).days);
+        assertEquals("Seven", stats.coolingSoon.get(1).name);
+    }
+
+    @Test
+    public void percentagesAlwaysAddUpTo100() {
+        int[] thirds = Statistics.percentages(new int[] {1, 1, 1});
+        assertEquals(100, thirds[0] + thirds[1] + thirds[2]);
+        int[] split = Statistics.percentages(new int[] {2, 1});
+        assertEquals(67, split[0]);
+        assertEquals(33, split[1]);
+        assertEquals(0, Statistics.percentages(new int[] {0, 0})[0]);
     }
 
     @Test

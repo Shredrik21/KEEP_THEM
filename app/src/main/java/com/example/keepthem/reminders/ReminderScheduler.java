@@ -11,21 +11,27 @@ import androidx.work.WorkManager;
 
 import com.example.keepthem.backend.note.domain.Note;
 
+import java.util.Calendar;
+import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
-/** Enqueues WorkManager jobs: the periodic cooling check and one job per note reminder. */
+/** Enqueues WorkManager jobs: the daily cooling check and one job per note reminder. */
 public final class ReminderScheduler {
 
     static final String PERIODIC_WORK = "cooling-check";
     static final String NOTE_WORK_PREFIX = "note-";
-    public static final long DEFAULT_PERIOD_HOURS = 12;
 
     private ReminderScheduler() {}
 
-    /** Idempotent; {@code replace} is used when the user changes the period in settings. */
-    public static void schedulePeriodic(Context context, long periodHours, boolean replace) {
+    /**
+     * One cooling check a day at {@code minutesOfDay} (no quiet hours: there is one reminder).
+     * Idempotent; {@code replace} is used when the user changes the time in settings.
+     */
+    public static void scheduleDaily(Context context, int minutesOfDay, boolean replace) {
+        long delay = delayUntilDaily(minutesOfDay, System.currentTimeMillis(), TimeZone.getDefault());
         PeriodicWorkRequest request =
-                new PeriodicWorkRequest.Builder(CoolingCheckWorker.class, periodHours, TimeUnit.HOURS)
+                new PeriodicWorkRequest.Builder(CoolingCheckWorker.class, 1, TimeUnit.DAYS)
+                        .setInitialDelay(delay, TimeUnit.MILLISECONDS)
                         .build();
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 PERIODIC_WORK,
@@ -59,6 +65,18 @@ public final class ReminderScheduler {
 
     public static void cancelNote(Context context, String noteId) {
         WorkManager.getInstance(context).cancelUniqueWork(NOTE_WORK_PREFIX + noteId);
+    }
+
+    /** Milliseconds from {@code now} to the next {@code minutesOfDay} in {@code zone}. */
+    static long delayUntilDaily(int minutesOfDay, long now, TimeZone zone) {
+        Calendar next = Calendar.getInstance(zone);
+        next.setTimeInMillis(now);
+        next.set(Calendar.HOUR_OF_DAY, minutesOfDay / 60);
+        next.set(Calendar.MINUTE, minutesOfDay % 60);
+        next.set(Calendar.SECOND, 0);
+        next.set(Calendar.MILLISECOND, 0);
+        if (next.getTimeInMillis() <= now) next.add(Calendar.DAY_OF_YEAR, 1);
+        return next.getTimeInMillis() - now;
     }
 
     /** Milliseconds until {@code target}; -1 when there is no reminder or it is in the past. */

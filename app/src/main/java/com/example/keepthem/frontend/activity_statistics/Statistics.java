@@ -35,8 +35,6 @@ public final class Statistics {
     public static final int LIST_LIMIT = 5;
     public static final int WEEKS = 8;
 
-    /** A contact that is not cold yet but has this many days left or fewer is "cooling soon". */
-    public static final int COOLING_SOON_DAYS = 3;
 
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final long WEEK_MS = 7 * DAY_MS;
@@ -93,7 +91,7 @@ public final class Statistics {
             long left = contact.getThresholdDays() * DAY_MS - (now - contact.getLastInteraction());
             if (left <= 0) {
                 b.missing.add(new ContactDays(contact.getId(), contact.getName(), -left / DAY_MS));
-            } else if (left <= COOLING_SOON_DAYS * DAY_MS) {
+            } else if (contact.getConnectionStatus(now) == ConnectionStatus.WARM) {
                 b.coolingSoon.add(new ContactDays(contact.getId(), contact.getName(), (left + DAY_MS - 1) / DAY_MS));
             }
         }
@@ -119,6 +117,33 @@ public final class Statistics {
                 b.weekly.set(index, b.weekly.get(index) + 1);
             }
         }
+    }
+
+    /**
+     * Whole percentages of {@code counts} that add up to exactly 100 (largest remainder); all zeros
+     * when the total is 0.
+     */
+    public static int[] percentages(int[] counts) {
+        int total = 0;
+        for (int count : counts) total += count;
+        int[] result = new int[counts.length];
+        if (total == 0) return result;
+        double[] remainders = new double[counts.length];
+        int assigned = 0;
+        for (int i = 0; i < counts.length; i++) {
+            double exact = counts[i] * 100d / total;
+            result[i] = (int) Math.floor(exact);
+            remainders[i] = exact - result[i];
+            assigned += result[i];
+        }
+        while (assigned < 100) {
+            int best = 0;
+            for (int i = 1; i < counts.length; i++) if (remainders[i] > remainders[best]) best = i;
+            result[best]++;
+            remainders[best] = -1;
+            assigned++;
+        }
+        return result;
     }
 
     private static List<ContactDays> top(List<ContactDays> sorted) {

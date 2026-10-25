@@ -2,10 +2,8 @@ package com.example.keepthem.frontend.activity_statistics;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -25,7 +23,6 @@ public class WeeklyBarsView extends View {
     private static final float GAP_DP = 8f;
     private static final float MIN_BAR_DP = 4f;
     private static final float LABEL_SP = 12f;
-    private static final int PAST_ALPHA = 150;
 
     private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -63,7 +60,7 @@ public class WeeklyBarsView extends View {
             float height = Math.max(MIN_BAR_DP * density, chartHeight * value / max);
             float left = i * (barWidth + gap);
             rect.set(left, getHeight() - height, left + barWidth, getHeight());
-            paintBar(i == n - 1, value == 0);
+            paintBar(n - 1 - i, value == 0);
             canvas.drawRoundRect(rect, radius, radius, barPaint);
             if (value > 0) {
                 canvas.drawText(
@@ -72,24 +69,16 @@ public class WeeklyBarsView extends View {
         }
     }
 
-    private void paintBar(boolean current, boolean empty) {
+    /** Bars take the status scale by age: this week hot_orange, last week neon_pink, then cooler. */
+    private void paintBar(int weeksAgo, boolean empty) {
         barPaint.setShader(null);
         barPaint.setAlpha(255);
-        if (empty) {
-            barPaint.setColor(ContextCompat.getColor(getContext(), R.color.inactive_gray));
-        } else if (current) {
-            barPaint.setShader(
-                    new LinearGradient(
-                            0,
-                            rect.bottom,
-                            0,
-                            rect.top,
-                            ContextCompat.getColor(getContext(), R.color.hot_orange),
-                            ContextCompat.getColor(getContext(), R.color.neon_pink),
-                            Shader.TileMode.CLAMP));
-        } else {
-            barPaint.setColor(ContextCompat.getColor(getContext(), R.color.brand_violet));
-            barPaint.setAlpha(PAST_ALPHA);
-        }
+        int color;
+        if (empty) color = R.color.inactive_gray;
+        else if (weeksAgo == 0) color = R.color.hot_orange;
+        else if (weeksAgo == 1) color = R.color.neon_pink;
+        else if (weeksAgo <= 3) color = R.color.brand_violet;
+        else color = R.color.cold_blue;
+        barPaint.setColor(ContextCompat.getColor(getContext(), color));
     }
 }

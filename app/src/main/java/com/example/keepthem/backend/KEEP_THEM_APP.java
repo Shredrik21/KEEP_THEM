@@ -17,7 +17,7 @@ public class KEEP_THEM_APP extends Application {
         ReminderNotifier.createChannel(this);
         ReminderSettings settings = ReminderSettings.of(this);
         if (settings.isEnabled()) {
-            ReminderScheduler.schedulePeriodic(this, settings.getPeriodHours(), false);
+            ReminderScheduler.scheduleDaily(this, settings.getReminderMinutes(), false);
         }
     }
 

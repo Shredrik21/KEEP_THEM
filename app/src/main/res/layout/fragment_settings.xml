@@ -67,47 +67,21 @@
                 app:trackTint="@color/settings_switch_track" />
 
             <TextView
+                android:id="@+id/settings_reminder_time"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:textColor="@color/brand_blue"
+                android:textSize="15sp" />
+
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/settings_reminder_period_title"
+                android:text="@string/settings_reminder_hint"
                 android:textColor="@color/secondary_text"
                 android:textSize="13sp" />
-
-            <RadioGroup
-                android:id="@+id/settings_reminder_period"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/settings_period_6"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:buttonTint="@color/brand_blue"
-                    android:text="@string/settings_period_6"
-                    android:textColor="@color/primary_text" />
-
-                <RadioButton
-                    android:id="@+id/settings_period_12"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:buttonTint="@color/brand_blue"
-                    android:text="@string/settings_period_12"
-                    android:textColor="@color/primary_text" />
-
-                <RadioButton
-                    android:id="@+id/settings_period_24"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:buttonTint="@color/brand_blue"
-                    android:text="@string/settings_period_24"
-                    android:textColor="@color/primary_text" />
-            </RadioGroup>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

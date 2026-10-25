@@ -35,7 +35,7 @@ public final class ContactTexts {
     public static String daysAgo(Context context, long days) {
         if (days <= 0) return context.getString(R.string.time_today);
         if (days == 1) return context.getString(R.string.time_yesterday);
-        return context.getString(R.string.time_days_ago, (int) days);
+        return context.getResources().getQuantityString(R.plurals.days_ago, (int) days, (int) days);
     }
 
     /** Text colour for a status: the scale colour, CHILLY lightened for contrast on dark. */

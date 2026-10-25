@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- First page "Сегодня": logo, greeting, status counters and up to three people who wait to hear
      from you, each with the one-tap "we talked" check. The page tabs replace the old menu buttons. -->
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/home"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/background"
+    android:fillViewport="true">
+
+<androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:id="@+id/logo_container"
@@ -94,7 +99,7 @@
             <TextView
                 android:id="@+id/today_all_contacts"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:text="@string/today_all_contacts"
@@ -161,10 +166,13 @@
         android:id="@+id/cute_motto_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
         android:layout_marginBottom="60dp"
         android:gravity="center"
         android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/today_content"
+        app:layout_constraintVertical_bias="1">
 
         <View
             android:id="@+id/motto_line_left"
@@ -196,3 +204,4 @@
             android:background="@drawable/motto_line_right" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

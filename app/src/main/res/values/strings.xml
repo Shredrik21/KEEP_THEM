@@ -90,10 +90,6 @@
     <string name="settings_limit_error">Лимит — целое число от 1</string>
     <string name="settings_saved">Сохранено</string>
     <string name="settings_reminders_enabled">Уведомления включены</string>
-    <string name="settings_reminder_period_title">Проверять, кто остывает:</string>
-    <string name="settings_period_6">6 ч</string>
-    <string name="settings_period_12">12 ч</string>
-    <string name="settings_period_24">24 ч</string>
     <string name="welcome_empty">Добавь первого человека, с кем хочешь быть на связи</string>
         <string name="welcome_waiting">Ждут весточки: %1$d. Самое время написать!</string>
     <string name="welcome_all_good_morning">Доброе утро! Со всеми на связи</string>
@@ -113,13 +109,23 @@
     <string name="contact_sub_with_channel">%1$s · %2$s</string>
     <string name="time_today">сегодня</string>
     <string name="time_yesterday">вчера</string>
-    <string name="time_days_ago">%1$d дн. назад</string>
+    <plurals name="days_ago">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
     <string name="detail_mood_hot">Недавно общались, всё хорошо</string>
     <string name="detail_mood_warm">Хороший момент написать на днях</string>
     <string name="detail_mood_chilly">Пора напомнить о себе</string>
     <string name="detail_mood_cold">Давно не общались, самое время</string>
     <string name="detail_talked_ago">общались %1$s</string>
-    <string name="detail_limit">лимит — раз в %1$d дн.</string>
+    <plurals name="detail_limit">
+        <item quantity="one">ритм: раз в %1$d день</item>
+        <item quantity="few">ритм: раз в %1$d дня</item>
+        <item quantity="many">ритм: раз в %1$d дней</item>
+        <item quantity="other">ритм: раз в %1$d дня</item>
+    </plurals>
     <string name="detail_from_notes">Из твоих заметок</string>
     <string name="detail_notes_add">+ добавить</string>
     <string name="detail_back">Назад</string>
@@ -133,7 +139,7 @@
     <string name="today_all_contacts">Все контакты</string>
     <string name="today_empty">Сегодня никто не ждёт: со всеми на связи</string>
     <string name="feedback_undo">Отменить</string>
-    <string name="feedback_talked">Отметили: пообщались с %1$s</string>
+    <string name="feedback_talked">Отмечено: %1$s</string>
     <string name="feedback_undone">Отметку отменили</string>
     <string name="detail_channel_add">+ %1$s</string>
     <string name="detail_channel_added">Канал добавлен</string>
@@ -175,4 +181,11 @@
     <string name="channel_sheet_title">Добавить канал</string>
     <string name="channel_handle_empty">Впиши номер или ник</string>
     <string name="contact_open_channel">Открыть %1$s</string>
+
+    <!-- Iteration C, P2 -->
+    <string name="settings_reminder_time">Напоминать в %1$s</string>
+    <string name="settings_reminder_time_title">Во сколько напоминать</string>
+    <string name="settings_reminder_hint">Одно напоминание в день: кто заждался</string>
+    <string name="detail_field_name">Имя</string>
+    <string name="detail_field_limit">Ритм, дней</string>
 </resources>

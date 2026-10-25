@@ -171,7 +171,7 @@ public class ContactDetailFragment extends Fragment {
                                 R.string.detail_talked_ago,
                                 ContactTexts.daysAgo(requireContext(), daysSince)));
         ((TextView) view.findViewById(R.id.detail_limit))
-                .setText(getString(R.string.detail_limit, threshold));
+                .setText(getResources().getQuantityString(R.plurals.detail_limit, threshold, threshold));
         if (first) {
             ((EditText) view.findViewById(R.id.detail_name_field)).setText(contact.getName());
             ((EditText) view.findViewById(R.id.detail_threshold_field))

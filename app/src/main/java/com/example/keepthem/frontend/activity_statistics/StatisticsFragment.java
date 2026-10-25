@@ -104,7 +104,7 @@ public class StatisticsFragment extends Fragment {
                     row(
                             getString(StatusCopy.label(status)),
                             getString(R.string.stats_legend_row, count, percent),
-                            0);
+                            R.color.primary_text);
             Drawable dot =
                     ContextCompat.getDrawable(requireContext(), R.drawable.statistics_dot).mutate();
             dot.setTint(
@@ -131,16 +131,21 @@ public class StatisticsFragment extends Fragment {
             container.addView(caption(getString(R.string.stats_channels_hint)));
             return;
         }
-        for (ChannelType channel : ChannelType.values()) {
-            Integer count = stats.byChannelLastMonth.get(channel);
-            if (count == null) continue;
+        ChannelType[] types = ChannelType.values();
+        int[] counts = new int[types.length];
+        for (int i = 0; i < types.length; i++) {
+            Integer count = stats.byChannelLastMonth.get(types[i]);
+            counts[i] = count == null ? 0 : count;
+        }
+        int[] shares = Statistics.percentages(counts);
+        for (int i = 0; i < types.length; i++) {
+            if (counts[i] == 0) continue;
             container.addView(
                     line(
                             row(
-                                    getString(channelLabel(channel)),
-                                    getString(
-                                            R.string.stats_legend_row, count, count * 100 / total),
-                                    0)));
+                                    getString(channelLabel(types[i])),
+                                    getString(R.string.stats_legend_row, counts[i], shares[i]),
+                                    R.color.primary_text)));
         }
         if (stats.noChannelLastMonth > 0) {
             container.addView(
