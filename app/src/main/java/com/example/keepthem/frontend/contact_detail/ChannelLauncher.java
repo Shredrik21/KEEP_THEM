@@ -10,13 +10,13 @@ import com.example.keepthem.backend.channel.ChannelLinks;
 import com.example.keepthem.backend.channel.domain.ContactChannel;
 
 /** Opens a channel app; returns false when nothing could be opened. */
-final class ChannelLauncher {
+public final class ChannelLauncher {
 
     private static final String LOG_TAG = ChannelLauncher.class.getSimpleName();
 
     private ChannelLauncher() {}
 
-    static boolean open(Context context, ContactChannel channel) {
+    public static boolean open(Context context, ContactChannel channel) {
         String primary = ChannelLinks.primary(channel.getType(), channel.getHandle());
         if (primary == null) return false;
         String action = ChannelLinks.isDial(channel.getType()) ? Intent.ACTION_DIAL : Intent.ACTION_VIEW;

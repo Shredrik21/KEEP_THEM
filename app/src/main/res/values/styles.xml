@@ -146,4 +146,19 @@
         <item name="android:textColor">@color/primary_text</item>
         <item name="android:textSize">12sp</item>
     </style>
+
+    <!-- Option row of the "+ канал" sheet: monochrome icon and label, 52dp. -->
+    <style name="ChannelOption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/outlined_card_background</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:drawablePadding">14dp</item>
+        <item name="android:drawableTint">@color/primary_text</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:textColor">@color/primary_text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
 </resources>

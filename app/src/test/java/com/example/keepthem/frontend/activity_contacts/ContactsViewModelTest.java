@@ -8,6 +8,7 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.keepthem.backend.channel.domain.ChannelType;
+import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.interaction.domain.Interaction;
@@ -177,5 +178,25 @@ public class ContactsViewModelTest {
         assertEquals(NOW, anna.getLastInteraction());
         assertEquals(false, boris.isTalkedToday());
         assertEquals(NOW - 3 * DAY_MS, boris.getLastInteraction());
+    }
+
+    @Test
+    public void quickChannel_prefersLastUsedTypeAndSkipsMeetings() {
+        UUID id = UUID.randomUUID();
+        ContactChannel meet = ContactChannel.create(id, ChannelType.MEET, "кофе");
+        ContactChannel call = ContactChannel.create(id, ChannelType.CALL, "+7900");
+        ContactChannel vk = ContactChannel.create(id, ChannelType.VK, "durov");
+
+        assertEquals(vk, ContactsViewModel.quickChannel(List.of(meet, call, vk), ChannelType.VK));
+        assertEquals(call, ContactsViewModel.quickChannel(List.of(meet, call, vk), null));
+        assertEquals(null, ContactsViewModel.quickChannel(List.of(meet), ChannelType.MEET));
+        assertEquals(null, ContactsViewModel.quickChannel(null, ChannelType.VK));
+    }
+
+    @Test
+    public void contacts_carrySilenceBeyondTheLimit() {
+        contacts.setValue(List.of(Contact.create("Anna", 10, NOW - 15 * DAY_MS)));
+
+        assertEquals(1.5, last().get(0).getSilence(), 1e-9);
     }
 }

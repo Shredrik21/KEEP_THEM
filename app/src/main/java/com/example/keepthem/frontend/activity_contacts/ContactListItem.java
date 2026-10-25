@@ -3,6 +3,7 @@ package com.example.keepthem.frontend.activity_contacts;
 import androidx.annotation.Nullable;
 
 import com.example.keepthem.backend.channel.domain.ChannelType;
+import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 
 import java.util.Objects;
@@ -22,9 +23,11 @@ public final class ContactListItem {
     @Nullable private final ChannelType lastChannel;
     private final long lastInteraction;
     private final boolean talkedToday;
+    private final double silence;
+    @Nullable private final ContactChannel quickChannel;
 
     public ContactListItem(UUID id, String name, ConnectionStatus status, long daysLeft) {
-        this(id, name, status, daysLeft, 0, 0, null, 0L, false);
+        this(id, name, status, daysLeft, 0, 0, null, 0L, false, 0d, null);
     }
 
     public ContactListItem(
@@ -36,7 +39,9 @@ public final class ContactListItem {
             long daysSince,
             @Nullable ChannelType lastChannel,
             long lastInteraction,
-            boolean talkedToday) {
+            boolean talkedToday,
+            double silence,
+            @Nullable ContactChannel quickChannel) {
         this.id = id;
         this.name = name;
         this.status = status;
@@ -46,6 +51,8 @@ public final class ContactListItem {
         this.lastChannel = lastChannel;
         this.lastInteraction = lastInteraction;
         this.talkedToday = talkedToday;
+        this.silence = silence;
+        this.quickChannel = quickChannel;
     }
 
     public UUID getId() {
@@ -90,6 +97,17 @@ public final class ContactListItem {
         return talkedToday;
     }
 
+    /** Days since the last talk divided by the limit; 1 or more means the limit has passed. */
+    public double getSilence() {
+        return silence;
+    }
+
+    /** Channel the row's button opens: the one used last, else the first saved; null if none. */
+    @Nullable
+    public ContactChannel getQuickChannel() {
+        return quickChannel;
+    }
+
     /** CHILLY and COLD contacts go to the "waiting to hear from you" section. */
     public boolean isWaiting() {
         return status == ConnectionStatus.CHILLY || status == ConnectionStatus.COLD;
@@ -107,7 +125,14 @@ public final class ContactListItem {
                 && daysSince == other.daysSince
                 && lastChannel == other.lastChannel
                 && lastInteraction == other.lastInteraction
-                && talkedToday == other.talkedToday;
+                && talkedToday == other.talkedToday
+                && silence == other.silence
+                && sameChannel(quickChannel, other.quickChannel);
+    }
+
+    private static boolean sameChannel(@Nullable ContactChannel a, @Nullable ContactChannel b) {
+        if (a == null || b == null) return a == b;
+        return a.getId().equals(b.getId()) && Objects.equals(a.getHandle(), b.getHandle());
     }
 
     @Override
@@ -121,6 +146,8 @@ public final class ContactListItem {
                 daysSince,
                 lastChannel,
                 lastInteraction,
-                talkedToday);
+                talkedToday,
+                silence,
+                quickChannel == null ? null : quickChannel.getId());
     }
 }

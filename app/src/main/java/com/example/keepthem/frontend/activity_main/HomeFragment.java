@@ -18,7 +18,9 @@ import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.activity_contacts.ContactAdapter;
 import com.example.keepthem.frontend.activity_contacts.ContactListItem;
 import com.example.keepthem.frontend.activity_contacts.ContactsViewModel;
+import com.example.keepthem.frontend.contact_detail.ChannelLauncher;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
+import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.frontend.helpers.GradientTextHelper;
 import com.example.keepthem.frontend.helpers.TalkLogger;
 
@@ -64,7 +66,7 @@ public class HomeFragment extends Fragment {
         WelcomeMessageHelper.setDefaultWelcomeMessage(view.findViewById(R.id.welcome_card));
         GradientTextHelper.doGradientTextForLogo(view.findViewById(R.id.logo));
 
-        ContactAdapter today = new ContactAdapter(this::openContact, this::logTalk);
+        ContactAdapter today = new ContactAdapter(this::openContact, this::logTalk, this::openChannel);
         RecyclerView list = view.findViewById(R.id.today_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(today);
@@ -127,6 +129,13 @@ public class HomeFragment extends Fragment {
                 .navigate(
                         R.id.action_pager_to_contactDetail,
                         ContactDetailFragment.args(item.getId()));
+    }
+
+    private void openChannel(ContactListItem item) {
+        if (item.getQuickChannel() == null) return;
+        if (!ChannelLauncher.open(requireContext(), item.getQuickChannel())) {
+            Feedback.error(requireView(), getString(R.string.channel_open_failed));
+        }
     }
 
     private void logTalk(ContactListItem item) {

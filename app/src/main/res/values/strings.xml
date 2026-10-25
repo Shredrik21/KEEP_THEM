@@ -95,8 +95,7 @@
     <string name="settings_period_12">12 ч</string>
     <string name="settings_period_24">24 ч</string>
     <string name="welcome_empty">Добавь первого человека, с кем хочешь быть на связи</string>
-    <string name="welcome_cold">Давно ждут весточки: %1$d. Самое время написать!</string>
-    <string name="welcome_chilly">Остывают: %1$d. Напомни о себе</string>
+        <string name="welcome_waiting">Ждут весточки: %1$d. Самое время написать!</string>
     <string name="welcome_all_good_morning">Доброе утро! Со всеми на связи</string>
     <string name="welcome_all_good">Со всеми на связи. Так держать!</string>
 
@@ -147,4 +146,33 @@
     <string name="notifications_ask_message">Напомню, когда кто-то заждётся</string>
     <string name="notifications_ask_allow">Разрешить</string>
     <string name="notifications_ask_later">Не сейчас</string>
+
+    <!-- StatusCopy: one language of a status -->
+    <string name="status_label_hot">на связи</string>
+    <string name="status_label_warm">скоро</string>
+    <string name="status_label_chilly">пора написать</string>
+    <string name="status_label_cold">давно ждут</string>
+    <plurals name="days_in">
+        <item quantity="one">через %1$d день</item>
+        <item quantity="few">через %1$d дня</item>
+        <item quantity="many">через %1$d дней</item>
+        <item quantity="other">через %1$d дня</item>
+    </plurals>
+    <plurals name="days_silence">
+        <item quantity="one">%1$d день тишины</item>
+        <item quantity="few">%1$d дня тишины</item>
+        <item quantity="many">%1$d дней тишины</item>
+        <item quantity="other">%1$d дня тишины</item>
+    </plurals>
+    <plurals name="days_word">
+        <item quantity="one">день</item>
+        <item quantity="few">дня</item>
+        <item quantity="many">дней</item>
+        <item quantity="other">дня</item>
+    </plurals>
+    <string name="detail_ring_description">%1$s: дней без связи: %2$d</string>
+    <string name="detail_add_channel">+ канал</string>
+    <string name="channel_sheet_title">Добавить канал</string>
+    <string name="channel_handle_empty">Впиши номер или ник</string>
+    <string name="contact_open_channel">Открыть %1$s</string>
 </resources>

@@ -33,10 +33,10 @@ import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.frontend.helpers.ContactTexts;
+import com.example.keepthem.frontend.helpers.StatusCopy;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.frontend.helpers.TalkLogger;
 import com.example.keepthem.frontend.helpers.StatusRingView;
-import com.example.keepthem.frontend.helpers.TemperatureScaleView;
 import com.example.keepthem.usecase.contact.UpdateContactUseCase;
 import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
@@ -58,15 +58,14 @@ public class ContactDetailFragment extends Fragment {
     private static final int REMINDER_HOUR = 10;
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final int PILL_ALPHA = 0x1F;
-    /** Channels offered as "+ add" tiles when the contact has none of them yet. */
-    private static final ChannelType[] QUICK_CHANNELS = {
-        ChannelType.CALL, ChannelType.TELEGRAM, ChannelType.VK
-    };
+
 
     private AppContainer container;
     private UUID contactId;
     private Contact contact;
     private Note editedNote;
+    private List<ContactChannel> shownChannels = List.of();
+    private List<Interaction> shownHistory = List.of();
 
     /** Channel opened from this screen; asked about when the user comes back. */
     private ChannelType pendingChannel;
@@ -152,15 +151,20 @@ public class ContactDetailFragment extends Fragment {
         boolean first = contact == null;
         contact = header.contact;
         int threshold = contact.getThresholdDays();
+        long now = System.currentTimeMillis();
+        long daysSince = Math.max(0, (now - contact.getLastInteraction()) / DAY_MS);
         StatusRingView avatar = view.findViewById(R.id.detail_avatar);
-        avatar.setName(contact.getName());
-        avatar.setStatus(header.status, header.daysLeft, threshold);
+        avatar.setSilence(
+                header.status,
+                threshold <= 0
+                        ? 0d
+                        : (now - contact.getLastInteraction()) / (double) (threshold * DAY_MS));
+        avatar.setDays(
+                daysSince,
+                getResources().getQuantityString(R.plurals.days_word, (int) daysSince),
+                getString(R.string.detail_ring_description, contact.getName(), daysSince));
         ((TextView) view.findViewById(R.id.detail_name)).setText(contact.getName());
         renderMood(view.findViewById(R.id.detail_status), header.status);
-        ((TemperatureScaleView) view.findViewById(R.id.detail_scale))
-                .setProgress(header.daysLeft, threshold);
-        long daysSince =
-                Math.max(0, (System.currentTimeMillis() - contact.getLastInteraction()) / DAY_MS);
         ((TextView) view.findViewById(R.id.detail_talked_ago))
                 .setText(
                         getString(
@@ -179,52 +183,43 @@ public class ContactDetailFragment extends Fragment {
     private void renderMood(TextView pill, ConnectionStatus status) {
         int color = ContactTexts.textColor(requireContext(), status);
         int dot = ContextCompat.getColor(requireContext(), ConnectionStatusColorHelper.of(status));
-        pill.setText(ContactTexts.mood(status));
+        pill.setText(StatusCopy.mood(status));
         pill.setTextColor(color);
         pill.setBackgroundTintList(
                 ColorStateList.valueOf(ColorUtils.setAlphaComponent(dot, PILL_ALPHA)));
         pill.setCompoundDrawableTintList(ColorStateList.valueOf(dot));
     }
 
+    /**
+     * Saved channels as tiles with the date of the last talk there ("Telegram · вчера"); one
+     * outlined "+ канал" button opens the sheet with the missing ones (verdict C, item 13).
+     */
     private void renderChannels(View view, List<ContactChannel> channels) {
+        shownChannels = channels == null ? List.of() : channels;
         LinearLayout list = view.findViewById(R.id.detail_channels_list);
         list.removeAllViews();
-        Set<ChannelType> saved = EnumSet.noneOf(ChannelType.class);
-        if (channels != null) {
-            for (ContactChannel channel : channels) {
-                TextView tile =
-                        DetailRows.channelTile(requireContext(), channel, list.getChildCount() == 0);
-                tile.setOnClickListener(v -> openChannel(channel));
-                list.addView(tile);
-                saved.add(channel.getType());
-            }
-        }
-        for (ChannelType type : QUICK_CHANNELS) {
-            if (saved.contains(type)) continue;
+        Set<ChannelType> missing = EnumSet.allOf(ChannelType.class);
+        long now = System.currentTimeMillis();
+        for (ContactChannel channel : shownChannels) {
             TextView tile =
-                    DetailRows.addChannelTile(requireContext(), type, list.getChildCount() == 0);
-            tile.setOnClickListener(v -> askHandle(type));
+                    DetailRows.channelTile(
+                            requireContext(),
+                            channel,
+                            list.getChildCount() == 0,
+                            DetailRows.lastTalk(
+                                    requireContext(), shownHistory, channel.getType(), now));
+            tile.setOnClickListener(v -> openChannel(channel));
             list.addView(tile);
+            missing.remove(channel.getType());
         }
-    }
-
-    /** Adds a missing channel right from the contact screen, then it can be opened in one tap. */
-    private void askHandle(ChannelType type) {
-        EditText input = new EditText(requireContext());
-        input.setHint(R.string.add_contact_channel_hint);
-        input.setSingleLine(true);
-        new AlertDialog.Builder(requireContext())
-                .setTitle(channelLabel(type))
-                .setView(input)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(
-                        R.string.detail_note_save,
-                        (dialog, which) -> saveChannel(type, input.getText().toString().trim()))
-                .show();
+        list.setVisibility(shownChannels.isEmpty() ? View.GONE : View.VISIBLE);
+        View add = view.findViewById(R.id.detail_add_channel);
+        add.setVisibility(missing.isEmpty() ? View.GONE : View.VISIBLE);
+        add.setOnClickListener(
+                v -> AddChannelSheet.show(requireContext(), missing, this::saveChannel));
     }
 
     private void saveChannel(ChannelType type, String handle) {
-        if (handle.isEmpty()) return;
         container
                 .getContactChannelRepository()
                 .insertChannel(
@@ -272,15 +267,19 @@ public class ContactDetailFragment extends Fragment {
         list.removeAllViews();
         if (history == null || history.isEmpty()) {
             list.addView(row(getString(R.string.detail_no_history)));
+            shownHistory = List.of();
             return;
         }
         long now = System.currentTimeMillis();
         for (int i = 0; i < history.size(); i++) {
             list.addView(DetailRows.historyRow(requireContext(), history.get(i), i == 0, now));
         }
+        shownHistory = history;
+        renderChannels(view, shownChannels);
     }
 
     private void logInteraction(View view) {
+        ((StatusRingView) view.findViewById(R.id.detail_avatar)).warmUp();
         EditText comment = view.findViewById(R.id.detail_comment_field);
         TalkLogger.log(
                 this,

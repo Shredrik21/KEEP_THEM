@@ -26,8 +26,8 @@ public final class WelcomeMessages {
         int warm = counts.get(ConnectionStatus.WARM);
         int total = cold + chilly + hot + warm;
         if (total == 0) return new Message(R.string.welcome_empty, 0);
-        if (cold > 0) return new Message(R.string.welcome_cold, cold);
-        if (chilly > 0) return new Message(R.string.welcome_chilly, chilly);
+        int waiting = cold + chilly;
+        if (waiting > 0) return new Message(R.string.welcome_waiting, waiting);
         if (hourOfDay < 12) return new Message(R.string.welcome_all_good_morning, 0);
         return new Message(R.string.welcome_all_good, 0);
     }

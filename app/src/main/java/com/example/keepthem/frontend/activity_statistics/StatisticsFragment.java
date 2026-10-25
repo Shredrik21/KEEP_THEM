@@ -21,7 +21,7 @@ import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.activity_main.PagerFragment;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
-import com.example.keepthem.frontend.helpers.ContactTexts;
+import com.example.keepthem.frontend.helpers.StatusCopy;
 
 /**
  * Statistics page in cards: share of contacts in touch with the status scale, interactions per
@@ -102,7 +102,7 @@ public class StatisticsFragment extends Fragment {
             int percent = stats.total == 0 ? 0 : count * 100 / stats.total;
             TextView label =
                     row(
-                            getString(ContactTexts.legend(status)),
+                            getString(StatusCopy.label(status)),
                             getString(R.string.stats_legend_row, count, percent),
                             0);
             Drawable dot =

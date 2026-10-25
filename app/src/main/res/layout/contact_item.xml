@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Contact row (design canvas, Row): ring avatar showing the share of the limit left, name,
-     "channel · when", a hint in the status colour and the round "we talked" button. -->
+<!-- Contact row: ring avatar that accumulates silence, name, the status line of StatusCopy, the
+     channel button that opens the chat and the "we talked" check (both 48dp). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="68dp"
+    android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
     android:background="@drawable/contact_row_background"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
+    android:minHeight="72dp"
     android:orientation="horizontal"
+    android:paddingVertical="8dp"
     android:paddingStart="12dp"
-    android:paddingEnd="12dp">
+    android:paddingEnd="8dp">
 
     <com.example.keepthem.frontend.helpers.StatusRingView
         android:id="@+id/contact_avatar"
-        android:layout_width="44dp"
-        android:layout_height="44dp" />
+        android:layout_width="48dp"
+        android:layout_height="48dp" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -46,22 +48,24 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/contact_hint"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:fontFamily="sans-serif-medium"
-        android:maxLines="1"
-        android:textSize="13sp" />
+    <ImageButton
+        android:id="@+id/contact_channel_button"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="13dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        app:tint="@color/primary_text" />
 
     <ImageButton
         android:id="@+id/contact_talked_button"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:layout_marginStart="8dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="4dp"
         android:background="@drawable/circle_outline_button"
-        android:padding="13dp"
+        android:padding="14dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_check"
         app:tint="@color/brand_blue" />

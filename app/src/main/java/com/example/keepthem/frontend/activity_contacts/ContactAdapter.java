@@ -4,23 +4,25 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.keepthem.R;
+import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
-import com.example.keepthem.frontend.helpers.ContactTexts;
+import com.example.keepthem.frontend.contact_detail.DetailIcons;
+import com.example.keepthem.frontend.helpers.StatusCopy;
 import com.example.keepthem.frontend.helpers.StatusRingView;
 
 /**
- * Rows of one section of the contacts list (design canvas, Row). The status shows only as the ring
- * colour and the hint: waiting contacts get "позвони" / "напиши" by their last channel, warm ones
- * "через N дн", hot ones nothing.
+ * Contact rows of the list and of "Сегодня". The status shows as the ring colour and the line of
+ * {@link StatusCopy}; the channel button opens the chat, the check logs a talk and warms the ring
+ * up (it is off when a talk is already logged today).
  */
 public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.ContactViewHolder> {
 
@@ -39,18 +41,21 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
                 }
             };
 
-    /** Tap on a row or on its check button. */
+    /** Tap on a row, its channel button or its check. */
     public interface OnContactAction {
         void onAction(ContactListItem contact);
     }
 
     private final OnContactAction onOpen;
     private final OnContactAction onTalked;
+    private final OnContactAction onChannel;
 
-    public ContactAdapter(OnContactAction onOpen, OnContactAction onTalked) {
+    public ContactAdapter(
+            OnContactAction onOpen, OnContactAction onTalked, OnContactAction onChannel) {
         super(DIFF_CALLBACK);
         this.onOpen = onOpen;
         this.onTalked = onTalked;
+        this.onChannel = onChannel;
     }
 
     @NonNull
@@ -67,67 +72,72 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
         ContactListItem item = getItem(position);
         holder.bind(item);
         holder.itemView.setOnClickListener(v -> onOpen.onAction(item));
-        holder.talkedButton.setOnClickListener(v -> onTalked.onAction(item));
+        holder.channelButton.setOnClickListener(v -> onChannel.onAction(item));
+        holder.talkedButton.setOnClickListener(
+                v -> {
+                    v.setEnabled(false);
+                    holder.avatarView.warmUp();
+                    onTalked.onAction(item);
+                });
     }
 
     static class ContactViewHolder extends RecyclerView.ViewHolder {
         private static final float DISABLED_ALPHA = 0.35f;
+
         private final StatusRingView avatarView;
         private final TextView nameTextView;
-        private final TextView subTextView;
-        private final TextView hintTextView;
+        private final TextView lineTextView;
+        final ImageButton channelButton;
         final View talkedButton;
 
         ContactViewHolder(@NonNull View itemView) {
             super(itemView);
             avatarView = itemView.findViewById(R.id.contact_avatar);
             nameTextView = itemView.findViewById(R.id.contact_name);
-            subTextView = itemView.findViewById(R.id.contact_status_text);
-            hintTextView = itemView.findViewById(R.id.contact_hint);
+            lineTextView = itemView.findViewById(R.id.contact_status_text);
+            channelButton = itemView.findViewById(R.id.contact_channel_button);
             talkedButton = itemView.findViewById(R.id.contact_talked_button);
         }
 
         void bind(ContactListItem contact) {
             Context context = itemView.getContext();
             avatarView.setName(contact.getName());
-            avatarView.setStatus(
-                    contact.getStatus(), contact.getDaysLeft(), contact.getThresholdDays());
+            avatarView.setSilence(contact.getStatus(), contact.getSilence());
             nameTextView.setText(contact.getName());
-            subTextView.setText(subtitle(context, contact));
-            bindHint(context, contact);
+            String channelLabel =
+                    contact.getLastChannel() == null
+                            ? null
+                            : context.getString(
+                                    ContactDetailFragment.channelLabel(contact.getLastChannel()));
+            lineTextView.setText(
+                    StatusCopy.rowLine(
+                            context,
+                            contact.getStatus(),
+                            contact.getDaysLeft(),
+                            contact.getDaysSince(),
+                            contact.getLastChannel(),
+                            channelLabel));
+            lineTextView.setTextColor(StatusCopy.lineColor(context, contact.getStatus()));
+            bindChannel(context, contact.getQuickChannel());
+            boolean done = contact.isTalkedToday();
+            talkedButton.setEnabled(!done);
+            talkedButton.setAlpha(done ? DISABLED_ALPHA : 1f);
             talkedButton.setContentDescription(
                     context.getString(R.string.contact_mark_talked, contact.getName()));
-            talkedButton.setEnabled(!contact.isTalkedToday());
-            talkedButton.setAlpha(contact.isTalkedToday() ? DISABLED_ALPHA : 1f);
         }
 
-        private static String subtitle(Context context, ContactListItem contact) {
-            String when = ContactTexts.daysAgo(context, contact.getDaysSince());
-            if (contact.getLastChannel() == null) return when;
-            String channel =
-                    context.getString(ContactDetailFragment.channelLabel(contact.getLastChannel()));
-            return context.getString(R.string.contact_sub_with_channel, channel, when);
-        }
-
-        private void bindHint(Context context, ContactListItem contact) {
-            switch (contact.getStatus()) {
-                case CHILLY:
-                case COLD:
-                    hintTextView.setText(ContactTexts.actionHint(contact.getLastChannel()));
-                    hintTextView.setTextColor(ContactTexts.textColor(context, contact.getStatus()));
-                    hintTextView.setVisibility(View.VISIBLE);
-                    break;
-                case WARM:
-                    hintTextView.setText(
-                            context.getString(
-                                    R.string.contact_in_days, (int) contact.getDaysLeft()));
-                    hintTextView.setTextColor(
-                            ContextCompat.getColor(context, R.color.secondary_text));
-                    hintTextView.setVisibility(View.VISIBLE);
-                    break;
-                default:
-                    hintTextView.setVisibility(View.GONE);
+        private void bindChannel(Context context, ContactChannel channel) {
+            if (channel == null) {
+                channelButton.setVisibility(View.GONE);
+                return;
             }
+            channelButton.setVisibility(View.VISIBLE);
+            channelButton.setImageResource(DetailIcons.of(channel.getType()));
+            channelButton.setContentDescription(
+                    context.getString(
+                            R.string.contact_open_channel,
+                            context.getString(
+                                    ContactDetailFragment.channelLabel(channel.getType()))));
         }
     }
 }

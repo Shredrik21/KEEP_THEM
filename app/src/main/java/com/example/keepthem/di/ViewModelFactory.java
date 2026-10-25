@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.keepthem.backend.channel.ContactChannelRepository;
 import com.example.keepthem.backend.interaction.InteractionRepository;
 import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.frontend.activity_contacts.ContactsViewModel;
@@ -18,14 +19,17 @@ import java.util.function.LongSupplier;
 final class ViewModelFactory implements ViewModelProvider.Factory {
     private final ContactRepository contactRepository;
     private final InteractionRepository interactionRepository;
+    private final ContactChannelRepository channelRepository;
     private final LongSupplier clock;
 
     ViewModelFactory(
             ContactRepository contactRepository,
             InteractionRepository interactionRepository,
+            ContactChannelRepository channelRepository,
             LongSupplier clock) {
         this.contactRepository = contactRepository;
         this.interactionRepository = interactionRepository;
+        this.channelRepository = channelRepository;
         this.clock = clock;
     }
 
@@ -38,7 +42,10 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(ContactsViewModel.class)) {
             return (T) new ContactsViewModel(
-                    contactRepository.observeAll(), interactionRepository.observeSince(0), clock);
+                    contactRepository.observeAll(),
+                    interactionRepository.observeSince(0),
+                    channelRepository.observeAll(),
+                    clock);
         }
         if (modelClass.isAssignableFrom(StatisticsViewModel.class)) {
             long since = clock.getAsLong() - Statistics.WEEKS * 7L * 24 * 60 * 60 * 1000;

@@ -7,6 +7,7 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.example.keepthem.backend.channel.domain.ChannelType;
+import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.interaction.domain.Interaction;
@@ -34,6 +35,7 @@ public class ContactsViewModel extends ViewModel {
     private final LiveData<StatusCounts> statusCounts;
     private List<Contact> lastContacts;
     private List<Interaction> lastInteractions = Collections.emptyList();
+    private List<ContactChannel> lastChannels = Collections.emptyList();
 
     public ContactsViewModel(LiveData<List<Contact>> contacts, LongSupplier clock) {
         this(contacts, new MutableLiveData<>(Collections.emptyList()), clock);
@@ -43,6 +45,20 @@ public class ContactsViewModel extends ViewModel {
             LiveData<List<Contact>> contacts,
             LiveData<List<Interaction>> interactions,
             LongSupplier clock) {
+        this(contacts, interactions, new MutableLiveData<>(Collections.emptyList()), clock);
+    }
+
+    public ContactsViewModel(
+            LiveData<List<Contact>> contacts,
+            LiveData<List<Interaction>> interactions,
+            LiveData<List<ContactChannel>> channels,
+            LongSupplier clock) {
+        this.contacts.addSource(
+                channels,
+                list -> {
+                    lastChannels = list == null ? Collections.emptyList() : list;
+                    if (lastContacts != null) publish(clock.getAsLong());
+                });
         this.contacts.addSource(
                 contacts,
                 list -> {
@@ -74,7 +90,8 @@ public class ContactsViewModel extends ViewModel {
     }
 
     private void publish(long now) {
-        contacts.setValue(toItems(lastContacts, newestChannels(lastInteractions), now));
+        contacts.setValue(
+                toItems(lastContacts, newestChannels(lastInteractions), savedChannels(), now));
     }
 
     /**
@@ -97,8 +114,31 @@ public class ContactsViewModel extends ViewModel {
         return channels;
     }
 
+    private Map<UUID, List<ContactChannel>> savedChannels() {
+        Map<UUID, List<ContactChannel>> byContact = new HashMap<>();
+        for (ContactChannel channel : lastChannels) {
+            byContact.computeIfAbsent(channel.getContactId(), k -> new ArrayList<>()).add(channel);
+        }
+        return byContact;
+    }
+
+    /** The saved channel of the last used type, else the first one that opens an app. */
+    static ContactChannel quickChannel(List<ContactChannel> saved, ChannelType lastUsed) {
+        if (saved == null || saved.isEmpty()) return null;
+        ContactChannel first = null;
+        for (ContactChannel channel : saved) {
+            if (channel.getType() == ChannelType.MEET) continue;
+            if (channel.getType() == lastUsed) return channel;
+            if (first == null) first = channel;
+        }
+        return first;
+    }
+
     private static List<ContactListItem> toItems(
-            List<Contact> contacts, Map<UUID, ChannelType> channels, long now) {
+            List<Contact> contacts,
+            Map<UUID, ChannelType> channels,
+            Map<UUID, List<ContactChannel>> saved,
+            long now) {
         List<ContactListItem> items = new ArrayList<>();
         if (contacts == null) return items;
         List<Contact> sorted = new ArrayList<>(contacts);
@@ -114,7 +154,10 @@ public class ContactsViewModel extends ViewModel {
                             Math.max(0, (now - contact.getLastInteraction()) / DAY_MS),
                             channels.get(contact.getId()),
                             contact.getLastInteraction(),
-                            ContactTexts.isSameDay(contact.getLastInteraction(), now)));
+                            ContactTexts.isSameDay(contact.getLastInteraction(), now),
+                            silence(contact, now),
+                            quickChannel(
+                                    saved.get(contact.getId()), channels.get(contact.getId()))));
         }
         return items;
     }

@@ -23,17 +23,19 @@ public class WelcomeMessagesTest {
     }
 
     @Test
-    public void coldContactsComeFirst() {
+    public void waitingCountsChillyAndCold() {
         WelcomeMessages.Message m = WelcomeMessages.pick(
                 counts(Contact.create("A", 1, NOW - 5 * DAY), Contact.create("B", 10, NOW - 7 * DAY)), 15);
-        assertEquals(R.string.welcome_cold, m.resId);
-        assertEquals(1, m.count);
+        assertEquals(R.string.welcome_waiting, m.resId);
+        assertEquals(2, m.count);
     }
 
     @Test
-    public void chillyWhenNoCold() {
-        assertEquals(R.string.welcome_chilly,
-                WelcomeMessages.pick(counts(Contact.create("B", 10, NOW - 7 * DAY)), 15).resId);
+    public void chillyAloneIsWaitingToo() {
+        WelcomeMessages.Message m =
+                WelcomeMessages.pick(counts(Contact.create("B", 10, NOW - 7 * DAY)), 15);
+        assertEquals(R.string.welcome_waiting, m.resId);
+        assertEquals(1, m.count);
     }
 
     @Test

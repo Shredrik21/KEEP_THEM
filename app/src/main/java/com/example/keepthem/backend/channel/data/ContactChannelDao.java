@@ -16,6 +16,10 @@ public interface ContactChannelDao {
     @Query("SELECT * FROM contact_channels WHERE contact_id = :contactId")
     LiveData<List<ContactChannelEntity>> observeForContact(UUID contactId);
 
+    /** Every saved channel, for the channel buttons of the contact rows. */
+    @Query("SELECT * FROM contact_channels")
+    LiveData<List<ContactChannelEntity>> observeAll();
+
     @Insert
     void insertChannel(ContactChannelEntity channel);
 

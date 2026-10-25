@@ -19,7 +19,9 @@ import com.example.keepthem.R;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.activity_main.StatusCounts;
+import com.example.keepthem.frontend.contact_detail.ChannelLauncher;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
+import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 import com.example.keepthem.frontend.helpers.TalkLogger;
 import com.google.android.material.chip.Chip;
@@ -54,8 +56,8 @@ public class ContactsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        ContactAdapter waiting = new ContactAdapter(this::openContact, this::logTalk);
-        ContactAdapter ok = new ContactAdapter(this::openContact, this::logTalk);
+        ContactAdapter waiting = new ContactAdapter(this::openContact, this::logTalk, this::openChannel);
+        ContactAdapter ok = new ContactAdapter(this::openContact, this::logTalk, this::openChannel);
         RecyclerView recyclerView = view.findViewById(R.id.contacts_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerView.setAdapter(new ConcatAdapter(waitingHeader, waiting, okHeader, ok));
@@ -149,6 +151,13 @@ public class ContactsFragment extends Fragment {
                 .navigate(
                         R.id.action_pager_to_contactDetail,
                         ContactDetailFragment.args(item.getId()));
+    }
+
+    private void openChannel(ContactListItem item) {
+        if (item.getQuickChannel() == null) return;
+        if (!ChannelLauncher.open(requireContext(), item.getQuickChannel())) {
+            Feedback.error(requireView(), getString(R.string.channel_open_failed));
+        }
     }
 
     private void logTalk(ContactListItem item) {

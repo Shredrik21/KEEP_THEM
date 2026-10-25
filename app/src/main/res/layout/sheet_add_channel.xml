@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "+ канал" bottom sheet on the contact screen (verdict C, item 13): pick one of the missing
+     channels, then type the number / nick; "Встреча" needs no input. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/background"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="24dp">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="@drawable/sheet_gradient_strip" />
+
+    <TextView
+        android:id="@+id/channel_sheet_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/channel_sheet_title"
+        android:textColor="@color/primary_text"
+        android:textSize="20sp" />
+
+    <LinearLayout
+        android:id="@+id/channel_options"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/channel_option_call"
+            style="@style/ChannelOption"
+            android:drawableStart="@drawable/ic_channel_call"
+            android:text="@string/channel_call" />
+
+        <TextView
+            android:id="@+id/channel_option_telegram"
+            style="@style/ChannelOption"
+            android:drawableStart="@drawable/ic_channel_telegram"
+            android:text="@string/channel_telegram" />
+
+        <TextView
+            android:id="@+id/channel_option_vk"
+            style="@style/ChannelOption"
+            android:drawableStart="@drawable/ic_channel_vk"
+            android:text="@string/channel_vk" />
+
+        <TextView
+            android:id="@+id/channel_option_meet"
+            style="@style/ChannelOption"
+            android:drawableStart="@drawable/ic_channel_meet"
+            android:text="@string/channel_meet" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/channel_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/SheetLabel"
+            android:text="@string/add_contact_channel_hint" />
+
+        <EditText
+            android:id="@+id/channel_handle"
+            style="@style/SheetField"
+            android:importantForAutofill="no"
+            android:inputType="text" />
+
+        <TextView
+            android:id="@+id/channel_save"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/button_save_gradient"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/detail_save_button"
+            android:textColor="@color/primary_text"
+            android:textSize="16sp" />
+    </LinearLayout>
+</LinearLayout>

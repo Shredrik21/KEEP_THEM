@@ -28,7 +28,7 @@ import java.util.List;
 /** Views the contact screen builds per item: channel tiles, note cards, history rows. */
 final class DetailRows {
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
-    private static final int TILE_HEIGHT_DP = 56;
+    private static final int TILE_HEIGHT_DP = 64;
     private static final int TILE_GAP_DP = 8;
     private static final int ICON_DP = 18;
     private static final int ICON_GAP_DP = 2;
@@ -38,17 +38,22 @@ final class DetailRows {
 
     private DetailRows() {}
 
-    /** Tile with the action of a channel: "Позвонить", "Telegram", "VK", "Встреча". */
-    static TextView channelTile(Context context, ContactChannel channel, boolean first) {
+    /**
+     * Tile of a saved channel: monochrome icon over "Telegram" and, when known, the date of the
+     * last talk there ("вчера"). Only the date: nothing is read from the chats.
+     */
+    static TextView channelTile(
+            Context context, ContactChannel channel, boolean first, @Nullable String lastTalk) {
         TextView tile = new TextView(context, null, 0, R.style.ChannelTile);
         LinearLayout.LayoutParams params =
                 new LinearLayout.LayoutParams(0, dp(context, TILE_HEIGHT_DP), 1f);
         if (!first) params.setMarginStart(dp(context, TILE_GAP_DP));
         tile.setLayoutParams(params);
-        tile.setText(
+        String label =
                 channel.getType() == ChannelType.CALL
                         ? context.getString(R.string.channel_action_call)
-                        : context.getString(ContactDetailFragment.channelLabel(channel.getType())));
+                        : context.getString(ContactDetailFragment.channelLabel(channel.getType()));
+        tile.setText(lastTalk == null ? label : label + "\n" + lastTalk);
         Drawable icon = ContextCompat.getDrawable(context, channelIcon(channel.getType())).mutate();
         int size = dp(context, ICON_DP);
         icon.setBounds(0, 0, size, size);
@@ -59,51 +64,29 @@ final class DetailRows {
         return tile;
     }
 
-    /** Dimmed "+ Telegram" tile for a channel the contact does not have yet. */
-    static TextView addChannelTile(Context context, ChannelType type, boolean first) {
-        TextView tile = new TextView(context, null, 0, R.style.ChannelTile);
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(0, dp(context, TILE_HEIGHT_DP), 1f);
-        if (!first) params.setMarginStart(dp(context, TILE_GAP_DP));
-        tile.setLayoutParams(params);
-        tile.setText(
-                context.getString(
-                        R.string.detail_channel_add, context.getString(ContactDetailFragment.channelLabel(type))));
-        tile.setTextColor(ContextCompat.getColor(context, R.color.secondary_text));
-        Drawable icon = ContextCompat.getDrawable(context, channelIcon(type)).mutate();
-        int size = dp(context, ICON_DP);
-        icon.setBounds(0, 0, size, size);
-        icon.setTint(ContextCompat.getColor(context, R.color.inactive_gray));
-        tile.setCompoundDrawablesRelative(null, icon, null, null);
-        tile.setCompoundDrawablePadding(dp(context, ICON_GAP_DP));
-        return tile;
-    }
-
     @DrawableRes
     static int channelIcon(ChannelType type) {
-        switch (type) {
-            case CALL:
-                return R.drawable.ic_channel_call;
-            case TELEGRAM:
-                return R.drawable.ic_channel_telegram;
-            case VK:
-                return R.drawable.ic_channel_vk;
-            default:
-                return R.drawable.ic_channel_meet;
-        }
+        return DetailIcons.of(type);
     }
 
-    /** Icon colour of a channel tile; the label stays white. */
+    /** Channel icons are monochrome (verdict C, item 16). */
     @ColorRes
     private static int channelColor(ChannelType type) {
-        switch (type) {
-            case TELEGRAM:
-                return R.color.telegram_blue;
-            case VK:
-                return R.color.vk_blue;
-            default:
-                return R.color.secondary_text;
+        return R.color.primary_text;
+    }
+
+    /** "вчера" / "4 дн. назад" of the newest interaction on that channel; null if none. */
+    @Nullable
+    static String lastTalk(
+            Context context, List<Interaction> history, ChannelType type, long now) {
+        if (history == null) return null;
+        for (Interaction interaction : history) {
+            if (interaction.getChannel() == type) {
+                long days = Math.max(0, (now - interaction.getTimestamp()) / DAY_MS);
+                return ContactTexts.daysAgo(context, days);
+            }
         }
+        return null;
     }
 
     /** Note card: title and, for a dated note, "Напомню 12.11 10:00". */

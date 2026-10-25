@@ -27,6 +27,10 @@ public class ContactChannelRepository {
                 channelDao.observeForContact(contactId), ContactChannelMapper::toDomain);
     }
 
+    public LiveData<List<ContactChannel>> observeAll() {
+        return Transformations.map(channelDao.observeAll(), ContactChannelMapper::toDomain);
+    }
+
     public void insertChannel(ContactChannel channel, ContactRepository.CallbackWrite callback) {
         writer.run(
                 () -> channelDao.insertChannel(ContactChannelMapper.toEntity(channel)), callback);
