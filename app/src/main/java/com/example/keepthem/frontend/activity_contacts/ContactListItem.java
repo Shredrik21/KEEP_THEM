@@ -20,9 +20,11 @@ public final class ContactListItem {
     private final int thresholdDays;
     private final long daysSince;
     @Nullable private final ChannelType lastChannel;
+    private final long lastInteraction;
+    private final boolean talkedToday;
 
     public ContactListItem(UUID id, String name, ConnectionStatus status, long daysLeft) {
-        this(id, name, status, daysLeft, 0, 0, null);
+        this(id, name, status, daysLeft, 0, 0, null, 0L, false);
     }
 
     public ContactListItem(
@@ -32,7 +34,9 @@ public final class ContactListItem {
             long daysLeft,
             int thresholdDays,
             long daysSince,
-            @Nullable ChannelType lastChannel) {
+            @Nullable ChannelType lastChannel,
+            long lastInteraction,
+            boolean talkedToday) {
         this.id = id;
         this.name = name;
         this.status = status;
@@ -40,6 +44,8 @@ public final class ContactListItem {
         this.thresholdDays = thresholdDays;
         this.daysSince = daysSince;
         this.lastChannel = lastChannel;
+        this.lastInteraction = lastInteraction;
+        this.talkedToday = talkedToday;
     }
 
     public UUID getId() {
@@ -74,6 +80,16 @@ public final class ContactListItem {
         return lastChannel;
     }
 
+    /** Last interaction time; restored by "Отменить". */
+    public long getLastInteraction() {
+        return lastInteraction;
+    }
+
+    /** A talk is already logged for this calendar day: the check button is off. */
+    public boolean isTalkedToday() {
+        return talkedToday;
+    }
+
     /** CHILLY and COLD contacts go to the "waiting to hear from you" section. */
     public boolean isWaiting() {
         return status == ConnectionStatus.CHILLY || status == ConnectionStatus.COLD;
@@ -89,11 +105,22 @@ public final class ContactListItem {
                 && daysLeft == other.daysLeft
                 && thresholdDays == other.thresholdDays
                 && daysSince == other.daysSince
-                && lastChannel == other.lastChannel;
+                && lastChannel == other.lastChannel
+                && lastInteraction == other.lastInteraction
+                && talkedToday == other.talkedToday;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, status, daysLeft, thresholdDays, daysSince, lastChannel);
+        return Objects.hash(
+                id,
+                name,
+                status,
+                daysLeft,
+                thresholdDays,
+                daysSince,
+                lastChannel,
+                lastInteraction,
+                talkedToday);
     }
 }

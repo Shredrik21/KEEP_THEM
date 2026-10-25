@@ -11,6 +11,8 @@ import com.example.keepthem.R;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 
+import java.util.Calendar;
+
 /**
  * Words the contact list and the contact screen show instead of status names: "4 дн. назад",
  * "позвони", "Пора напомнить о себе". The UI shows status by colour only (design canvas).
@@ -18,6 +20,16 @@ import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 public final class ContactTexts {
 
     private ContactTexts() {}
+
+    /** Both times fall on the same calendar day in the device time zone. */
+    public static boolean isSameDay(long a, long b) {
+        Calendar first = Calendar.getInstance();
+        first.setTimeInMillis(a);
+        Calendar second = Calendar.getInstance();
+        second.setTimeInMillis(b);
+        return first.get(Calendar.YEAR) == second.get(Calendar.YEAR)
+                && first.get(Calendar.DAY_OF_YEAR) == second.get(Calendar.DAY_OF_YEAR);
+    }
 
     /** "сегодня", "вчера" or "N дн. назад". */
     public static String daysAgo(Context context, long days) {

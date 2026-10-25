@@ -116,6 +116,7 @@
         <item name="android:textColor">@color/filter_chip_text</item>
         <item name="android:textSize">13sp</item>
         <item name="checkedIconVisible">false</item>
+        <item name="chipIconVisible">true</item>
         <item name="chipIconSize">8dp</item>
         <item name="iconStartPadding">4dp</item>
         <item name="ensureMinTouchTargetSize">false</item>

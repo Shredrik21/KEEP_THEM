@@ -1,6 +1,7 @@
 package com.example.keepthem.frontend.activity_main;
 
 import android.Manifest;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,9 +17,12 @@ import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.keepthem.R;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** Single activity: hosts the NavHostFragment; pages and screens live in nav_graph.xml. */
 public class MainActivity extends AppCompatActivity {
+    private static final String PREFS_FILE = "main";
+    private static final String KEY_NOTIFICATIONS_ASKED = "notifications_asked";
 
     private final ActivityResultLauncher<String> notificationPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
@@ -31,14 +35,28 @@ public class MainActivity extends AppCompatActivity {
                 SystemBarStyle.dark(Color.TRANSPARENT));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        askNotificationPermission();
     }
 
-    /** Android 13+: reminders need the runtime permission; asked once on start. */
-    private void askNotificationPermission() {
+    /**
+     * Android 13+: reminders need the runtime permission. Asked once, after the first contact is
+     * added, with the reason first ("Напомню, когда кто-то заждётся").
+     */
+    public void askNotificationsOnce() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 == PackageManager.PERMISSION_GRANTED) return;
-        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        SharedPreferences prefs = getSharedPreferences(PREFS_FILE, MODE_PRIVATE);
+        if (prefs.getBoolean(KEY_NOTIFICATIONS_ASKED, false)) return;
+        prefs.edit().putBoolean(KEY_NOTIFICATIONS_ASKED, true).apply();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.notifications_ask_title)
+                .setMessage(R.string.notifications_ask_message)
+                .setNegativeButton(R.string.notifications_ask_later, null)
+                .setPositiveButton(
+                        R.string.notifications_ask_allow,
+                        (dialog, which) ->
+                                notificationPermission.launch(
+                                        Manifest.permission.POST_NOTIFICATIONS))
+                .show();
     }
 }

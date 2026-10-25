@@ -71,6 +71,7 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
     }
 
     static class ContactViewHolder extends RecyclerView.ViewHolder {
+        private static final float DISABLED_ALPHA = 0.35f;
         private final StatusRingView avatarView;
         private final TextView nameTextView;
         private final TextView subTextView;
@@ -96,6 +97,8 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
             bindHint(context, contact);
             talkedButton.setContentDescription(
                     context.getString(R.string.contact_mark_talked, contact.getName()));
+            talkedButton.setEnabled(!contact.isTalkedToday());
+            talkedButton.setAlpha(contact.isTalkedToday() ? DISABLED_ALPHA : 1f);
         }
 
         private static String subtitle(Context context, ContactListItem contact) {

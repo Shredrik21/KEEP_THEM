@@ -139,4 +139,12 @@
     <string name="detail_channel_add">+ %1$s</string>
     <string name="detail_channel_added">Канал добавлен</string>
     <string name="detail_channel_error">Не удалось добавить канал</string>
+
+    <!-- Iteration C -->
+    <string name="today_start">Начни с самых близких</string>
+    <string name="today_add">Добавить</string>
+    <string name="notifications_ask_title">Напоминания</string>
+    <string name="notifications_ask_message">Напомню, когда кто-то заждётся</string>
+    <string name="notifications_ask_allow">Разрешить</string>
+    <string name="notifications_ask_later">Не сейчас</string>
 </resources>

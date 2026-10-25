@@ -153,7 +153,15 @@ public class ContactsFragment extends Fragment {
 
     private void logTalk(ContactListItem item) {
         View fab = requireView().findViewById(R.id.contacts_add_contact_button);
-        TalkLogger.log(this, fab, item.getId(), item.getName(), null, null, null);
+        TalkLogger.log(
+                this,
+                fab,
+                item.getId(),
+                item.getLastInteraction(),
+                item.getName(),
+                null,
+                null,
+                null);
     }
 
     /** Selects the filter chip of a status (null = all); used by the statistics page. */

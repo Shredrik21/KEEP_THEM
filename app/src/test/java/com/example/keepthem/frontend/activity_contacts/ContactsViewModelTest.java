@@ -148,4 +148,34 @@ public class ContactsViewModelTest {
     private List<ContactListItem> last() {
         return emitted.get(emitted.size() - 1);
     }
+
+    @Test
+    public void contacts_sortsBySilenceRelativeToLimitBeyondTheLimit() {
+        Contact longOverdue = Contact.create("Yan", 7, NOW - 20 * DAY_MS);
+        Contact justOverdue = Contact.create("Ann", 7, NOW - 9 * DAY_MS);
+        Contact slowRhythm = Contact.create("Bob", 30, NOW - 25 * DAY_MS);
+
+        contacts.setValue(List.of(justOverdue, slowRhythm, longOverdue));
+
+        List<ContactListItem> items = last();
+        assertEquals("Yan", items.get(0).getName());
+        assertEquals("Ann", items.get(1).getName());
+        assertEquals("Bob", items.get(2).getName());
+    }
+
+    @Test
+    public void contacts_marksTalkedTodayAndKeepsLastInteraction() {
+        Contact today = Contact.create("Anna", 7, NOW);
+        Contact earlier = Contact.create("Boris", 7, NOW - 3 * DAY_MS);
+
+        contacts.setValue(List.of(today, earlier));
+
+        List<ContactListItem> items = last();
+        ContactListItem boris = items.get(0);
+        ContactListItem anna = items.get(1);
+        assertTrue(anna.isTalkedToday());
+        assertEquals(NOW, anna.getLastInteraction());
+        assertEquals(false, boris.isTalkedToday());
+        assertEquals(NOW - 3 * DAY_MS, boris.getLastInteraction());
+    }
 }

@@ -7,9 +7,11 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.example.keepthem.backend.channel.domain.ChannelType;
+import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.frontend.activity_main.StatusCounts;
+import com.example.keepthem.frontend.helpers.ContactTexts;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,14 +24,11 @@ import java.util.function.LongSupplier;
 
 /**
  * Contacts screen state: list rows with the status computed once per update, most urgent first
- * (fewest days left, then by name), and the number of contacts per status for the counters. The
- * channel of each contact's newest interaction feeds the row's "call" / "write" hint.
+ * (longest silence relative to the limit, then by name), and the number of contacts per status for
+ * the counters. The channel of each contact's newest interaction feeds the row's channel button.
  */
 public class ContactsViewModel extends ViewModel {
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
-    private static final Comparator<ContactListItem> MOST_URGENT_FIRST =
-            Comparator.comparingLong(ContactListItem::getDaysLeft)
-                    .thenComparing(ContactListItem::getName, String.CASE_INSENSITIVE_ORDER);
 
     private final MediatorLiveData<List<ContactListItem>> contacts = new MediatorLiveData<>();
     private final LiveData<StatusCounts> statusCounts;
@@ -56,8 +55,14 @@ public class ContactsViewModel extends ViewModel {
                     lastInteractions = list == null ? Collections.emptyList() : list;
                     if (lastContacts != null) publish(clock.getAsLong());
                 });
-        this.statusCounts =
-                Transformations.map(contacts, list -> StatusCounts.of(list, clock.getAsLong()));
+        // Counted from the published rows, so counters and lists never disagree.
+        this.statusCounts = Transformations.map(this.contacts, ContactsViewModel::countStatuses);
+    }
+
+    private static StatusCounts countStatuses(List<ContactListItem> items) {
+        List<ConnectionStatus> statuses = new ArrayList<>();
+        for (ContactListItem item : items) statuses.add(item.getStatus());
+        return StatusCounts.ofStatuses(statuses);
     }
 
     public LiveData<List<ContactListItem>> getContacts() {
@@ -72,7 +77,9 @@ public class ContactsViewModel extends ViewModel {
         contacts.setValue(toItems(lastContacts, newestChannels(lastInteractions), now));
     }
 
-    /** Channel of the newest interaction per contact; contacts whose newest one had none are absent. */
+    /**
+     * Channel of the newest interaction per contact; contacts whose newest one had none are absent.
+     */
     static Map<UUID, ChannelType> newestChannels(List<Interaction> interactions) {
         Map<UUID, Interaction> newest = new HashMap<>();
         for (Interaction interaction : interactions) {
@@ -94,7 +101,9 @@ public class ContactsViewModel extends ViewModel {
             List<Contact> contacts, Map<UUID, ChannelType> channels, long now) {
         List<ContactListItem> items = new ArrayList<>();
         if (contacts == null) return items;
-        for (Contact contact : contacts) {
+        List<Contact> sorted = new ArrayList<>(contacts);
+        sorted.sort(mostUrgentFirst(now));
+        for (Contact contact : sorted) {
             items.add(
                     new ContactListItem(
                             contact.getId(),
@@ -103,9 +112,25 @@ public class ContactsViewModel extends ViewModel {
                             contact.getDaysLeft(now),
                             contact.getThresholdDays(),
                             Math.max(0, (now - contact.getLastInteraction()) / DAY_MS),
-                            channels.get(contact.getId())));
+                            channels.get(contact.getId()),
+                            contact.getLastInteraction(),
+                            ContactTexts.isSameDay(contact.getLastInteraction(), now)));
         }
-        items.sort(MOST_URGENT_FIRST);
         return items;
+    }
+
+    /**
+     * Silence relative to the limit, not cut at the limit: 20 days without a talk on a 7-day limit
+     * comes before 9 days on a 7-day limit. Ties go by name.
+     */
+    static Comparator<Contact> mostUrgentFirst(long now) {
+        return Comparator.comparingDouble((Contact c) -> -silence(c, now))
+                .thenComparing(Contact::getName, String.CASE_INSENSITIVE_ORDER);
+    }
+
+    static double silence(Contact contact, long now) {
+        if (contact.getThresholdDays() <= 0) return 0;
+        return (now - contact.getLastInteraction())
+                / (double) (contact.getThresholdDays() * DAY_MS);
     }
 }

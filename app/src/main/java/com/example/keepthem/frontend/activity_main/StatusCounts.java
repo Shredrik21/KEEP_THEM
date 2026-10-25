@@ -30,6 +30,13 @@ public final class StatusCounts {
         return new StatusCounts(counts);
     }
 
+    /** Counts already computed statuses, e.g. of the rows a list shows. */
+    public static StatusCounts ofStatuses(Iterable<ConnectionStatus> statuses) {
+        Map<ConnectionStatus, Integer> counts = new EnumMap<>(ConnectionStatus.class);
+        for (ConnectionStatus status : statuses) counts.merge(status, 1, Integer::sum);
+        return new StatusCounts(counts);
+    }
+
     public int get(ConnectionStatus status) {
         Integer count = counts.get(status);
         return count == null ? 0 : count;

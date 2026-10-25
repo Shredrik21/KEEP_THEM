@@ -286,10 +286,15 @@ public class ContactDetailFragment extends Fragment {
                 this,
                 null,
                 contactId,
+                previousLast(),
                 contactName(),
                 null,
                 comment.getText().toString(),
                 () -> comment.setText(""));
+    }
+
+    private long previousLast() {
+        return contact == null ? 0L : contact.getLastInteraction();
     }
 
     private String contactName() {
@@ -328,7 +333,7 @@ public class ContactDetailFragment extends Fragment {
     }
 
     private void logWith(ChannelType channel) {
-        TalkLogger.log(this, null, contactId, contactName(), channel, null, null);
+        TalkLogger.log(this, null, contactId, previousLast(), contactName(), channel, null, null);
     }
 
     private void startEditing(View view, Note note) {

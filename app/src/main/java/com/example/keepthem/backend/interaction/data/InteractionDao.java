@@ -32,19 +32,17 @@ public interface InteractionDao {
     @Query("DELETE FROM interactions WHERE id = :id")
     void deleteInteraction(UUID id);
 
-    /** Sets the cached last_interaction to the newest remaining interaction, if any. */
-    @Query(
-            "UPDATE contacts SET last_interaction ="
-                    + " (SELECT MAX(timestamp) FROM interactions WHERE contact_id = :contactId)"
-                    + " WHERE id = :contactId"
-                    + " AND EXISTS (SELECT 1 FROM interactions WHERE contact_id = :contactId)")
-    void recomputeLastInteraction(UUID contactId);
+    @Query("UPDATE contacts SET last_interaction = :timestamp WHERE id = :contactId")
+    void setLastInteraction(UUID contactId, long timestamp);
 
-    /** Undo of {@link #recordInteraction}: deletes it and moves the cache back. */
+    /**
+     * Undo of {@link #recordInteraction}: deletes it and puts back the last_interaction the
+     * contact had before, also for contacts whose history starts later than that value.
+     */
     @Transaction
-    default void undoInteraction(UUID id, UUID contactId) {
+    default void undoInteraction(UUID id, UUID contactId, long previousLastInteraction) {
         deleteInteraction(id);
-        recomputeLastInteraction(contactId);
+        setLastInteraction(contactId, previousLastInteraction);
     }
 
     /** Inserts the interaction and updates the contact's last_interaction cache atomically. */

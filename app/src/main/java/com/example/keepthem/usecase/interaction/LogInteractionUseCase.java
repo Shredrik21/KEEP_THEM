@@ -22,7 +22,10 @@ public class LogInteractionUseCase {
 
     /** Deletes an interaction; {@code InteractionRepository::removeInteraction} in the app. */
     public interface Remover {
-        void remove(Interaction interaction, ContactRepository.CallbackWrite callback);
+        void remove(
+                Interaction interaction,
+                long previousLastInteraction,
+                ContactRepository.CallbackWrite callback);
     }
 
     public interface Listener {
@@ -74,14 +77,18 @@ public class LogInteractionUseCase {
         return interaction;
     }
 
-    /** Removes an interaction logged by {@link #execute}; the contact's status goes back. */
-    public void undo(Interaction interaction, Listener listener) {
+    /**
+     * Removes an interaction logged by {@link #execute} and restores the contact's previous last
+     * interaction, so its status goes back.
+     */
+    public void undo(Interaction interaction, long previousLastInteraction, Listener listener) {
         if (remover == null) {
             listener.onFailed(UNDO_ERROR);
             return;
         }
         remover.remove(
                 interaction,
+                previousLastInteraction,
                 new ContactRepository.CallbackWrite() {
                     @Override
                     public void onSuccess() {

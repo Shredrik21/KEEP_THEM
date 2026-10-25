@@ -21,6 +21,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.example.keepthem.R;
+import com.example.keepthem.frontend.activity_main.MainActivity;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.backend.AppSettings;
 import com.example.keepthem.backend.channel.domain.ChannelType;
@@ -133,6 +134,9 @@ public class AddContactFragment extends BottomSheetDialogFragment
         Feedback.show(
                 requireActivity().findViewById(android.R.id.content),
                 getString(R.string.contact_created_message));
+        if (requireActivity() instanceof MainActivity) {
+            ((MainActivity) requireActivity()).askNotificationsOnce();
+        }
         dismiss();
     }
 

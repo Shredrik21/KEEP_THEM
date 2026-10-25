@@ -70,21 +70,24 @@ public class LogInteractionUseCaseTest {
     }
 
     @Test
-    public void undo_removesTheLoggedInteraction() {
+    public void undo_removesTheLoggedInteractionAndPassesPreviousLast() {
         List<Interaction> removed = new ArrayList<>();
+        List<Long> restored = new ArrayList<>();
         LogInteractionUseCase useCase =
                 new LogInteractionUseCase(
                         (i, cb) -> cb.onSuccess(),
-                        (i, cb) -> {
+                        (i, previous, cb) -> {
                             removed.add(i);
+                            restored.add(previous);
                             cb.onSuccess();
                         },
                         () -> NOW);
 
         Interaction saved = useCase.execute(contactId, null, null, listener);
-        useCase.undo(saved, listener);
+        useCase.undo(saved, NOW - 5_000L, listener);
 
         assertEquals(List.of(saved), removed);
+        assertEquals(List.of(NOW - 5_000L), restored);
         assertEquals(2, logged);
     }
 
@@ -93,7 +96,7 @@ public class LogInteractionUseCaseTest {
         LogInteractionUseCase useCase =
                 new LogInteractionUseCase((i, cb) -> cb.onSuccess(), () -> NOW);
 
-        useCase.undo(useCase.execute(contactId, null, null, listener), listener);
+        useCase.undo(useCase.execute(contactId, null, null, listener), NOW, listener);
 
         assertEquals(List.of(LogInteractionUseCase.UNDO_ERROR), errors);
     }

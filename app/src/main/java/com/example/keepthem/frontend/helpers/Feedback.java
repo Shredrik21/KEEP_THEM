@@ -14,6 +14,9 @@ import com.google.android.material.snackbar.Snackbar;
  */
 public final class Feedback {
 
+    /** Long enough to notice a wrong tap and undo it. */
+    private static final int UNDO_DURATION_MS = 6000;
+
     private Feedback() {}
 
     public static void show(View view, CharSequence text) {
@@ -27,7 +30,7 @@ public final class Feedback {
 
     public static void showUndo(
             View view, CharSequence text, @Nullable View anchor, Runnable undo) {
-        Snackbar bar = make(view, text, Snackbar.LENGTH_LONG, anchor);
+        Snackbar bar = make(view, text, UNDO_DURATION_MS, anchor);
         bar.setAction(R.string.feedback_undo, v -> undo.run());
         bar.show();
     }

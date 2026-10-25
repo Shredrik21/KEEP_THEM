@@ -30,6 +30,7 @@ public final class TalkLogger {
             Fragment fragment,
             @Nullable View anchor,
             UUID contactId,
+            long previousLastInteraction,
             String name,
             @Nullable ChannelType channel,
             @Nullable String comment,
@@ -52,7 +53,12 @@ public final class TalkLogger {
                                         root,
                                         fragment.getString(R.string.feedback_talked, name),
                                         anchor,
-                                        () -> undo(fragment, useCase, saved[0]));
+                                        () ->
+                                                undo(
+                                                        fragment,
+                                                        useCase,
+                                                        saved[0],
+                                                        previousLastInteraction));
                             }
 
                             @Override
@@ -64,9 +70,13 @@ public final class TalkLogger {
     }
 
     private static void undo(
-            Fragment fragment, LogInteractionUseCase useCase, Interaction interaction) {
+            Fragment fragment,
+            LogInteractionUseCase useCase,
+            Interaction interaction,
+            long previousLastInteraction) {
         useCase.undo(
                 interaction,
+                previousLastInteraction,
                 new LogInteractionUseCase.Listener() {
                     @Override
                     public void onLogged() {

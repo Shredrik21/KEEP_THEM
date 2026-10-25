@@ -49,9 +49,9 @@ public class HomeFragment extends Fragment {
                 AppContainer.from(requireContext()).getViewModelFactory();
 
         renderStatusCounts(StatusCounts.empty());
-        new ViewModelProvider(this, factory)
-                .get(MainViewModel.class)
-                .getStatusCounts()
+        // One source for counters and the "Сегодня" list, so a check or undo updates both together.
+        ContactsViewModel model = new ViewModelProvider(this, factory).get(ContactsViewModel.class);
+        model.getStatusCounts()
                 .observe(
                         getViewLifecycleOwner(),
                         counts -> {
@@ -69,16 +69,23 @@ public class HomeFragment extends Fragment {
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(today);
         View empty = view.findViewById(R.id.today_empty);
-        new ViewModelProvider(this, factory)
-                .get(ContactsViewModel.class)
-                .getContacts()
+        View start = view.findViewById(R.id.today_start);
+        view.findViewById(R.id.today_add)
+                .setOnClickListener(
+                        v ->
+                                NavHostFragment.findNavController(this)
+                                        .navigate(R.id.action_pager_to_addContact));
+        model.getContacts()
                 .observe(
                         getViewLifecycleOwner(),
                         items -> {
                             List<ContactListItem> picked =
                                     TodayPicker.pick(items, TodayPicker.LIMIT);
                             today.submitList(picked);
-                            empty.setVisibility(picked.isEmpty() ? View.VISIBLE : View.GONE);
+                            boolean noContacts = items.isEmpty();
+                            start.setVisibility(noContacts ? View.VISIBLE : View.GONE);
+                            empty.setVisibility(
+                                    picked.isEmpty() && !noContacts ? View.VISIBLE : View.GONE);
                         });
 
         view.findViewById(R.id.status_container_main_activity)
@@ -123,7 +130,15 @@ public class HomeFragment extends Fragment {
     }
 
     private void logTalk(ContactListItem item) {
-        TalkLogger.log(this, null, item.getId(), item.getName(), null, null, null);
+        TalkLogger.log(
+                this,
+                null,
+                item.getId(),
+                item.getLastInteraction(),
+                item.getName(),
+                null,
+                null,
+                null);
     }
 
     private void renderStatusCounts(StatusCounts counts) {

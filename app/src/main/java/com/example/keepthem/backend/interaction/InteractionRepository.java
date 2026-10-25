@@ -44,11 +44,15 @@ public class InteractionRepository {
 
     /** Deletes a just-logged interaction ("Отменить") and restores the contact's last one. */
     public void removeInteraction(
-            Interaction interaction, ContactRepository.CallbackWrite callback) {
+            Interaction interaction,
+            long previousLastInteraction,
+            ContactRepository.CallbackWrite callback) {
         writer.run(
                 () ->
                         interactionDao.undoInteraction(
-                                interaction.getId(), interaction.getContactId()),
+                                interaction.getId(),
+                                interaction.getContactId(),
+                                previousLastInteraction),
                 callback);
     }
 }
