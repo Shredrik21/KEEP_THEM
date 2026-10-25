@@ -20,6 +20,11 @@ public class LogInteractionUseCase {
         void record(Interaction interaction, ContactRepository.CallbackWrite callback);
     }
 
+    /** Deletes an interaction; {@code InteractionRepository::removeInteraction} in the app. */
+    public interface Remover {
+        void remove(Interaction interaction, ContactRepository.CallbackWrite callback);
+    }
+
     public interface Listener {
         void onLogged();
 
@@ -27,19 +32,29 @@ public class LogInteractionUseCase {
     }
 
     public static final String SAVE_ERROR = "Не удалось сохранить связь";
+    public static final String UNDO_ERROR = "Не удалось отменить отметку";
     public static final int COMMENT_MAX_LENGTH = 500;
     private static final String LOG_TAG = LogInteractionUseCase.class.getSimpleName();
 
     private final Recorder recorder;
+    private final Remover remover;
     private final LongSupplier clock;
 
     public LogInteractionUseCase(Recorder recorder, LongSupplier clock) {
+        this(recorder, null, clock);
+    }
+
+    public LogInteractionUseCase(Recorder recorder, Remover remover, LongSupplier clock) {
         this.recorder = recorder;
+        this.remover = remover;
         this.clock = clock;
     }
 
-    /** {@code channel} may be null; a blank comment is stored as null, a long one is cut. */
-    public void execute(UUID contactId, ChannelType channel, String comment, Listener listener) {
+    /**
+     * {@code channel} may be null; a blank comment is stored as null, a long one is cut. Returns
+     * the interaction being saved, so the caller can offer {@link #undo}.
+     */
+    public Interaction execute(UUID contactId, ChannelType channel, String comment, Listener listener) {
         Interaction interaction =
                 Interaction.create(contactId, clock.getAsLong(), channel, normalize(comment));
         recorder.record(
@@ -54,6 +69,29 @@ public class LogInteractionUseCase {
                     public void onError(Exception e) {
                         Log.e(LOG_TAG, "Не удалось сохранить связь с " + contactId, e);
                         listener.onFailed(SAVE_ERROR);
+                    }
+                });
+        return interaction;
+    }
+
+    /** Removes an interaction logged by {@link #execute}; the contact's status goes back. */
+    public void undo(Interaction interaction, Listener listener) {
+        if (remover == null) {
+            listener.onFailed(UNDO_ERROR);
+            return;
+        }
+        remover.remove(
+                interaction,
+                new ContactRepository.CallbackWrite() {
+                    @Override
+                    public void onSuccess() {
+                        listener.onLogged();
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        Log.e(LOG_TAG, "Не удалось отменить отметку " + interaction.getId(), e);
+                        listener.onFailed(UNDO_ERROR);
                     }
                 });
     }

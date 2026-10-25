@@ -12,11 +12,14 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
+import com.example.keepthem.frontend.activity_main.PagerFragment;
+import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 import com.example.keepthem.frontend.helpers.ContactTexts;
 
@@ -55,11 +58,13 @@ public class StatisticsFragment extends Fragment {
             cooling.addView(caption(getString(R.string.stats_nobody_cooling)));
         for (Statistics.ContactDays item : stats.coolingSoon) {
             cooling.addView(
-                    line(
-                            row(
-                                    item.name,
-                                    getString(R.string.stats_cooling_row, item.days),
-                                    R.color.brand_violet)));
+                    openOnTap(
+                            line(
+                                    row(
+                                            item.name,
+                                            getString(R.string.stats_cooling_row, item.days),
+                                            R.color.brand_violet_text)),
+                            item));
         }
 
         LinearLayout missing = view.findViewById(R.id.stats_missing);
@@ -68,11 +73,13 @@ public class StatisticsFragment extends Fragment {
             missing.addView(caption(getString(R.string.statistics_nobody_missing)));
         for (Statistics.ContactDays item : stats.missingLongest) {
             missing.addView(
-                    line(
-                            row(
-                                    item.name,
-                                    getString(R.string.stats_missing_row, item.days),
-                                    R.color.cold_blue)));
+                    openOnTap(
+                            line(
+                                    row(
+                                            item.name,
+                                            getString(R.string.stats_missing_row, item.days),
+                                            R.color.cold_blue)),
+                            item));
         }
     }
 
@@ -105,7 +112,11 @@ public class StatisticsFragment extends Fragment {
                             requireContext(), ConnectionStatusColorHelper.of(status)));
             label.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null);
             label.setCompoundDrawablePadding(dp(DOT_PADDING_DP));
-            legend.addView(line(label));
+            View legendLine = line(label);
+            legendLine.setBackgroundResource(R.drawable.row_ripple);
+            legendLine.setOnClickListener(
+                    v -> ((PagerFragment) requireParentFragment()).showContacts(status));
+            legend.addView(legendLine);
         }
     }
 
@@ -114,6 +125,10 @@ public class StatisticsFragment extends Fragment {
         int total = stats.interactionsLastMonth;
         if (total == 0) {
             container.addView(caption(getString(R.string.stats_no_channels)));
+            return;
+        }
+        if (stats.byChannelLastMonth.isEmpty()) {
+            container.addView(caption(getString(R.string.stats_channels_hint)));
             return;
         }
         for (ChannelType channel : ChannelType.values()) {
@@ -128,14 +143,8 @@ public class StatisticsFragment extends Fragment {
                                     0)));
         }
         if (stats.noChannelLastMonth > 0) {
-            int count = stats.noChannelLastMonth;
             container.addView(
-                    line(
-                            row(
-                                    getString(R.string.stats_channel_none),
-                                    getString(
-                                            R.string.stats_legend_row, count, count * 100 / total),
-                                    0)));
+                    caption(getString(R.string.stats_channel_none_hint, stats.noChannelLastMonth)));
         }
     }
 
@@ -163,6 +172,18 @@ public class StatisticsFragment extends Fragment {
                         LinearLayout.LayoutParams.WRAP_CONTENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT));
         return labelView;
+    }
+
+    /** Makes a contact row open the contact screen. */
+    private View openOnTap(View line, Statistics.ContactDays item) {
+        line.setBackgroundResource(R.drawable.row_ripple);
+        line.setOnClickListener(
+                v ->
+                        NavHostFragment.findNavController(this)
+                                .navigate(
+                                        R.id.action_pager_to_contactDetail,
+                                        ContactDetailFragment.args(item.id)));
+        return line;
     }
 
     private static View line(TextView label) {

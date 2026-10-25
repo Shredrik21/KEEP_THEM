@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- First page "Сегодня": logo, greeting, status counters and up to three people who wait to hear
+     from you, each with the one-tap "we talked" check. The page tabs replace the old menu buttons. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/home"
@@ -11,9 +13,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="90dp"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
 
         <TextView
             android:id="@+id/logo"
@@ -24,162 +26,102 @@
             android:textSize="42sp" />
     </LinearLayout>
 
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/changeable_main_activity_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/logo_container"
-        app:layout_constraintBottom_toTopOf="@id/cute_motto_container"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
     <LinearLayout
-        android:id="@+id/welcome_card_container"
-        android:layout_width="match_parent"
+        android:id="@+id/today_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="@id/changeable_main_activity_container"
+        android:layout_marginHorizontal="16dp"
+        android:orientation="vertical"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/logo_container">
 
         <TextView
             android:id="@+id/welcome_card"
             android:layout_width="match_parent"
-            android:layout_height="150dp"
-            android:layout_marginHorizontal="35dp"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="10dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
             android:background="@drawable/welcome_card"
             android:gravity="center"
+            android:minHeight="96dp"
+            android:padding="20dp"
             android:text="@string/default_welcome_message"
             android:textColor="@color/primary_text"
-            android:textSize="19sp" />
+            android:textSize="18sp" />
+
+        <LinearLayout
+            android:id="@+id/status_container_main_activity"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <include
+                android:id="@+id/hot_status"
+                layout="@layout/status_indicator_main_activity" />
+
+            <include
+                android:id="@+id/warm_status"
+                layout="@layout/status_indicator_main_activity" />
+
+            <include
+                android:id="@+id/chilly_status"
+                layout="@layout/status_indicator_main_activity" />
+
+            <include
+                android:id="@+id/cold_status"
+                layout="@layout/status_indicator_main_activity" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp">
+
+            <TextView
+                style="@style/SectionLabel"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/today_title" />
+
+            <TextView
+                android:id="@+id/today_all_contacts"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:text="@string/today_all_contacts"
+                android:textColor="@color/brand_blue"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/today_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never" />
+
+        <TextView
+            android:id="@+id/today_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/contact_row_background"
+            android:gravity="center"
+            android:padding="20dp"
+            android:text="@string/today_empty"
+            android:textColor="@color/secondary_text"
+            android:textSize="15sp"
+            android:visibility="gone" />
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/status_container_main_activity"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="60dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="40dp"
-        android:gravity="center"
-        android:orientation="horizontal"
-        app:layout_constraintTop_toBottomOf="@id/welcome_card_container"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <include
-            android:id="@+id/hot_status"
-            layout="@layout/status_indicator_main_activity" />
-
-        <include
-            android:id="@+id/warm_status"
-            layout="@layout/status_indicator_main_activity" />
-
-        <include
-            android:id="@+id/chilly_status"
-            layout="@layout/status_indicator_main_activity" />
-
-        <include
-            android:id="@+id/cold_status"
-            layout="@layout/status_indicator_main_activity" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/buttons_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintTop_toBottomOf="@id/status_container_main_activity"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="50dp">
-
-
-        <LinearLayout
-            android:id="@+id/contacts_button_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="5dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/contacts_button"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginHorizontal="30dp"
-                android:background="@drawable/button_primary_selector"
-                android:gravity="center"
-                android:text="@string/contacts_button_message"
-                android:textColor="@color/primary_text"
-                android:textSize="18sp"
-                android:clickable="true"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/add_contact_button_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="5dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/add_contact_button"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginHorizontal="30dp"
-                android:background="@drawable/button_primary_selector"
-                android:gravity="center"
-                android:text="@string/add_contact_button_message"
-                android:textColor="@color/primary_text"
-                android:textSize="18sp"
-                android:clickable="true"/>
-        </LinearLayout>
-
-
-        <LinearLayout
-            android:id="@+id/statistics_button_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="5dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/statistics_button"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginHorizontal="30dp"
-                android:background="@drawable/button_primary_selector"
-                android:gravity="center"
-                android:text="@string/statistics_button_message"
-                android:textColor="@color/primary_text"
-                android:textSize="18sp"
-                android:clickable="true" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/settings_button_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="5dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/settings_button"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginHorizontal="30dp"
-                android:background="@drawable/button_primary_selector"
-                android:gravity="center"
-                android:text="@string/settings_button_message"
-                android:textColor="@color/primary_text"
-                android:textSize="18sp"
-                android:clickable="true"/>
-        </LinearLayout>
-    </LinearLayout>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <LinearLayout
         android:id="@+id/cute_motto_container"
@@ -194,11 +136,11 @@
             android:id="@+id/motto_line_left"
             android:layout_width="10dp"
             android:layout_height="1dp"
-            android:layout_weight="1"
-            android:background="@drawable/motto_line_left"
             android:layout_marginStart="60dp"
+            android:layout_marginTop="1dp"
             android:layout_marginEnd="7dp"
-            android:layout_marginTop="1dp"/>
+            android:layout_weight="1"
+            android:background="@drawable/motto_line_left" />
 
         <TextView
             android:id="@+id/cute_words"
@@ -207,17 +149,16 @@
             android:gravity="center"
             android:text="@string/cute_motto"
             android:textColor="@color/secondary_text"
-            android:textSize="15sp"
-            />
+            android:textSize="15sp" />
 
         <View
             android:id="@+id/motto_line_right"
             android:layout_width="10dp"
             android:layout_height="1dp"
-            android:layout_weight="1"
-            android:background="@drawable/motto_line_right"
+            android:layout_marginStart="7dp"
             android:layout_marginTop="1dp"
             android:layout_marginEnd="60dp"
-            android:layout_marginStart="7dp" />
+            android:layout_weight="1"
+            android:background="@drawable/motto_line_right" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

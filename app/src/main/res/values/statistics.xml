@@ -13,12 +13,13 @@
     <string name="stats_channel_telegram">Telegram</string>
     <string name="stats_channel_vk">VK</string>
     <string name="stats_channel_meet">Встреча</string>
-    <string name="stats_channel_none">Без канала</string>
+    <string name="stats_channel_none_hint">Ещё отметок без канала: %1$d. Открывай Telegram или звонок с экрана контакта, и канал запишется сам</string>
+    <string name="stats_channels_hint">Пока непонятно, где вы общаетесь. Открывай Telegram, VK или звонок прямо с экрана контакта, и здесь появится картина</string>
     <string name="stats_no_channels">За месяц касаний не было</string>
     <string name="stats_cooling_title">Скоро остынут</string>
-    <string name="stats_cooling_row">через %1$d дн.</string>
+    <string name="stats_cooling_row">написать в ближайшие %1$d дн.</string>
     <string name="stats_nobody_cooling">В ближайшие 3 дня никто не остынет</string>
-    <string name="stats_missing_row">+%1$d дн.</string>
+    <string name="stats_missing_row">на %1$d дн. дольше обычного</string>
 
     <style name="StatsCard">
         <item name="android:layout_width">match_parent</item>

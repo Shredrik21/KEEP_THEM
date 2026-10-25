@@ -18,6 +18,8 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.keepthem.R;
+import com.example.keepthem.backend.contact.domain.ConnectionStatus;
+import com.example.keepthem.frontend.activity_contacts.ContactsFragment;
 import com.example.keepthem.frontend.activity_contacts.ContactsFragment;
 import com.example.keepthem.frontend.activity_settings.SettingsFragment;
 import com.example.keepthem.frontend.activity_statistics.StatisticsFragment;
@@ -190,6 +192,14 @@ public class PagerFragment extends Fragment {
 
     public void showPage(int page) {
         if (pager != null) pager.setCurrentItem(page);
+    }
+
+    /** Contacts page filtered by a status (null = all), e.g. from a statistics legend row. */
+    public void showContacts(@Nullable ConnectionStatus status) {
+        showPage(PAGE_CONTACTS);
+        // FragmentStateAdapter tags its pages "f" + item id (= position here).
+        Fragment page = getChildFragmentManager().findFragmentByTag("f" + PAGE_CONTACTS);
+        if (page instanceof ContactsFragment) ((ContactsFragment) page).showStatus(status);
     }
 
     private static final class PagesAdapter extends FragmentStateAdapter {

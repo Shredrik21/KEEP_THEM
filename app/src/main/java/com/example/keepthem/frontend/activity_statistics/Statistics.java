@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /** Immutable statistics snapshot computed from contacts and their interactions at {@code now}. */
 public final class Statistics {
@@ -20,10 +21,12 @@ public final class Statistics {
      * A contact with a number of days: overdue days for "missing", days left for "cooling soon".
      */
     public static final class ContactDays {
+        public final UUID id;
         public final String name;
         public final long days;
 
-        ContactDays(String name, long days) {
+        ContactDays(UUID id, String name, long days) {
+            this.id = id;
             this.name = name;
             this.days = days;
         }
@@ -89,9 +92,9 @@ public final class Statistics {
         for (Contact contact : contacts) {
             long left = contact.getThresholdDays() * DAY_MS - (now - contact.getLastInteraction());
             if (left <= 0) {
-                b.missing.add(new ContactDays(contact.getName(), -left / DAY_MS));
+                b.missing.add(new ContactDays(contact.getId(), contact.getName(), -left / DAY_MS));
             } else if (left <= COOLING_SOON_DAYS * DAY_MS) {
-                b.coolingSoon.add(new ContactDays(contact.getName(), (left + DAY_MS - 1) / DAY_MS));
+                b.coolingSoon.add(new ContactDays(contact.getId(), contact.getName(), (left + DAY_MS - 1) / DAY_MS));
             }
         }
         b.missing.sort(Comparator.comparingLong((ContactDays c) -> c.days).reversed());

@@ -11,4 +11,4 @@
 **Paints UI:** `ContactAdapter.ContactViewHolder.bind` → `StatusRingView.setStatus` (ring colour from `ConnectionStatusColorHelper.of`, fill = daysLeft / threshold) and the hint colour from `ContactTexts.textColor`; `ContactsFragment.setUpFilter` tints the chip dots with `setChipIconTint`. See [ui-registry](../design/ui-registry.md).
 **Problems:** all interactions are loaded to find each contact's newest channel (fine for hundreds of rows); the check button has no undo; the status label switch is still duplicated in `ContactDetailFragment` and `StatisticsFragment`.
 **Plans:** search (the canvas has a search icon); swipe right on a row to log a talk.
-**Verified against code:** 2026-10-25, iteration A (filter chips: transparent `chipSurfaceColor`)
+**Verified against code:** 2026-10-25, iteration B (check button → `TalkLogger` with undo Snackbar anchored to the FAB; `showStatus(status)` selects a filter chip)

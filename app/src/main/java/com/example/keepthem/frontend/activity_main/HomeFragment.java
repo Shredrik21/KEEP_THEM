@@ -9,15 +9,26 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
+import com.example.keepthem.frontend.activity_contacts.ContactAdapter;
+import com.example.keepthem.frontend.activity_contacts.ContactListItem;
+import com.example.keepthem.frontend.activity_contacts.ContactsViewModel;
+import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.GradientTextHelper;
+import com.example.keepthem.frontend.helpers.TalkLogger;
 
 import java.util.Calendar;
+import java.util.List;
 
-/** Home page of the pager: greeting, status counters and menu buttons. */
+/**
+ * First page "Сегодня": greeting, status counters and up to {@link TodayPicker#LIMIT} people who
+ * wait to hear from you, each with the one-tap "we talked" check (undo in the Snackbar).
+ */
 public class HomeFragment extends Fragment {
 
     /** Logo top margin from fragment_home.xml. */
@@ -34,13 +45,12 @@ public class HomeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         root = view;
+        ViewModelProvider.Factory factory =
+                AppContainer.from(requireContext()).getViewModelFactory();
 
         renderStatusCounts(StatusCounts.empty());
-        MainViewModel viewModel =
-                new ViewModelProvider(
-                                this, AppContainer.from(requireContext()).getViewModelFactory())
-                        .get(MainViewModel.class);
-        viewModel
+        new ViewModelProvider(this, factory)
+                .get(MainViewModel.class)
                 .getStatusCounts()
                 .observe(
                         getViewLifecycleOwner(),
@@ -51,28 +61,30 @@ public class HomeFragment extends Fragment {
                                     counts,
                                     Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
                         });
-
         WelcomeMessageHelper.setDefaultWelcomeMessage(view.findViewById(R.id.welcome_card));
-
         GradientTextHelper.doGradientTextForLogo(view.findViewById(R.id.logo));
-        GradientTextHelper.doGradientTextForButton(view.findViewById(R.id.contacts_button));
-        GradientTextHelper.doGradientTextForButton(view.findViewById(R.id.add_contact_button));
-        GradientTextHelper.doGradientTextForButton(view.findViewById(R.id.statistics_button));
-        GradientTextHelper.doGradientTextForButton(view.findViewById(R.id.settings_button));
 
-        view.findViewById(R.id.contacts_button)
-                .setOnClickListener(v -> showPage(PagerFragment.PAGE_CONTACTS));
+        ContactAdapter today = new ContactAdapter(this::openContact, this::logTalk);
+        RecyclerView list = view.findViewById(R.id.today_list);
+        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        list.setAdapter(today);
+        View empty = view.findViewById(R.id.today_empty);
+        new ViewModelProvider(this, factory)
+                .get(ContactsViewModel.class)
+                .getContacts()
+                .observe(
+                        getViewLifecycleOwner(),
+                        items -> {
+                            List<ContactListItem> picked =
+                                    TodayPicker.pick(items, TodayPicker.LIMIT);
+                            today.submitList(picked);
+                            empty.setVisibility(picked.isEmpty() ? View.VISIBLE : View.GONE);
+                        });
+
         view.findViewById(R.id.status_container_main_activity)
                 .setOnClickListener(v -> showPage(PagerFragment.PAGE_CONTACTS));
-        view.findViewById(R.id.statistics_button)
-                .setOnClickListener(v -> showPage(PagerFragment.PAGE_STATISTICS));
-        view.findViewById(R.id.settings_button)
-                .setOnClickListener(v -> showPage(PagerFragment.PAGE_SETTINGS));
-        view.findViewById(R.id.add_contact_button)
-                .setOnClickListener(
-                        v ->
-                                NavHostFragment.findNavController(this)
-                                        .navigate(R.id.action_pager_to_addContact));
+        view.findViewById(R.id.today_all_contacts)
+                .setOnClickListener(v -> showPage(PagerFragment.PAGE_CONTACTS));
     }
 
     @Override
@@ -101,6 +113,17 @@ public class HomeFragment extends Fragment {
 
     private void showPage(int page) {
         ((PagerFragment) requireParentFragment()).showPage(page);
+    }
+
+    private void openContact(ContactListItem item) {
+        NavHostFragment.findNavController(this)
+                .navigate(
+                        R.id.action_pager_to_contactDetail,
+                        ContactDetailFragment.args(item.getId()));
+    }
+
+    private void logTalk(ContactListItem item) {
+        TalkLogger.log(this, null, item.getId(), item.getName(), null, null, null);
     }
 
     private void renderStatusCounts(StatusCounts counts) {

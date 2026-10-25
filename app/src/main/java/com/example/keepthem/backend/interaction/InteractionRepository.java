@@ -41,4 +41,14 @@ public class InteractionRepository {
                 () -> interactionDao.recordInteraction(InteractionMapper.toEntity(interaction)),
                 callback);
     }
+
+    /** Deletes a just-logged interaction ("Отменить") and restores the contact's last one. */
+    public void removeInteraction(
+            Interaction interaction, ContactRepository.CallbackWrite callback) {
+        writer.run(
+                () ->
+                        interactionDao.undoInteraction(
+                                interaction.getId(), interaction.getContactId()),
+                callback);
+    }
 }

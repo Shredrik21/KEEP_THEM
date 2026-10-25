@@ -16,12 +16,12 @@ import android.view.animation.PathInterpolator;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.example.keepthem.R;
+import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.backend.AppSettings;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.di.AppContainer;
@@ -130,15 +130,17 @@ public class AddContactFragment extends BottomSheetDialogFragment
     @Override
     public void onCreated() {
         if (!isAdded()) return;
-        Toast.makeText(requireContext(), R.string.contact_created_message, Toast.LENGTH_SHORT)
-                .show();
+        Feedback.show(
+                requireActivity().findViewById(android.R.id.content),
+                getString(R.string.contact_created_message));
         dismiss();
     }
 
     @Override
     public void onFailed(String error) {
         if (!isAdded()) return;
-        Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+        View sheet = getView();
+        if (sheet != null) Feedback.error(sheet, error);
     }
 
     private void save() {

@@ -89,7 +89,10 @@ public final class AppContainer {
     }
 
     public LogInteractionUseCase logInteractionUseCase() {
-        return new LogInteractionUseCase(interactionRepository::recordInteraction, clock);
+        return new LogInteractionUseCase(
+                interactionRepository::recordInteraction,
+                interactionRepository::removeInteraction,
+                clock);
     }
 
     public UpdateContactUseCase updateContactUseCase() {

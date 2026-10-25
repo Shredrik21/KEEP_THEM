@@ -11,4 +11,4 @@
 **Paints UI:** —
 **Problems:** —
 **Plans:** phase 7 — channel of the interaction from intents; phase 9 — statistics over history.
-**Verified against code:** 2026-10-24, phase 13
+**Verified against code:** 2026-10-25, iteration B (`InteractionDao.undoInteraction` = delete + `recomputeLastInteraction` in one transaction; `InteractionRepository.removeInteraction`)

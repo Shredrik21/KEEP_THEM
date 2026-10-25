@@ -2,7 +2,7 @@
     <string name="app_name">KEEP THEM!</string>
     <string name="default_welcome_message">Сегодня отличный день для укрепления связей!</string>
     <string name="contacts_button_message">Контакты</string>
-    <string name="tab_home">Главная</string>
+    <string name="tab_home">Сегодня</string>
     <string name="contacts_title">Контакты</string>
     <string name="contacts_add_description">Добавить контакт</string>
     <string name="contacts_empty_message">Пока никого нет. Нажми «+», чтобы добавить первого человека.</string>
@@ -83,7 +83,7 @@
     <string name="statistics_by_status_title">По статусам</string>
     <string name="statistics_period_title">Связь за период</string>
     <string name="statistics_period">За 7 дней: %1$d · за 30 дней: %2$d</string>
-    <string name="statistics_missing_title">Дольше всех без связи</string>
+    <string name="statistics_missing_title">Дольше обычного ритма</string>
     <string name="statistics_missing_row">%1$s — просрочено на %2$d дн.</string>
     <string name="statistics_nobody_missing">Все на связи</string>
     <string name="settings_default_limit_title">Лимит дней для новых контактов</string>
@@ -128,4 +128,15 @@
     <string name="channel_action_call">Позвонить</string>
     <string name="history_manual">Отметка</string>
     <string name="history_message">%1$s · сообщение</string>
+
+    <!-- Iteration B: "Сегодня", undo, quick channels -->
+    <string name="today_title">Кому написать сегодня</string>
+    <string name="today_all_contacts">Все контакты</string>
+    <string name="today_empty">Сегодня никто не ждёт: со всеми на связи</string>
+    <string name="feedback_undo">Отменить</string>
+    <string name="feedback_talked">Отметили: пообщались с %1$s</string>
+    <string name="feedback_undone">Отметку отменили</string>
+    <string name="detail_channel_add">+ %1$s</string>
+    <string name="detail_channel_added">Канал добавлен</string>
+    <string name="detail_channel_error">Не удалось добавить канал</string>
 </resources>

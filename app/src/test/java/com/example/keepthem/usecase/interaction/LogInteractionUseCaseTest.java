@@ -68,4 +68,33 @@ public class LogInteractionUseCaseTest {
         assertEquals(LogInteractionUseCase.COMMENT_MAX_LENGTH,
                 LogInteractionUseCase.normalize(longComment).length());
     }
+
+    @Test
+    public void undo_removesTheLoggedInteraction() {
+        List<Interaction> removed = new ArrayList<>();
+        LogInteractionUseCase useCase =
+                new LogInteractionUseCase(
+                        (i, cb) -> cb.onSuccess(),
+                        (i, cb) -> {
+                            removed.add(i);
+                            cb.onSuccess();
+                        },
+                        () -> NOW);
+
+        Interaction saved = useCase.execute(contactId, null, null, listener);
+        useCase.undo(saved, listener);
+
+        assertEquals(List.of(saved), removed);
+        assertEquals(2, logged);
+    }
+
+    @Test
+    public void undo_withoutRemoverReportsError() {
+        LogInteractionUseCase useCase =
+                new LogInteractionUseCase((i, cb) -> cb.onSuccess(), () -> NOW);
+
+        useCase.undo(useCase.execute(contactId, null, null, listener), listener);
+
+        assertEquals(List.of(LogInteractionUseCase.UNDO_ERROR), errors);
+    }
 }

@@ -4,15 +4,15 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.RadioGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SwitchCompat;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import androidx.fragment.app.Fragment;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.AppSettings;
+import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.reminders.ReminderScheduler;
 import com.example.keepthem.reminders.ReminderSettings;
 import com.example.keepthem.usecase.contact.ContactInputValidator;
@@ -34,14 +34,14 @@ public class SettingsFragment extends Fragment {
         view.findViewById(R.id.settings_default_limit_save).setOnClickListener(v -> {
             String input = limit.getText().toString().trim();
             if (ContactInputValidator.validate("ok", input) != null) {
-                Toast.makeText(requireContext(), R.string.settings_limit_error, Toast.LENGTH_SHORT).show();
+                Feedback.error(view, getString(R.string.settings_limit_error));
                 return;
             }
             app.setDefaultThresholdDays(Integer.parseInt(input));
-            Toast.makeText(requireContext(), R.string.settings_saved, Toast.LENGTH_SHORT).show();
+            Feedback.show(view, getString(R.string.settings_saved));
         });
 
-        SwitchCompat enabled = view.findViewById(R.id.settings_reminders_enabled);
+        MaterialSwitch enabled = view.findViewById(R.id.settings_reminders_enabled);
         RadioGroup period = view.findViewById(R.id.settings_reminder_period);
         enabled.setChecked(reminders.isEnabled());
         period.check(idForHours(reminders.getPeriodHours()));

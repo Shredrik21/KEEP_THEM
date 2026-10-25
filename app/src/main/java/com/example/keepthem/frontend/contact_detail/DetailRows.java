@@ -59,6 +59,26 @@ final class DetailRows {
         return tile;
     }
 
+    /** Dimmed "+ Telegram" tile for a channel the contact does not have yet. */
+    static TextView addChannelTile(Context context, ChannelType type, boolean first) {
+        TextView tile = new TextView(context, null, 0, R.style.ChannelTile);
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(0, dp(context, TILE_HEIGHT_DP), 1f);
+        if (!first) params.setMarginStart(dp(context, TILE_GAP_DP));
+        tile.setLayoutParams(params);
+        tile.setText(
+                context.getString(
+                        R.string.detail_channel_add, context.getString(ContactDetailFragment.channelLabel(type))));
+        tile.setTextColor(ContextCompat.getColor(context, R.color.secondary_text));
+        Drawable icon = ContextCompat.getDrawable(context, channelIcon(type)).mutate();
+        int size = dp(context, ICON_DP);
+        icon.setBounds(0, 0, size, size);
+        icon.setTint(ContextCompat.getColor(context, R.color.inactive_gray));
+        tile.setCompoundDrawablesRelative(null, icon, null, null);
+        tile.setCompoundDrawablePadding(dp(context, ICON_GAP_DP));
+        return tile;
+    }
+
     @DrawableRes
     static int channelIcon(ChannelType type) {
         switch (type) {

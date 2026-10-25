@@ -31,7 +31,10 @@ import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.backend.note.domain.Note;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
+import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.frontend.helpers.ContactTexts;
+import com.example.keepthem.frontend.helpers.Feedback;
+import com.example.keepthem.frontend.helpers.TalkLogger;
 import com.example.keepthem.frontend.helpers.StatusRingView;
 import com.example.keepthem.frontend.helpers.TemperatureScaleView;
 import com.example.keepthem.usecase.contact.UpdateContactUseCase;
@@ -39,6 +42,8 @@ import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
 
 import java.util.Calendar;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 
@@ -53,6 +58,10 @@ public class ContactDetailFragment extends Fragment {
     private static final int REMINDER_HOUR = 10;
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final int PILL_ALPHA = 0x1F;
+    /** Channels offered as "+ add" tiles when the contact has none of them yet. */
+    private static final ChannelType[] QUICK_CHANNELS = {
+        ChannelType.CALL, ChannelType.TELEGRAM, ChannelType.VK
+    };
 
     private AppContainer container;
     private UUID contactId;
@@ -180,14 +189,57 @@ public class ContactDetailFragment extends Fragment {
     private void renderChannels(View view, List<ContactChannel> channels) {
         LinearLayout list = view.findViewById(R.id.detail_channels_list);
         list.removeAllViews();
-        list.setVisibility(channels == null || channels.isEmpty() ? View.GONE : View.VISIBLE);
-        if (channels == null) return;
-        for (int i = 0; i < channels.size(); i++) {
-            ContactChannel channel = channels.get(i);
-            TextView tile = DetailRows.channelTile(requireContext(), channel, i == 0);
-            tile.setOnClickListener(v -> openChannel(channel));
+        Set<ChannelType> saved = EnumSet.noneOf(ChannelType.class);
+        if (channels != null) {
+            for (ContactChannel channel : channels) {
+                TextView tile =
+                        DetailRows.channelTile(requireContext(), channel, list.getChildCount() == 0);
+                tile.setOnClickListener(v -> openChannel(channel));
+                list.addView(tile);
+                saved.add(channel.getType());
+            }
+        }
+        for (ChannelType type : QUICK_CHANNELS) {
+            if (saved.contains(type)) continue;
+            TextView tile =
+                    DetailRows.addChannelTile(requireContext(), type, list.getChildCount() == 0);
+            tile.setOnClickListener(v -> askHandle(type));
             list.addView(tile);
         }
+    }
+
+    /** Adds a missing channel right from the contact screen, then it can be opened in one tap. */
+    private void askHandle(ChannelType type) {
+        EditText input = new EditText(requireContext());
+        input.setHint(R.string.add_contact_channel_hint);
+        input.setSingleLine(true);
+        new AlertDialog.Builder(requireContext())
+                .setTitle(channelLabel(type))
+                .setView(input)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(
+                        R.string.detail_note_save,
+                        (dialog, which) -> saveChannel(type, input.getText().toString().trim()))
+                .show();
+    }
+
+    private void saveChannel(ChannelType type, String handle) {
+        if (handle.isEmpty()) return;
+        container
+                .getContactChannelRepository()
+                .insertChannel(
+                        ContactChannel.create(contactId, type, handle),
+                        new ContactRepository.CallbackWrite() {
+                            @Override
+                            public void onSuccess() {
+                                toast(getString(R.string.detail_channel_added));
+                            }
+
+                            @Override
+                            public void onError(Exception e) {
+                                toast(getString(R.string.detail_channel_error));
+                            }
+                        });
     }
 
     private void renderNotes(View view, List<Note> notes) {
@@ -230,25 +282,18 @@ public class ContactDetailFragment extends Fragment {
 
     private void logInteraction(View view) {
         EditText comment = view.findViewById(R.id.detail_comment_field);
-        container
-                .logInteractionUseCase()
-                .execute(
-                        contactId,
-                        null,
-                        comment.getText().toString(),
-                        new LogInteractionUseCase.Listener() {
-                            @Override
-                            public void onLogged() {
-                                if (!isAdded()) return;
-                                comment.setText("");
-                                toast(getString(R.string.detail_logged_message));
-                            }
+        TalkLogger.log(
+                this,
+                null,
+                contactId,
+                contactName(),
+                null,
+                comment.getText().toString(),
+                () -> comment.setText(""));
+    }
 
-                            @Override
-                            public void onFailed(String error) {
-                                toast(error);
-                            }
-                        });
+    private String contactName() {
+        return contact == null ? "" : contact.getName();
     }
 
     /** Phase 7: opens the channel app; on return asks whether the talk happened. */
@@ -283,23 +328,7 @@ public class ContactDetailFragment extends Fragment {
     }
 
     private void logWith(ChannelType channel) {
-        container
-                .logInteractionUseCase()
-                .execute(
-                        contactId,
-                        channel,
-                        null,
-                        new LogInteractionUseCase.Listener() {
-                            @Override
-                            public void onLogged() {
-                                toast(getString(R.string.detail_logged_message));
-                            }
-
-                            @Override
-                            public void onFailed(String error) {
-                                toast(error);
-                            }
-                        });
+        TalkLogger.log(this, null, contactId, contactName(), channel, null, null);
     }
 
     private void startEditing(View view, Note note) {
@@ -438,8 +467,10 @@ public class ContactDetailFragment extends Fragment {
         return row;
     }
 
+    /** Snackbar on the activity content, so it also survives leaving this screen. */
     private void toast(String text) {
-        if (isAdded()) Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show();
+        if (getActivity() == null) return;
+        Feedback.show(requireActivity().findViewById(android.R.id.content), text);
     }
 
     public static int channelLabel(ChannelType type) {

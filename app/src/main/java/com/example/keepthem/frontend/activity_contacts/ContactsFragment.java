@@ -4,7 +4,6 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,7 +21,7 @@ import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.activity_main.StatusCounts;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
-import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
+import com.example.keepthem.frontend.helpers.TalkLogger;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
@@ -153,26 +152,16 @@ public class ContactsFragment extends Fragment {
     }
 
     private void logTalk(ContactListItem item) {
-        AppContainer.from(requireContext())
-                .logInteractionUseCase()
-                .execute(
-                        item.getId(),
-                        null,
-                        null,
-                        new LogInteractionUseCase.Listener() {
-                            @Override
-                            public void onLogged() {
-                                toast(getString(R.string.detail_logged_message));
-                            }
-
-                            @Override
-                            public void onFailed(String error) {
-                                toast(error);
-                            }
-                        });
+        View fab = requireView().findViewById(R.id.contacts_add_contact_button);
+        TalkLogger.log(this, fab, item.getId(), item.getName(), null, null, null);
     }
 
-    private void toast(String text) {
-        if (isAdded()) Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show();
+    /** Selects the filter chip of a status (null = all); used by the statistics page. */
+    public void showStatus(@Nullable ConnectionStatus status) {
+        View root = getView();
+        if (root == null) return;
+        int chip = R.id.filter_all;
+        if (status != null) chip = STATUS_CHIPS[status.ordinal()];
+        ((ChipGroup) root.findViewById(R.id.contacts_filter_group)).check(chip);
     }
 }
