@@ -18,6 +18,7 @@ import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
+import com.example.keepthem.frontend.helpers.ContactTexts;
 
 /**
  * Statistics page in cards: share of contacts in touch with the status scale, interactions per
@@ -94,7 +95,7 @@ public class StatisticsFragment extends Fragment {
             int percent = stats.total == 0 ? 0 : count * 100 / stats.total;
             TextView label =
                     row(
-                            getString(statusLabel(status)),
+                            getString(ContactTexts.legend(status)),
                             getString(R.string.stats_legend_row, count, percent),
                             0);
             Drawable dot =
@@ -178,18 +179,6 @@ public class StatisticsFragment extends Fragment {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private static int statusLabel(ConnectionStatus status) {
-        switch (status) {
-            case HOT:
-                return R.string.status_hot;
-            case WARM:
-                return R.string.status_warm;
-            case CHILLY:
-                return R.string.status_chilly;
-            default:
-                return R.string.status_cold;
-        }
-    }
 
     private static int channelLabel(ChannelType channel) {
         switch (channel) {

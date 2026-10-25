@@ -163,7 +163,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/channel_call"
-                app:chipIcon="@drawable/calls_icon"
+                app:chipIcon="@drawable/ic_channel_call"
+                app:chipIconTint="@color/brand_blue"
                 app:chipIconSize="20dp"
                 app:chipIconVisible="true" />
 
@@ -173,7 +174,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/channel_telegram"
-                app:chipIcon="@drawable/telegram_icon"
+                app:chipIcon="@drawable/ic_channel_telegram"
+                app:chipIconTint="@color/telegram_blue"
                 app:chipIconSize="20dp"
                 app:chipIconVisible="true" />
 
@@ -183,7 +185,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/channel_vk"
-                app:chipIcon="@drawable/vk_icon"
+                app:chipIcon="@drawable/ic_channel_vk"
+                app:chipIconTint="@color/vk_blue"
                 app:chipIconSize="20dp"
                 app:chipIconVisible="true" />
         </com.google.android.material.chip.ChipGroup>

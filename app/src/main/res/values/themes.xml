@@ -1,8 +1,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.KEEPTHEM" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Dark only (design/tokens.md): dialogs, chips and system bars follow the dark theme. -->
+    <style name="Base.Theme.KEEPTHEM" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="colorPrimary">@color/brand_blue</item>
+        <!-- Surfaces are painted by our drawables; no primary tint on elevated chips and sheets. -->
+        <item name="elevationOverlayEnabled">false</item>
     </style>
 
     <style name="Theme.KEEPTHEM" parent="Base.Theme.KEEPTHEM" />

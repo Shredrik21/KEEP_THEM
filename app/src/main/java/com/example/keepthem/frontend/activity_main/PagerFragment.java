@@ -29,6 +29,8 @@ import com.google.android.material.tabs.TabLayoutMediator;
  * any page but Home returns to Home; on Home it falls through to the activity (exit).
  */
 public class PagerFragment extends Fragment {
+    /** Bottom system bar inset; pages are padded by it. */
+    private int navBarHeight;
 
     public static final int PAGE_HOME = 0;
     public static final int PAGE_CONTACTS = 1;
@@ -102,6 +104,10 @@ public class PagerFragment extends Fragment {
                                     WindowInsetsCompat.Type.systemBars()
                                             | WindowInsetsCompat.Type.displayCutout());
                     v.setPadding(bars.left, bars.top, bars.right, 0);
+                    if (navBarHeight != bars.bottom) {
+                        navBarHeight = bars.bottom;
+                        offsetPages(v.getHeight());
+                    }
                     return insets;
                 });
         ViewCompat.requestApplyInsets(tabs);
@@ -130,7 +136,8 @@ public class PagerFragment extends Fragment {
         }
     }
 
-    private static void offsetPage(Fragment page, View root, int tabsHeight) {
+    /** Pages but Home sit below the tabs and above the navigation bar (edge-to-edge). */
+    private void offsetPage(Fragment page, View root, int tabsHeight) {
         if (page instanceof HomeFragment) {
             ((HomeFragment) page).keepLogoBelow(tabsHeight);
             return;
@@ -144,7 +151,7 @@ public class PagerFragment extends Fragment {
                 root.getPaddingLeft(),
                 (int) original + tabsHeight,
                 root.getPaddingRight(),
-                root.getPaddingBottom());
+                navBarHeight);
     }
 
     /**

@@ -50,6 +50,21 @@ public final class ContactTexts {
         }
     }
 
+    /** Statistics legend label for a status, in words of the app, not status names. */
+    @StringRes
+    public static int legend(ConnectionStatus status) {
+        switch (status) {
+            case HOT:
+                return R.string.legend_hot;
+            case WARM:
+                return R.string.legend_warm;
+            case CHILLY:
+                return R.string.legend_chilly;
+            default:
+                return R.string.legend_cold;
+        }
+    }
+
     /** Encouraging line on the contact screen for a status. */
     @StringRes
     public static int mood(ConnectionStatus status) {

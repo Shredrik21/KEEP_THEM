@@ -11,4 +11,4 @@
 **Paints UI:** `ConnectionStatusColorHelper.of` — status colour for the list status stripe and main screen circles; `GradientTextHelper.doGradientTextForLogo` (the scale in order, intentional) / `doGradientTextForButton` — text shaders (`brand_blue`, `cold_blue`, `inactive_gray`). See [ui-audit](../design/ui-audit.md).
 **Problems:** NPE on null status; RADIAL/SWEEP modes untested; with zero view size the gradient is silently skipped and not recomputed on resize.
 **Plans:** —
-**Verified against code:** 2026-10-24, design canvas iteration 1
+**Verified against code:** 2026-10-25, iteration A (ring: track alpha 110, minimum arc 12%; `ContactTexts.legend`)

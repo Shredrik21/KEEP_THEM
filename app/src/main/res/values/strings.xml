@@ -38,10 +38,10 @@
     <string name="detail_delete_button">Удалить</string>
     <string name="detail_delete_confirm">Удалить контакт «%1$s» вместе с историей и заметками?</string>
     <string name="detail_deleted_message">Контакт удалён</string>
-    <string name="status_hot">Горячий</string>
-    <string name="status_warm">Тёплый</string>
-    <string name="status_chilly">Прохладный</string>
-    <string name="status_cold">Холодный</string>
+    <string name="legend_hot">Недавно общались</string>
+    <string name="legend_warm">Скоро пора написать</string>
+    <string name="legend_chilly">Ждут весточки</string>
+    <string name="legend_cold">Давно не общались</string>
     <string name="channel_call">Звонок</string>
     <string name="channel_telegram">Telegram</string>
     <string name="channel_vk">VK</string>
@@ -59,7 +59,7 @@
     <string name="add_contact_limit_month">Месяц</string>
     <string name="add_contact_limit_custom">Свой</string>
     <string name="add_contact_custom_days_hint">Сколько дней?</string>
-    <string name="add_contact_cold_after">COLD через %1$d дн.</string>
+    <string name="add_contact_cold_after">Напомню о человеке через %1$d дн.</string>
     <string name="add_contact_channels_label">Каналы</string>
     <string name="add_contact_add_note">+ Добавить заметку</string>
     <string name="add_contact_cancel">Отмена</string>

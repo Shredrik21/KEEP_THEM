@@ -67,6 +67,7 @@
     <!-- Day-limit and channel chips (phase 12). -->
     <style name="SheetChip" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/background_button_dark_blue</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
         <item name="chipStrokeColor">@color/chip_limit_stroke</item>
         <item name="chipStrokeWidth">1dp</item>
         <item name="android:textColor">@color/chip_text</item>
@@ -107,6 +108,7 @@
     <!-- Status filter chip of the contacts list (design canvas 2026-10-24). -->
     <style name="FilterChip" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/filter_chip_background</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
         <item name="chipStrokeColor">@color/filter_chip_stroke</item>
         <item name="chipStrokeWidth">1dp</item>
         <item name="chipCornerRadius">18dp</item>
@@ -138,7 +140,9 @@
         <item name="android:foreground">?attr/selectableItemBackground</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">6dp</item>
         <item name="android:textColor">@color/primary_text</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">12sp</item>
     </style>
 </resources>

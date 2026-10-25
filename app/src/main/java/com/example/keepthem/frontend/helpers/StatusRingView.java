@@ -20,7 +20,9 @@ import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 public class StatusRingView extends View {
     private static final float STROKE_DP = 3f;
     private static final float TEXT_SHARE = 0.4f;
-    private static final int TRACK_ALPHA = 70;
+    private static final int TRACK_ALPHA = 110;
+    /** Smallest arc, so a cold contact still shows a ring in its colour. */
+    private static final float MIN_ARC = 0.12f;
     private static final float START_ANGLE = -90f;
     private static final float FULL_CIRCLE = 360f;
 
@@ -81,9 +83,8 @@ public class StatusRingView extends View {
         canvas.drawCircle(cx, cy, radius, discPaint);
         oval.set(cx - radius, cy - radius, cx + radius, cy + radius);
         canvas.drawOval(oval, trackPaint);
-        if (fraction > 0f) {
-            canvas.drawArc(oval, START_ANGLE, FULL_CIRCLE * fraction, false, arcPaint);
-        }
+        canvas.drawArc(
+                oval, START_ANGLE, FULL_CIRCLE * Math.max(MIN_ARC, fraction), false, arcPaint);
         textPaint.setTextSize(size * TEXT_SHARE);
         float baseline = cy - (textPaint.descent() + textPaint.ascent()) / 2f;
         canvas.drawText(initial, cx, baseline, textPaint);

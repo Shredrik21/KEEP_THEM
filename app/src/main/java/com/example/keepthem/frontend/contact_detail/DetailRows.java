@@ -3,6 +3,7 @@ package com.example.keepthem.frontend.contact_detail;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -11,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
@@ -28,6 +30,8 @@ final class DetailRows {
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final int TILE_HEIGHT_DP = 56;
     private static final int TILE_GAP_DP = 8;
+    private static final int ICON_DP = 18;
+    private static final int ICON_GAP_DP = 2;
     private static final int CARD_GAP_DP = 8;
     private static final int DOT_DP = 8;
     private static final int OLD_HISTORY_DAYS = 30;
@@ -45,11 +49,31 @@ final class DetailRows {
                 channel.getType() == ChannelType.CALL
                         ? context.getString(R.string.channel_action_call)
                         : context.getString(ContactDetailFragment.channelLabel(channel.getType())));
-        tile.setTextColor(ContextCompat.getColor(context, channelColor(channel.getType())));
+        Drawable icon = ContextCompat.getDrawable(context, channelIcon(channel.getType())).mutate();
+        int size = dp(context, ICON_DP);
+        icon.setBounds(0, 0, size, size);
+        icon.setTint(ContextCompat.getColor(context, channelColor(channel.getType())));
+        tile.setCompoundDrawablesRelative(null, icon, null, null);
+        tile.setCompoundDrawablePadding(dp(context, ICON_GAP_DP));
         tile.setContentDescription(tile.getText() + " " + channel.getHandle());
         return tile;
     }
 
+    @DrawableRes
+    static int channelIcon(ChannelType type) {
+        switch (type) {
+            case CALL:
+                return R.drawable.ic_channel_call;
+            case TELEGRAM:
+                return R.drawable.ic_channel_telegram;
+            case VK:
+                return R.drawable.ic_channel_vk;
+            default:
+                return R.drawable.ic_channel_meet;
+        }
+    }
+
+    /** Icon colour of a channel tile; the label stays white. */
     @ColorRes
     private static int channelColor(ChannelType type) {
         switch (type) {
@@ -58,7 +82,7 @@ final class DetailRows {
             case VK:
                 return R.color.vk_blue;
             default:
-                return R.color.primary_text;
+                return R.color.secondary_text;
         }
     }
 

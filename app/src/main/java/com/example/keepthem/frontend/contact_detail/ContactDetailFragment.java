@@ -15,6 +15,9 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -75,6 +78,7 @@ public class ContactDetailFragment extends Fragment {
             String saved = savedInstanceState.getString(STATE_PENDING_CHANNEL);
             if (saved != null) pendingChannel = ChannelType.valueOf(saved);
         }
+        keepBelowSystemBars(view);
         container = AppContainer.from(requireContext());
         contactId = UUID.fromString(requireArguments().getString(ARG_CONTACT_ID));
         ContactDetailViewModel viewModel =
@@ -103,6 +107,24 @@ public class ContactDetailFragment extends Fragment {
                 .setOnClickListener(v -> toggle(view.findViewById(R.id.detail_edit_section)));
         view.findViewById(R.id.detail_notes_add)
                 .setOnClickListener(v -> toggle(view.findViewById(R.id.detail_note_input_row)));
+    }
+
+    /** Edge-to-edge: the screen starts below the status bar and ends above the navigation bar. */
+    private static void keepBelowSystemBars(View root) {
+        int top = root.getPaddingTop();
+        int bottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(
+                root,
+                (v, insets) -> {
+                    Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                    v.setPadding(
+                            v.getPaddingLeft(),
+                            top + bars.top,
+                            v.getPaddingRight(),
+                            bottom + bars.bottom);
+                    return insets;
+                });
+        ViewCompat.requestApplyInsets(root);
     }
 
     private static void toggle(View section) {
@@ -418,19 +440,6 @@ public class ContactDetailFragment extends Fragment {
 
     private void toast(String text) {
         if (isAdded()) Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show();
-    }
-
-    static int statusLabel(ConnectionStatus status) {
-        switch (status) {
-            case HOT:
-                return R.string.status_hot;
-            case WARM:
-                return R.string.status_warm;
-            case CHILLY:
-                return R.string.status_chilly;
-            default:
-                return R.string.status_cold;
-        }
     }
 
     public static int channelLabel(ChannelType type) {
