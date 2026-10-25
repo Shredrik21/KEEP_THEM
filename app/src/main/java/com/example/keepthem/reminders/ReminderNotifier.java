@@ -69,8 +69,10 @@ public final class ReminderNotifier {
         post(context, noteId.hashCode(), builder);
     }
 
-    static boolean canPost(Context context) {
+    /** Reminders are on and Android lets the app post notifications. */
+    public static boolean canPost(Context context) {
         if (!ReminderSettings.of(context).isEnabled()) return false;
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false;
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
                 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
                         == PackageManager.PERMISSION_GRANTED;

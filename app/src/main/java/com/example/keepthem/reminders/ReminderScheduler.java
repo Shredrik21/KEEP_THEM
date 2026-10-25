@@ -69,6 +69,32 @@ public final class ReminderScheduler {
                 NOTE_WORK_PREFIX + note.getId(), ExistingWorkPolicy.REPLACE, request);
     }
 
+    /**
+     * After reminders are turned on or the permission is granted: the daily check and every note
+     * reminder still ahead are scheduled again (off the main thread).
+     */
+    public static void rescheduleAll(Context context) {
+        Context app = context.getApplicationContext();
+        new Thread(
+                        () -> {
+                            ReminderSettings settings = ReminderSettings.of(app);
+                            if (!settings.isEnabled()) return;
+                            scheduleDaily(app, settings.getReminderMinutes(), true);
+                            long now = System.currentTimeMillis();
+                            for (com.example.keepthem.backend.note.data.NoteEntity entity :
+                                    com.example.keepthem.backend.database.KEEP_THEM_DATABASE.getInstance(app)
+                                            .noteDao()
+                                            .getUpcoming(now)) {
+                                scheduleNote(
+                                        app,
+                                        com.example.keepthem.backend.note.data.NoteMapper.toDomain(entity),
+                                        now);
+                            }
+                        },
+                        "reschedule-reminders")
+                .start();
+    }
+
     /** Cancels every note reminder of a deleted contact. */
     public static void cancelContactNotes(Context context, java.util.UUID contactId) {
         WorkManager.getInstance(context).cancelAllWorkByTag(CONTACT_TAG_PREFIX + contactId);

@@ -57,20 +57,21 @@ public class StatisticsTest {
     }
 
     @Test
-    public void coolingSoonListsWarmContactsByDaysLeft() {
+    public void coolingSoonListsStatusChangesWithinThreeDays() {
         List<Contact> contacts =
                 List.of(
-                        Contact.create("Seven", 10, NOW - 3 * DAY),
-                        Contact.create("Five", 10, NOW - 5 * DAY),
-                        Contact.create("Chilly", 10, NOW - 7 * DAY),
-                        Contact.create("Hot", 10, NOW - DAY));
+                        Contact.create("TwoDays", 10, NOW),
+                        Contact.create("OneDay", 10, NOW - DAY),
+                        Contact.create("AlmostCold", 10, NOW - 9 * DAY),
+                        Contact.create("Far", 30, NOW - DAY));
 
         Statistics stats = Statistics.of(contacts, null, NOW);
 
-        assertEquals(2, stats.coolingSoon.size());
-        assertEquals("Five", stats.coolingSoon.get(0).name);
-        assertEquals(5, stats.coolingSoon.get(0).days);
-        assertEquals("Seven", stats.coolingSoon.get(1).name);
+        assertEquals(3, stats.coolingSoon.size());
+        assertEquals(1, stats.coolingSoon.get(0).days);
+        assertEquals(1, stats.coolingSoon.get(1).days);
+        assertEquals("TwoDays", stats.coolingSoon.get(2).name);
+        assertEquals(2, stats.coolingSoon.get(2).days);
     }
 
     @Test

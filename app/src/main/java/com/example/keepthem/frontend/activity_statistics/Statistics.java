@@ -91,8 +91,13 @@ public final class Statistics {
             long left = contact.getThresholdDays() * DAY_MS - (now - contact.getLastInteraction());
             if (left <= 0) {
                 b.missing.add(new ContactDays(contact.getId(), contact.getName(), -left / DAY_MS));
-            } else if (contact.getConnectionStatus(now) == ConnectionStatus.WARM) {
-                b.coolingSoon.add(new ContactDays(contact.getId(), contact.getName(), (left + DAY_MS - 1) / DAY_MS));
+            } else {
+                long toChange = untilStatusChange(contact, left);
+                if (toChange <= COOLING_HORIZON_DAYS * DAY_MS) {
+                    b.coolingSoon.add(
+                            new ContactDays(
+                                    contact.getId(), contact.getName(), (toChange + DAY_MS - 1) / DAY_MS));
+                }
             }
         }
         b.missing.sort(Comparator.comparingLong((ContactDays c) -> c.days).reversed());
@@ -144,6 +149,20 @@ public final class Statistics {
             assigned++;
         }
         return result;
+    }
+
+    /** "Скоро остынут": the status changes within this many days. */
+    public static final int COOLING_HORIZON_DAYS = 3;
+
+    /**
+     * Milliseconds until the contact's status gets colder: HOT ends at 80% of the limit left, WARM
+     * at 40%, CHILLY at 0 (the same bounds as {@code Contact.getConnectionStatus}).
+     */
+    static long untilStatusChange(Contact contact, long left) {
+        long limit = contact.getThresholdDays() * DAY_MS;
+        if (left * 100 >= 80 * limit) return left - limit * 80 / 100;
+        if (left * 100 >= 40 * limit) return left - limit * 40 / 100;
+        return left;
     }
 
     private static List<ContactDays> top(List<ContactDays> sorted) {

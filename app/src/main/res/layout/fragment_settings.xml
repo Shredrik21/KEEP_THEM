@@ -60,7 +60,7 @@
                 android:id="@+id/settings_reminders_enabled"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:text="@string/settings_reminders_enabled"
+                android:text="@string/settings_reminders"
                 android:textColor="@color/primary_text"
                 android:textSize="15sp"
                 app:thumbTint="@color/primary_text"
@@ -77,11 +77,23 @@
                 android:textSize="15sp" />
 
             <TextView
+                android:id="@+id/settings_reminder_hint"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/settings_reminder_hint"
                 android:textColor="@color/secondary_text"
                 android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/settings_blocked"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:text="@string/settings_blocked"
+                android:textColor="@color/brand_blue"
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

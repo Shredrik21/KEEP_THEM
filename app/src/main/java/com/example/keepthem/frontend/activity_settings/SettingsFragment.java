@@ -1,6 +1,8 @@
 package com.example.keepthem.frontend.activity_settings;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.format.DateFormat;
 import android.view.View;
 import android.widget.EditText;
@@ -8,10 +10,12 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.AppSettings;
+import com.example.keepthem.frontend.activity_main.MainActivity;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.reminders.ReminderScheduler;
 import com.example.keepthem.reminders.ReminderSettings;
@@ -53,19 +57,46 @@ public class SettingsFragment extends Fragment {
         MaterialSwitch enabled = view.findViewById(R.id.settings_reminders_enabled);
         TextView time = view.findViewById(R.id.settings_reminder_time);
         enabled.setChecked(reminders.isEnabled());
+        int minutes = reminders.getReminderMinutes();
+        ((TextView) view.findViewById(R.id.settings_reminder_hint))
+                .setText(
+                        getString(
+                                R.string.settings_reminder_hint,
+                                String.format(
+                                        Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60)));
         renderTime(time, reminders);
         enabled.setOnCheckedChangeListener(
                 (button, checked) -> {
                     reminders.setEnabled(checked);
                     renderTime(time, reminders);
                     if (checked) {
-                        ReminderScheduler.scheduleDaily(
-                                requireContext(), reminders.getReminderMinutes(), true);
+                        ReminderScheduler.rescheduleAll(requireContext());
+                        if (requireActivity() instanceof MainActivity) {
+                            ((MainActivity) requireActivity()).askNotificationsOnce();
+                        }
                     } else {
                         ReminderScheduler.cancelPeriodic(requireContext());
                     }
                 });
         time.setOnClickListener(v -> pickTime(time, reminders));
+        view.findViewById(R.id.settings_blocked).setOnClickListener(v -> openSystemSettings());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        View view = getView();
+        if (view == null) return;
+        boolean blocked = !NotificationManagerCompat.from(requireContext()).areNotificationsEnabled();
+        view.findViewById(R.id.settings_blocked).setVisibility(blocked ? View.VISIBLE : View.GONE);
+    }
+
+    /** "Android блокирует уведомления · Включить": the app's notification settings. */
+    private void openSystemSettings() {
+        Intent intent =
+                new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName());
+        startActivity(intent);
     }
 
     private void pickTime(TextView time, ReminderSettings reminders) {
@@ -94,10 +125,13 @@ public class SettingsFragment extends Fragment {
 
     private void renderTime(TextView time, ReminderSettings reminders) {
         int minutes = reminders.getReminderMinutes();
-        time.setText(
-                getString(
-                        R.string.settings_reminder_time,
-                        String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60)));
+        String clock = String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
+        time.setText(getString(R.string.settings_reminder_time, clock));
+        View root = getView();
+        if (root != null) {
+            ((TextView) root.findViewById(R.id.settings_reminder_hint))
+                    .setText(getString(R.string.settings_reminder_hint, clock));
+        }
         time.setEnabled(reminders.isEnabled());
         time.setAlpha(reminders.isEnabled() ? 1f : DISABLED_ALPHA);
     }

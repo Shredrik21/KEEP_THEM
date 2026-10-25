@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.keepthem.R;
+import com.example.keepthem.reminders.ReminderScheduler;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** Single activity: hosts the NavHostFragment; pages and screens live in nav_graph.xml. */
@@ -25,7 +26,11 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_NOTIFICATIONS_ASKED = "notifications_asked";
 
     private final ActivityResultLauncher<String> notificationPermission =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
+            registerForActivityResult(
+                    new ActivityResultContracts.RequestPermission(),
+                    granted -> {
+                        if (granted) ReminderScheduler.rescheduleAll(this);
+                    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

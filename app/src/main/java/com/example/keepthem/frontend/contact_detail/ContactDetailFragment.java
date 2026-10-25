@@ -1,18 +1,21 @@
 package com.example.keepthem.frontend.contact_detail;
 
 import android.app.DatePickerDialog;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
@@ -60,6 +63,8 @@ public class ContactDetailFragment extends Fragment {
     private static final String STATE_PENDING_CHANNEL = "pendingChannel";
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final int PILL_ALPHA = 0x1F;
+    private static final int MENU_EDIT = 1;
+    private static final int MENU_DELETE = 2;
 
 
     private AppContainer container;
@@ -211,6 +216,11 @@ public class ContactDetailFragment extends Fragment {
                             DetailRows.lastTalk(
                                     requireContext(), shownHistory, channel.getType(), now));
             tile.setOnClickListener(v -> openChannel(channel));
+            tile.setOnLongClickListener(
+                    v -> {
+                        showChannelMenu(tile, channel);
+                        return true;
+                    });
             list.addView(tile);
             missing.remove(channel.getType());
         }
@@ -255,11 +265,8 @@ public class ContactDetailFragment extends Fragment {
         for (Note note : notes) {
             View row = DetailRows.noteCard(requireContext(), note);
             row.setOnClickListener(v -> startEditing(view, note));
-            row.setOnLongClickListener(
-                    v -> {
-                        deleteNote(note);
-                        return true;
-                    });
+            View more = row.findViewWithTag(DetailRows.MORE_TAG);
+            more.setOnClickListener(v -> showNoteMenu(view, more, note));
             list.addView(row);
         }
     }
@@ -344,6 +351,81 @@ public class ContactDetailFragment extends Fragment {
                 this, null, contactId, previousLast(), contactName(), channel, null, null, null);
     }
 
+    /** "⋯" of a note: edit or delete (with "Вернуть" in the Snackbar). */
+    private void showNoteMenu(View view, View anchor, Note note) {
+        PopupMenu menu = new PopupMenu(requireContext(), anchor);
+        menu.getMenu().add(0, MENU_EDIT, 0, R.string.menu_edit);
+        menu.getMenu().add(0, MENU_DELETE, 1, R.string.menu_delete);
+        menu.setOnMenuItemClickListener(
+                item -> {
+                    if (item.getItemId() == MENU_EDIT) startEditing(view, note);
+                    else deleteNote(note);
+                    return true;
+                });
+        menu.show();
+    }
+
+    /** Long press on a channel tile: change the number / nick or delete the channel. */
+    private void showChannelMenu(View anchor, ContactChannel channel) {
+        PopupMenu menu = new PopupMenu(requireContext(), anchor);
+        menu.getMenu().add(0, MENU_EDIT, 0, R.string.menu_edit);
+        menu.getMenu().add(0, MENU_DELETE, 1, R.string.menu_delete);
+        menu.setOnMenuItemClickListener(
+                item -> {
+                    if (item.getItemId() == MENU_EDIT) editChannel(channel);
+                    else confirmDeleteChannel(channel);
+                    return true;
+                });
+        menu.show();
+    }
+
+    private void editChannel(ContactChannel channel) {
+        EditText input = new EditText(requireContext());
+        input.setText(channel.getHandle());
+        input.setSingleLine(true);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(channelLabel(channel.getType()))
+                .setView(input)
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .setPositiveButton(
+                        R.string.detail_save_button,
+                        (dialog, which) -> {
+                            String handle = input.getText().toString().trim();
+                            if (handle.isEmpty() || handle.equals(channel.getHandle())) return;
+                            deleteChannel(channel, () -> saveChannel(channel.getType(), handle));
+                        })
+                .show();
+    }
+
+    private void confirmDeleteChannel(ContactChannel channel) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setMessage(getString(R.string.channel_delete_confirm, getString(channelLabel(channel.getType()))))
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .setPositiveButton(
+                        R.string.menu_delete,
+                        (dialog, which) ->
+                                deleteChannel(channel, () -> toast(getString(R.string.channel_deleted))))
+                .show();
+    }
+
+    private void deleteChannel(ContactChannel channel, Runnable then) {
+        container
+                .getContactChannelRepository()
+                .deleteChannelById(
+                        channel.getId(),
+                        new ContactRepository.CallbackWrite() {
+                            @Override
+                            public void onSuccess() {
+                                then.run();
+                            }
+
+                            @Override
+                            public void onError(Exception e) {
+                                toast(getString(R.string.detail_channel_error));
+                            }
+                        });
+    }
+
     private void startEditing(View view, Note note) {
         editedNote = note;
         view.findViewById(R.id.detail_note_input_row).setVisibility(View.VISIBLE);
@@ -420,12 +502,37 @@ public class ContactDetailFragment extends Fragment {
                         new SaveNoteUseCase.Listener() {
                             @Override
                             public void onSaved() {
-                                toast(getString(R.string.detail_note_deleted_message));
+                                if (getActivity() == null) return;
+                                Feedback.showAction(
+                                        requireActivity().findViewById(android.R.id.content),
+                                        getString(R.string.detail_note_deleted_message),
+                                        R.string.note_restore,
+                                        () -> restoreNote(note));
                             }
 
                             @Override
                             public void onFailed(String error) {
                                 toast(error);
+                            }
+                        });
+    }
+
+    /** "Вернуть": the same note back, with its reminder if it is still ahead. */
+    private void restoreNote(Note note) {
+        Context app = requireContext().getApplicationContext();
+        container
+                .getNoteRepository()
+                .insertNote(
+                        note,
+                        new ContactRepository.CallbackWrite() {
+                            @Override
+                            public void onSuccess() {
+                                ReminderScheduler.scheduleNote(app, note, System.currentTimeMillis());
+                            }
+
+                            @Override
+                            public void onError(Exception e) {
+                                toast(getString(R.string.note_restore_failed));
                             }
                         });
     }

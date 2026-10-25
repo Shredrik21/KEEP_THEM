@@ -35,6 +35,14 @@ public final class Feedback {
         bar.show();
     }
 
+    /** A message with its own action, e.g. "Заметка удалена · Вернуть". */
+    public static void showAction(
+            View view, CharSequence text, int actionText, Runnable action) {
+        Snackbar bar = make(view, text, UNDO_DURATION_MS, null);
+        bar.setAction(actionText, v -> action.run());
+        bar.show();
+    }
+
     private static Snackbar make(
             View view, CharSequence text, int duration, @Nullable View anchor) {
         Snackbar bar = Snackbar.make(view, text, duration);

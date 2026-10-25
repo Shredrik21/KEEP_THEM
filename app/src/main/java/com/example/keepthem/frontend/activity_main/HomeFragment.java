@@ -22,6 +22,7 @@ import com.example.keepthem.frontend.contact_detail.ChannelLauncher;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.frontend.helpers.GradientTextHelper;
+import com.example.keepthem.frontend.helpers.StatusCopy;
 import com.example.keepthem.frontend.helpers.TalkLogger;
 
 import java.util.Calendar;
@@ -171,6 +172,11 @@ public class HomeFragment extends Fragment {
     }
 
     private void renderStatusCircle(int viewId, ConnectionStatus status, StatusCounts counts) {
-        StatusCircleHelper.doCircle(root.findViewById(viewId), status, counts.get(status));
+        View circle = root.findViewById(viewId);
+        StatusCircleHelper.doCircle(circle, status, counts.get(status));
+        circle.setContentDescription(
+                getString(R.string.status_count_description, getString(StatusCopy.label(status)), counts.get(status)));
+        circle.setOnClickListener(
+                v -> ((PagerFragment) requireParentFragment()).showContacts(status));
     }
 }

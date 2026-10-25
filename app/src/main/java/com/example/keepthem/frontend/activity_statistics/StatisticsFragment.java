@@ -30,6 +30,7 @@ import com.example.keepthem.frontend.helpers.StatusCopy;
  */
 public class StatisticsFragment extends Fragment {
     private static final int DOT_PADDING_DP = 10;
+    private static final int ROW_MIN_HEIGHT_DP = 48;
 
     public StatisticsFragment() {
         super(R.layout.fragment_statistics);
@@ -63,7 +64,7 @@ public class StatisticsFragment extends Fragment {
                             line(
                                     row(
                                             item.name,
-                                            RuPlurals.format(requireContext(), R.array.stats_cooling_row, item.days),
+                                            RuPlurals.format(requireContext(), R.array.days_in, item.days),
                                             R.color.neon_pink)),
                             item));
         }
@@ -78,7 +79,7 @@ public class StatisticsFragment extends Fragment {
                             line(
                                     row(
                                             item.name,
-                                            RuPlurals.format(requireContext(), R.array.stats_missing_row, item.days),
+                                            getString(R.string.stats_missing_short, item.days),
                                             R.color.cold_blue)),
                             item));
         }
@@ -152,6 +153,7 @@ public class StatisticsFragment extends Fragment {
                                     getString(R.string.stats_legend_row, counts[i], shares[i]),
                                     R.color.primary_text)));
         }
+        container.addView(caption(getString(R.string.stats_channels_caption)));
         if (stats.noChannelLastMonth > 0) {
             container.addView(
                     caption(getString(R.string.stats_channel_none_hint, stats.noChannelLastMonth)));
@@ -166,8 +168,11 @@ public class StatisticsFragment extends Fragment {
         LinearLayout line = new LinearLayout(requireContext());
         line.setOrientation(LinearLayout.HORIZONTAL);
         line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setMinimumHeight(dp(ROW_MIN_HEIGHT_DP));
         TextView labelView = new TextView(requireContext(), null, 0, R.style.DetailRow);
         labelView.setText(label);
+        labelView.setMaxLines(1);
+        labelView.setEllipsize(android.text.TextUtils.TruncateAt.END);
         line.addView(
                 labelView,
                 new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));

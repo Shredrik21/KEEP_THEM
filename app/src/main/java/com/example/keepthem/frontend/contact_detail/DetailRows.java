@@ -29,6 +29,9 @@ import java.util.List;
 final class DetailRows {
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final int TILE_HEIGHT_DP = 64;
+    /** Tag of the "⋯" button inside a note card. */
+    static final String MORE_TAG = "note_more";
+    private static final int MORE_SIZE_DP = 48;
     private static final int TILE_GAP_DP = 8;
     private static final int ICON_DP = 18;
     private static final int ICON_GAP_DP = 2;
@@ -91,8 +94,12 @@ final class DetailRows {
 
     /** Note card: title and, for a dated note, "Напомню 12.11 10:00". */
     static LinearLayout noteCard(Context context, Note note) {
-        LinearLayout card = new LinearLayout(context);
-        card.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout card = row;
+        LinearLayout texts = new LinearLayout(context);
+        texts.setOrientation(LinearLayout.VERTICAL);
         card.setBackgroundResource(R.drawable.contact_row_background);
         int padH = dp(context, 14);
         int padV = dp(context, 12);
@@ -106,9 +113,9 @@ final class DetailRows {
 
         TextView title = text(context, note.getTitle(), 15, R.color.primary_text);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        card.addView(title);
+        texts.addView(title);
         if (note.getNotificationDate() > 0) {
-            card.addView(
+            texts.addView(
                     text(
                             context,
                             context.getString(
@@ -117,6 +124,20 @@ final class DetailRows {
                             13,
                             R.color.secondary_text));
         }
+        row.addView(
+                texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        android.widget.ImageButton more = new android.widget.ImageButton(context);
+        more.setTag(MORE_TAG);
+        more.setImageResource(R.drawable.ic_more);
+        more.setImageTintList(
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.secondary_text)));
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        context.getTheme()
+                .resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true);
+        more.setBackgroundResource(ripple.resourceId);
+        more.setContentDescription(context.getString(R.string.note_more, note.getTitle()));
+        int size = dp(context, MORE_SIZE_DP);
+        row.addView(more, new LinearLayout.LayoutParams(size, size));
         return card;
     }
 

@@ -14,6 +14,10 @@ public interface NoteDao {
     @Query("SELECT * FROM notes WHERE contact_id = :contactId ORDER BY notification_date ASC")
     List<NoteEntity> getForContact(UUID contactId);
 
+    /** Notes with a reminder still ahead, to reschedule them when reminders are turned on. */
+    @Query("SELECT * FROM notes WHERE notification_date > :now")
+    List<NoteEntity> getUpcoming(long now);
+
     /** 1 while the note exists; the reminder worker checks it before showing anything. */
     @Query("SELECT COUNT(*) FROM notes WHERE id = :id")
     int countById(UUID id);

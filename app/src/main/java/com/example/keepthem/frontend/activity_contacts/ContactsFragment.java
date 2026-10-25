@@ -23,6 +23,7 @@ import com.example.keepthem.frontend.contact_detail.ChannelLauncher;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
+import com.example.keepthem.frontend.helpers.StatusCopy;
 import com.example.keepthem.frontend.helpers.TalkLogger;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -40,6 +41,8 @@ public class ContactsFragment extends Fragment {
     private static final int[] STATUS_CHIPS = {
         R.id.filter_hot, R.id.filter_warm, R.id.filter_chilly, R.id.filter_cold
     };
+
+    private static final float EMPTY_CHIP_ALPHA = 0.4f;
 
     private final SectionHeaderAdapter waitingHeader =
             new SectionHeaderAdapter(R.string.contacts_section_waiting);
@@ -142,7 +145,14 @@ public class ContactsFragment extends Fragment {
         for (int i = 0; i < STATUS_CHIPS.length; i++) {
             int count = counts.get(statuses[i]);
             total += count;
-            ((Chip) root.findViewById(STATUS_CHIPS[i])).setText(String.valueOf(count));
+            Chip chip = root.findViewById(STATUS_CHIPS[i]);
+            chip.setText(String.valueOf(count));
+            chip.setAlpha(count == 0 ? EMPTY_CHIP_ALPHA : 1f);
+            chip.setContentDescription(
+                    getString(
+                            R.string.status_count_description,
+                            getString(StatusCopy.label(statuses[i])),
+                            count));
         }
         ((Chip) root.findViewById(R.id.filter_all))
                 .setText(getString(R.string.contacts_filter_all, total));

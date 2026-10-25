@@ -104,7 +104,7 @@
     <string name="contact_hint_meet">встреться</string>
     <string name="contact_hint_any">свяжись</string>
     <string name="contact_in_days">через %1$d дн</string>
-    <string name="contact_mark_talked">Отметить, что пообщались с %1$s</string>
+    <string name="contact_mark_talked">Отметить: общались с %1$s</string>
     <string name="contact_sub_with_channel">%1$s · %2$s</string>
     <string name="time_today">сегодня</string>
     <string name="time_yesterday">вчера</string>
@@ -179,7 +179,7 @@
     <!-- Iteration C, P2 -->
     <string name="settings_reminder_time">Напоминать в %1$s</string>
     <string name="settings_reminder_time_title">Во сколько напоминать</string>
-    <string name="settings_reminder_hint">Одно напоминание в день: кто заждался</string>
+    <string name="settings_reminder_hint">Раз в день в %1$s скажу, к кому пора написать.</string>
     <string name="detail_field_name">Имя</string>
     <string name="detail_field_limit">Ритм, дней</string>
 
@@ -208,4 +208,18 @@
         <item>%1$d дня</item>
         <item>%1$d дней</item>
     </string-array>
+
+    <!-- Iteration D, P1 part 2 -->
+    <string name="settings_reminders">Напоминания</string>
+    <string name="settings_blocked">Android блокирует уведомления · Включить</string>
+    <string name="menu_edit">Изменить</string>
+    <string name="menu_delete">Удалить</string>
+    <string name="dialog_cancel">Отмена</string>
+    <string name="note_restore">Вернуть</string>
+    <string name="note_restore_failed">Не удалось вернуть заметку</string>
+    <string name="note_more">Действия с заметкой «%1$s»</string>
+    <string name="channel_delete_confirm">Удалить канал «%1$s»?</string>
+    <string name="channel_deleted">Канал удалён</string>
+    <string name="status_count_description">%1$s: %2$d</string>
+    <string name="contact_ring_description">%1$s, без связи %2$s</string>
 </resources>

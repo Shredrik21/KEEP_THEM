@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Statistics page resources, kept apart from shared strings.xml/styles.xml (phase 13). -->
 <resources>
-    <string name="stats_in_touch_caption">ещё не заждались · %1$d из %2$d</string>
+    <string name="stats_in_touch_caption">в ритме · %1$d из %2$d</string>
     <string name="stats_empty">Добавь контакты, и здесь появится картина твоих связей</string>
     <string name="stats_legend_row">%1$d · %2$d%%</string>
     <string name="stats_activity_title">Активность</string>
-    <string name="stats_week_label">разговоров за 7 дней</string>
+    <string name="stats_week_label">отметок за 7 дней</string>
     <string name="stats_month_label">за 30 дней</string>
     <string name="stats_weeks_caption">по неделям, последние 8 недель</string>
     <string name="stats_channels_title">Каналы за 30 дней</string>
@@ -15,7 +15,7 @@
     <string name="stats_channel_meet">Встреча</string>
     <string name="stats_channel_none_hint">Ещё отметок без канала: %1$d. Открывай Telegram или звонок с экрана контакта, и канал запишется сам</string>
     <string name="stats_channels_hint">Пока непонятно, где ты общаешься. Открывай Telegram, VK или звонок прямо с экрана контакта, и здесь появится картина</string>
-    <string name="stats_no_channels">За месяц разговоров не было</string>
+    <string name="stats_no_channels">За месяц отметок не было</string>
     <string name="stats_cooling_title">Скоро остынут</string>
     <string-array name="stats_cooling_row">
         <item>ещё %1$d день</item>
@@ -62,4 +62,6 @@
         <item name="android:textColor">@color/secondary_text</item>
         <item name="android:textSize">13sp</item>
     </style>
+    <string name="stats_channels_caption">Доли — среди отметок с каналом</string>
+    <string name="stats_missing_short">+%1$d дн.</string>
 </resources>

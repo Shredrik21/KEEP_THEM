@@ -26,6 +26,9 @@ public class CoolingCheckWorker extends Worker {
     public Result doWork() {
         Context context = getApplicationContext();
         ReminderSettings settings = ReminderSettings.of(context);
+        // While notifications cannot be shown, keep lastCheck: the cooled contacts are reported
+        // as soon as they can be, instead of being skipped forever.
+        if (!ReminderNotifier.canPost(context)) return Result.success();
         long now = System.currentTimeMillis();
         long lastCheck = settings.getLastCheck();
         settings.setLastCheck(now);
