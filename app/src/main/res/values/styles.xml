@@ -24,6 +24,9 @@
     <style name="Widget.KeepThem.TabLayout" parent="Widget.Material3.TabLayout">
         <item name="android:background">@android:color/transparent</item>
         <item name="tabMode">fixed</item>
+        <item name="tabPaddingStart">4dp</item>
+        <item name="tabPaddingEnd">4dp</item>
+        <item name="tabMinWidth">0dp</item>
         <item name="tabGravity">fill</item>
         <item name="tabTextAppearance">@style/TextAppearance.KeepThem.Tab</item>
         <item name="tabTextColor">@color/tab_text</item>

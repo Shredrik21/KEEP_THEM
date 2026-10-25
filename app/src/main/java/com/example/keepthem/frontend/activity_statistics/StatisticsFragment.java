@@ -49,8 +49,18 @@ public class StatisticsFragment extends Fragment {
         renderPulse(view, stats);
         ((TextView) view.findViewById(R.id.stats_week_count))
                 .setText(String.valueOf(stats.interactionsLastWeek));
+        ((TextView) view.findViewById(R.id.stats_week_caption))
+                .setText(
+                        getString(
+                                R.string.stats_week_label,
+                                RuPlurals.word(requireContext(), R.array.talks_word, stats.interactionsLastWeek)));
         ((TextView) view.findViewById(R.id.stats_month_count))
                 .setText(String.valueOf(stats.interactionsLastMonth));
+        ((TextView) view.findViewById(R.id.stats_month_caption))
+                .setText(
+                        getString(
+                                R.string.stats_month_label,
+                                RuPlurals.word(requireContext(), R.array.talks_word, stats.interactionsLastMonth)));
         ((WeeklyBarsView) view.findViewById(R.id.stats_weekly)).setWeekly(stats.weekly);
         renderChannels(view.findViewById(R.id.stats_channels), stats);
 
@@ -64,7 +74,7 @@ public class StatisticsFragment extends Fragment {
                             line(
                                     row(
                                             item.name,
-                                            RuPlurals.format(requireContext(), R.array.days_in, item.days),
+                                            StatusCopy.capitalizeFirst(RuPlurals.format(requireContext(), R.array.days_in, item.days)),
                                             R.color.neon_pink)),
                             item));
         }
@@ -79,7 +89,7 @@ public class StatisticsFragment extends Fragment {
                             line(
                                     row(
                                             item.name,
-                                            getString(R.string.stats_missing_short, item.days),
+                                            RuPlurals.format(requireContext(), R.array.stats_missing_short, item.days),
                                             R.color.cold_blue)),
                             item));
         }

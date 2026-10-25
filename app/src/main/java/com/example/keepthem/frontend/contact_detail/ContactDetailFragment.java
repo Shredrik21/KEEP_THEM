@@ -115,12 +115,9 @@ public class ContactDetailFragment extends Fragment {
                 .setOnClickListener(v -> saveNote(view, NO_DATE));
         view.findViewById(R.id.detail_note_remind_button)
                 .setOnClickListener(v -> pickReminder(view));
-        view.findViewById(R.id.detail_save_button).setOnClickListener(v -> saveContact(view));
-        view.findViewById(R.id.detail_delete_button).setOnClickListener(v -> confirmDelete());
         view.findViewById(R.id.detail_back_button)
                 .setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
-        view.findViewById(R.id.detail_edit_button)
-                .setOnClickListener(v -> toggle(view.findViewById(R.id.detail_edit_section)));
+        view.findViewById(R.id.detail_edit_button).setOnClickListener(v -> editContact());
         view.findViewById(R.id.detail_notes_add)
                 .setOnClickListener(v -> toggle(view.findViewById(R.id.detail_note_input_row)));
     }
@@ -170,7 +167,10 @@ public class ContactDetailFragment extends Fragment {
         avatar.setDays(
                 daysSince,
                 RuPlurals.word(requireContext(), R.array.days_word, daysSince),
-                getString(R.string.detail_ring_description, contact.getName(), daysSince));
+                getString(
+                        R.string.detail_ring_description,
+                        contact.getName(),
+                        RuPlurals.format(requireContext(), R.array.days_count, daysSince)));
         ((TextView) view.findViewById(R.id.detail_name)).setText(contact.getName());
         renderMood(view.findViewById(R.id.detail_status), header.status);
         ((TextView) view.findViewById(R.id.detail_talked_ago))
@@ -180,11 +180,6 @@ public class ContactDetailFragment extends Fragment {
                                 ContactTexts.daysAgo(requireContext(), daysSince)));
         ((TextView) view.findViewById(R.id.detail_limit))
                 .setText(RuPlurals.format(requireContext(), R.array.detail_limit, threshold));
-        if (first) {
-            ((EditText) view.findViewById(R.id.detail_name_field)).setText(contact.getName());
-            ((EditText) view.findViewById(R.id.detail_threshold_field))
-                    .setText(String.valueOf(contact.getThresholdDays()));
-        }
     }
 
     /** Encouraging pill: the status shows as colour, never by name (design canvas). */
@@ -541,15 +536,27 @@ public class ContactDetailFragment extends Fragment {
                         });
     }
 
-    private void saveContact(View view) {
+    /** The pencil: "Изменить контакт" sheet. */
+    private void editContact() {
         if (contact == null) return;
-        String name =
-                ((EditText) view.findViewById(R.id.detail_name_field)).getText().toString().trim();
-        String days =
-                ((EditText) view.findViewById(R.id.detail_threshold_field))
-                        .getText()
-                        .toString()
-                        .trim();
+        EditContactSheet.show(
+                requireContext(),
+                contact,
+                new EditContactSheet.Listener() {
+                    @Override
+                    public void onSave(String name, String days, Runnable close) {
+                        saveContact(name, days, close);
+                    }
+
+                    @Override
+                    public void onDelete() {
+                        confirmDelete();
+                    }
+                });
+    }
+
+    private void saveContact(String name, String days, Runnable close) {
+        if (contact == null) return;
         container
                 .updateContactUseCase()
                 .update(
@@ -559,6 +566,7 @@ public class ContactDetailFragment extends Fragment {
                         new UpdateContactUseCase.Listener() {
                             @Override
                             public void onDone() {
+                                close.run();
                                 toast(getString(R.string.detail_saved_message));
                             }
 

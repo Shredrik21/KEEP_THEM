@@ -55,7 +55,7 @@ public class WeeklyBarsView extends View {
         for (int value : weekly) max = Math.max(max, value);
         float labelHeight = labelPaint.getTextSize() + 4 * density;
         float chartTop = labelHeight;
-        float bottom = getHeight() - labelHeight;
+        float bottom = getHeight() - labelPaint.getTextSize() - 8 * density;
         float chartHeight = bottom - chartTop;
         float gap = GAP_DP * density;
         float barWidth = (getWidth() - gap * (n - 1)) / n;
@@ -72,9 +72,12 @@ public class WeeklyBarsView extends View {
                         String.valueOf(value), rect.centerX(), rect.top - 4 * density, labelPaint);
             }
         }
-        float axisY = getHeight() - 2 * density;
-        canvas.drawText(firstLabel, barWidth / 2f, axisY, labelPaint);
-        canvas.drawText(lastLabel, getWidth() - barWidth / 2f, axisY, labelPaint);
+        float axisY = getHeight() - 4 * density;
+        labelPaint.setTextAlign(Paint.Align.LEFT);
+        canvas.drawText(firstLabel, 0, axisY, labelPaint);
+        labelPaint.setTextAlign(Paint.Align.RIGHT);
+        canvas.drawText(lastLabel, getWidth(), axisY, labelPaint);
+        labelPaint.setTextAlign(Paint.Align.CENTER);
     }
 
     /** Bars take the status scale by age: this week hot_orange, last week neon_pink, then cooler. */

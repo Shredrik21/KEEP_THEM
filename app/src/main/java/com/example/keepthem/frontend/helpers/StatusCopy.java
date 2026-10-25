@@ -55,19 +55,6 @@ public final class StatusCopy {
         }
     }
 
-    /** What to do, by the channel used last: "напиши", "позвони", "встреться". */
-    @StringRes
-    public static int verb(@Nullable ChannelType channel) {
-        if (channel == null) return R.string.contact_hint_write;
-        switch (channel) {
-            case CALL:
-                return R.string.contact_hint_call;
-            case MEET:
-                return R.string.contact_hint_meet;
-            default:
-                return R.string.contact_hint_write;
-        }
-    }
 
     /** Second line of a contact row, by the table above. */
     public static String rowLine(
@@ -79,23 +66,20 @@ public final class StatusCopy {
             @Nullable String lastChannelLabel) {
         switch (status) {
             case HOT:
-                String when = ContactTexts.daysAgo(context, daysSince);
-                return lastChannelLabel == null
-                        ? when
-                        : context.getString(
-                                R.string.contact_sub_with_channel, lastChannelLabel, when);
-            case WARM:
-                int left = (int) Math.max(1, daysLeft);
-                return RuPlurals.format(context, R.array.days_in, left);
-            case CHILLY:
-                return context.getString(verb(lastChannel));
-            default:
-                int days = (int) daysSince;
                 return context.getString(
-                        R.string.contact_sub_with_channel,
-                        context.getString(verb(lastChannel)),
-                        RuPlurals.format(context, R.array.days_count, days));
+                        R.string.detail_talked_ago, ContactTexts.daysAgo(context, daysSince));
+            case WARM:
+                return capitalizeFirst(
+                        RuPlurals.format(context, R.array.days_in, Math.max(1, daysLeft)));
+            default:
+                return RuPlurals.format(context, R.array.days_silence, daysSince);
         }
+    }
+
+    /** First letter in upper case, for words that start a line ("Через 2 дня"). */
+    public static String capitalizeFirst(String text) {
+        if (text == null || text.isEmpty()) return text;
+        return text.substring(0, 1).toUpperCase() + text.substring(1);
     }
 
     /** Colour of the row line: always secondary text; the status colour lives in the ring only. */

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Изменить контакт" bottom sheet (verdict E, item 6). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/background"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="@drawable/sheet_gradient_strip" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:fontFamily="@font/contrail_one"
+        android:text="@string/edit_contact_title"
+        android:textColor="@color/primary_text"
+        android:textSize="20sp" />
+
+    <TextView
+        style="@style/SheetLabel"
+        android:layout_marginTop="16dp"
+        android:text="@string/detail_field_name" />
+
+    <EditText
+        android:id="@+id/edit_name"
+        style="@style/SheetField"
+        android:importantForAutofill="no"
+        android:inputType="textPersonName|textCapWords" />
+
+    <TextView
+        style="@style/SheetLabel"
+        android:layout_marginTop="16dp"
+        android:text="@string/detail_field_limit" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/limit_prefix"
+            android:textColor="@color/primary_text"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/edit_days"
+            style="@style/SheetField"
+            android:layout_width="96dp"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="number" />
+
+        <TextView
+            android:id="@+id/edit_days_unit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@color/primary_text"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/edit_delete"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:text="@string/detail_delete_button"
+            android:textColor="@color/red_alert"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/edit_save"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/button_save_gradient"
+            android:fontFamily="sans-serif-medium"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/detail_save_button"
+            android:textColor="@color/primary_text"
+            android:textSize="15sp" />
+    </LinearLayout>
+</LinearLayout>

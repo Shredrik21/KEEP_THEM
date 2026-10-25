@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat;
 import com.example.keepthem.R;
 import com.example.keepthem.frontend.activity_main.MainActivity;
 import com.example.keepthem.frontend.helpers.Feedback;
+import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.backend.AppSettings;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.di.AppContainer;
@@ -223,7 +224,7 @@ public class AddContactFragment extends BottomSheetDialogFragment
         if (days == null) {
             coldHint.setVisibility(View.INVISIBLE);
         } else {
-            coldHint.setText(getString(R.string.add_contact_cold_after, days));
+            coldHint.setText(RuPlurals.format(requireContext(), R.array.add_contact_cold_after, days));
             coldHint.setVisibility(View.VISIBLE);
         }
     }

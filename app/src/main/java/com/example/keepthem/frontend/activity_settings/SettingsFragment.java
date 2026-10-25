@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment;
 import com.example.keepthem.R;
 import com.example.keepthem.backend.AppSettings;
 import com.example.keepthem.frontend.activity_main.MainActivity;
+import com.example.keepthem.frontend.helpers.DaysUnitWatcher;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.reminders.ReminderScheduler;
 import com.example.keepthem.reminders.ReminderSettings;
@@ -41,6 +42,8 @@ public class SettingsFragment extends Fragment {
         ReminderSettings reminders = ReminderSettings.of(requireContext());
 
         EditText limit = view.findViewById(R.id.settings_default_limit);
+        TextView unit = view.findViewById(R.id.settings_limit_unit_view);
+        limit.addTextChangedListener(new DaysUnitWatcher(unit));
         limit.setText(String.valueOf(app.getDefaultThresholdDays()));
         view.findViewById(R.id.settings_default_limit_save)
                 .setOnClickListener(

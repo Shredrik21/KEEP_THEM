@@ -1,33 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Statistics page resources, kept apart from shared strings.xml/styles.xml (phase 13). -->
 <resources>
-    <string name="stats_in_touch_caption">в ритме · %1$d из %2$d</string>
+    <string name="stats_in_touch_caption">Вовремя на связи · %1$d из %2$d</string>
     <string name="stats_empty">Добавь контакты, и здесь появится картина твоих связей</string>
     <string name="stats_legend_row">%1$d · %2$d%%</string>
     <string name="stats_activity_title">Активность</string>
-    <string name="stats_week_label">отметок за 7 дней</string>
-    <string name="stats_month_label">за 30 дней</string>
-    <string name="stats_weeks_caption">по неделям, последние 8 недель</string>
-    <string name="stats_channels_title">Каналы за 30 дней</string>
+    <string name="stats_week_label">%1$s за 7 дней</string>
+    <string name="stats_month_label">%1$s за 30 дней</string>
+    <string name="stats_weeks_caption">По неделям, последние 8 недель</string>
+    <string name="stats_channels_title">Способы связи за 30 дней</string>
     <string name="stats_channel_call">Звонок</string>
     <string name="stats_channel_telegram">Telegram</string>
     <string name="stats_channel_vk">VK</string>
     <string name="stats_channel_meet">Встреча</string>
-    <string name="stats_channel_none_hint">Ещё отметок без канала: %1$d. Открывай Telegram или звонок с экрана контакта, и канал запишется сам</string>
+    <string name="stats_channel_none_hint">Ещё разговоров без способа связи: %1$d. Звони и пиши прямо с экрана контакта, и способ запишется сам</string>
     <string name="stats_channels_hint">Пока непонятно, где ты общаешься. Открывай Telegram, VK или звонок прямо с экрана контакта, и здесь появится картина</string>
-    <string name="stats_no_channels">За месяц отметок не было</string>
-    <string name="stats_cooling_title">Скоро остынут</string>
-    <string-array name="stats_cooling_row">
-        <item>ещё %1$d день</item>
-        <item>ещё %1$d дня</item>
-        <item>ещё %1$d дней</item>
-    </string-array>
-    <string name="stats_nobody_cooling">Сейчас никто не остывает</string>
-    <string-array name="stats_missing_row">
-        <item>на %1$d день дольше обычного</item>
-        <item>на %1$d дня дольше обычного</item>
-        <item>на %1$d дней дольше обычного</item>
-    </string-array>
+    <string name="stats_no_channels">За месяц разговоров не было</string>
+    <string name="stats_cooling_title">Почти пора написать</string>
+    <string name="stats_nobody_cooling">На ближайшие дни всё спокойно</string>
 
     <style name="StatsCard">
         <item name="android:layout_width">match_parent</item>
@@ -62,6 +52,15 @@
         <item name="android:textColor">@color/secondary_text</item>
         <item name="android:textSize">13sp</item>
     </style>
-    <string name="stats_channels_caption">Доли — среди отметок с каналом</string>
-    <string name="stats_missing_short">+%1$d дн.</string>
+    <string name="stats_channels_caption">Доли среди разговоров, где известен способ связи</string>
+    <string-array name="stats_missing_short">
+        <item>+%1$d день</item>
+        <item>+%1$d дня</item>
+        <item>+%1$d дней</item>
+    </string-array>
+    <string-array name="talks_word">
+        <item>Разговор</item>
+        <item>Разговора</item>
+        <item>Разговоров</item>
+    </string-array>
 </resources>

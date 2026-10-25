@@ -63,8 +63,8 @@
                         style="@style/StatsBigNumber" />
 
                     <TextView
-                        style="@style/StatsCaption"
-                        android:text="@string/stats_week_label" />
+                        android:id="@+id/stats_week_caption"
+                        style="@style/StatsCaption" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -78,8 +78,8 @@
                         style="@style/StatsBigNumber" />
 
                     <TextView
-                        style="@style/StatsCaption"
-                        android:text="@string/stats_month_label" />
+                        android:id="@+id/stats_month_caption"
+                        style="@style/StatsCaption" />
                 </LinearLayout>
             </LinearLayout>
 

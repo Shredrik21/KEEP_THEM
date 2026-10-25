@@ -15,7 +15,7 @@
     <string name="add_contact_name_hint">Имя контакта: </string>
 
     <string name="add_contact_title">Добавить контакт</string>
-    <string name="add_contact_threshold_days_hint">Лимит дней: </string>
+    <string name="add_contact_threshold_days_hint">Раз в сколько дней?</string>
     <string name="contact_created_message">Контакт добавлен</string>
     <string name="add_note_button_message">+ Добавить заметку</string>
     <string name="connect_with_title">Связать с:</string>
@@ -24,9 +24,6 @@
     <string name="detail_comment_hint">Комментарий (необязательно)</string>
     <string name="detail_log_button">Мы пообщались</string>
     <string name="detail_logged_message">Связь записана</string>
-    <string name="detail_status_format">%1$s · осталось дней: %2$d</string>
-    <string name="detail_channels_title">Каналы</string>
-    <string name="detail_no_channels">Каналов пока нет</string>
     <string name="detail_note_hint">Новая заметка</string>
     <string name="detail_note_save">Сохранить</string>
     <string name="detail_note_deleted_message">Заметка удалена</string>
@@ -48,15 +45,19 @@
     <string name="add_contact_sheet_title">Новый контакт</string>
     <string name="add_contact_name_label">Имя</string>
     <string name="add_contact_name_field_hint">Как зовут?</string>
-    <string name="add_contact_limit_label">Лимит дней</string>
+    <string name="add_contact_limit_label">Как часто общаться</string>
     <string name="add_contact_limit_three_days">3 дня</string>
     <string name="add_contact_limit_week">Неделя</string>
     <string name="add_contact_limit_two_weeks">2 недели</string>
     <string name="add_contact_limit_month">Месяц</string>
     <string name="add_contact_limit_custom">Свой</string>
     <string name="add_contact_custom_days_hint">Сколько дней?</string>
-    <string name="add_contact_cold_after">Напомню о человеке через %1$d дн.</string>
-    <string name="add_contact_channels_label">Каналы</string>
+    <string-array name="add_contact_cold_after">
+        <item>Напомню через %1$d день тишины</item>
+        <item>Напомню через %1$d дня тишины</item>
+        <item>Напомню через %1$d дней тишины</item>
+    </string-array>
+    <string name="add_contact_channels_label">Способы связи</string>
     <string name="add_contact_add_note">+ Добавить заметку</string>
     <string name="add_contact_cancel">Отмена</string>
     <string name="add_contact_save">Сохранить</string>
@@ -77,12 +78,10 @@
     <string name="statistics_total">Всего контактов: %1$d</string>
     <string name="statistics_by_status_title">По статусам</string>
     <string name="statistics_period_title">Связь за период</string>
-    <string name="statistics_period">За 7 дней: %1$d · за 30 дней: %2$d</string>
-    <string name="statistics_missing_title">Дольше обычного ритма</string>
-    <string name="statistics_missing_row">%1$s — просрочено на %2$d дн.</string>
-    <string name="statistics_nobody_missing">Все на связи</string>
-    <string name="settings_default_limit_title">Лимит дней для новых контактов</string>
-    <string name="settings_limit_error">Лимит — целое число от 1</string>
+    <string name="statistics_missing_title">Не общались дольше, чем хотели</string>
+    <string name="statistics_nobody_missing">Со всеми на связи вовремя</string>
+    <string name="settings_default_limit_title">Как часто общаться с новыми людьми</string>
+    <string name="settings_limit_error">Впиши число дней: от 1 и больше</string>
     <string name="settings_saved">Сохранено</string>
     <string name="settings_reminders_enabled">Уведомления включены</string>
     <string name="welcome_empty">Добавь первого человека, с кем хочешь быть на связи</string>
@@ -95,11 +94,6 @@
     <string name="contacts_section_waiting">Пора написать · %1$d</string>
     <string name="contacts_section_ok">На связи</string>
     <string name="contacts_filter_empty">В этом фильтре пока никого</string>
-    <string name="contact_hint_call">позвони</string>
-    <string name="contact_hint_write">напиши</string>
-    <string name="contact_hint_meet">встреться</string>
-    <string name="contact_hint_any">свяжись</string>
-    <string name="contact_in_days">через %1$d дн</string>
     <string name="contact_mark_talked">Отметить: общались с %1$s</string>
     <string name="contact_sub_with_channel">%1$s · %2$s</string>
     <string name="time_today">сегодня</string>
@@ -113,14 +107,14 @@
     <string name="detail_mood_warm">Хороший момент написать на днях</string>
     <string name="detail_mood_chilly">Пора напомнить о себе</string>
     <string name="detail_mood_cold">Давно не общались, самое время</string>
-    <string name="detail_talked_ago">общались %1$s</string>
+    <string name="detail_talked_ago">Общались %1$s</string>
     <string-array name="detail_limit">
-        <item>каждый %1$d день</item>
-        <item>каждые %1$d дня</item>
-        <item>каждые %1$d дней</item>
+        <item>Раз в %1$d день</item>
+        <item>Раз в %1$d дня</item>
+        <item>Раз в %1$d дней</item>
     </string-array>
     <string name="detail_from_notes">Из твоих заметок</string>
-    <string name="detail_notes_add">+ добавить</string>
+    <string name="detail_notes_add">+ Добавить</string>
     <string name="detail_back">Назад</string>
     <string name="detail_edit">Изменить контакт</string>
     <string name="channel_action_call">Позвонить</string>
@@ -130,13 +124,13 @@
     <!-- Iteration B: "Сегодня", undo, quick channels -->
     <string name="today_title">Кому написать сегодня</string>
     <string name="today_all_contacts">Все контакты</string>
-    <string name="today_empty">Сегодня писать некому: все в ритме</string>
+    <string name="today_empty">Сегодня со всеми на связи</string>
     <string name="feedback_undo">Отменить</string>
     <string name="feedback_talked">Отмечено: %1$s</string>
     <string name="feedback_undone">Отметку отменили</string>
     <string name="detail_channel_add">+ %1$s</string>
-    <string name="detail_channel_added">Канал добавлен</string>
-    <string name="detail_channel_error">Не удалось добавить канал</string>
+    <string name="detail_channel_added">Способ связи добавлен</string>
+    <string name="detail_channel_error">Не удалось добавить способ связи</string>
 
     <!-- Iteration C -->
     <string name="today_start">Начни с самых близких</string>
@@ -147,28 +141,28 @@
     <string name="notifications_ask_later">Не сейчас</string>
 
     <!-- StatusCopy: one language of a status -->
-    <string name="status_label_hot">на связи</string>
-    <string name="status_label_warm">скоро</string>
-    <string name="status_label_chilly">пора написать</string>
-    <string name="status_label_cold">давно не общались</string>
+    <string name="status_label_hot">На связи</string>
+    <string name="status_label_warm">Почти пора</string>
+    <string name="status_label_chilly">Пора написать</string>
+    <string name="status_label_cold">Давно не общались</string>
     <string-array name="days_in">
         <item>через %1$d день</item>
         <item>через %1$d дня</item>
         <item>через %1$d дней</item>
     </string-array>
     <string-array name="days_silence">
-        <item>%1$d день тишины</item>
-        <item>%1$d дня тишины</item>
-        <item>%1$d дней тишины</item>
+        <item>%1$d день без связи</item>
+        <item>%1$d дня без связи</item>
+        <item>%1$d дней без связи</item>
     </string-array>
     <string-array name="days_word">
         <item>день</item>
         <item>дня</item>
         <item>дней</item>
     </string-array>
-    <string name="detail_ring_description">%1$s: дней без связи: %2$d</string>
-    <string name="detail_add_channel">+ канал</string>
-    <string name="channel_sheet_title">Добавить канал</string>
+    <string name="detail_ring_description">%1$s: %2$s без связи</string>
+    <string name="detail_add_channel">+ Способ связи</string>
+    <string name="channel_sheet_title">Добавить способ связи</string>
     <string name="channel_handle_empty">Впиши номер или ник</string>
     <string name="contact_open_channel">Открыть %1$s</string>
 
@@ -177,7 +171,7 @@
     <string name="settings_reminder_time_title">Во сколько напоминать</string>
     <string name="settings_reminder_hint">Раз в день в %1$s скажу, к кому пора написать.</string>
     <string name="detail_field_name">Имя</string>
-    <string name="detail_field_limit">Ритм, дней</string>
+    <string name="detail_field_limit">Как часто общаться</string>
 
     <!-- Iteration C, bonus: "Трое главных" -->
     <string name="three_title">Трое главных</string>
@@ -214,15 +208,17 @@
     <string name="note_restore">Вернуть</string>
     <string name="note_restore_failed">Не удалось вернуть заметку</string>
     <string name="note_more">Действия с заметкой «%1$s»</string>
-    <string name="channel_delete_confirm">Удалить канал «%1$s»?</string>
-    <string name="channel_deleted">Канал удалён</string>
+    <string name="channel_delete_confirm">Удалить способ связи «%1$s»?</string>
+    <string name="channel_deleted">Способ связи удалён</string>
     <string name="status_count_description">%1$s: %2$d</string>
     <string name="contact_ring_description">%1$s, без связи %2$s</string>
 
     <!-- Iteration D, P2 -->
-    <string name="stats_weeks_first">8 нед.</string>
-    <string name="stats_weeks_last">сейчас</string>
+    <string name="stats_weeks_first">8 недель назад</string>
+    <string name="stats_weeks_last">Эта неделя</string>
     <string name="stats_no_data">—</string>
     <string name="settings_limit_unit">дней</string>
     <string name="reminder_public_text">Пора кому-то написать</string>
+    <string name="limit_prefix">Раз в</string>
+    <string name="edit_contact_title">Изменить контакт</string>
 </resources>
