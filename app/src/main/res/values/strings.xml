@@ -38,10 +38,6 @@
     <string name="detail_delete_button">Удалить</string>
     <string name="detail_delete_confirm">Удалить контакт «%1$s» вместе с историей и заметками?</string>
     <string name="detail_deleted_message">Контакт удалён</string>
-    <string name="legend_hot">Недавно общались</string>
-    <string name="legend_warm">Скоро пора написать</string>
-    <string name="legend_chilly">Ждут весточки</string>
-    <string name="legend_cold">Давно не общались</string>
     <string name="channel_call">Звонок</string>
     <string name="channel_telegram">Telegram</string>
     <string name="channel_vk">VK</string>
@@ -75,9 +71,9 @@
         <item>%d контактов остывают</item>
     </string-array>
     <string name="channel_open_failed">Не удалось открыть приложение</string>
-    <string name="channel_did_talk">Получилось поговорить (%1$s)?</string>
+    <string name="channel_did_talk">Записать общение (%1$s)?</string>
     <string name="channel_did_talk_yes">Да, записать</string>
-    <string name="channel_did_talk_no">Нет</string>
+    <string name="channel_did_talk_no">Не сейчас</string>
     <string name="statistics_total">Всего контактов: %1$d</string>
     <string name="statistics_by_status_title">По статусам</string>
     <string name="statistics_period_title">Связь за период</string>
@@ -90,13 +86,13 @@
     <string name="settings_saved">Сохранено</string>
     <string name="settings_reminders_enabled">Уведомления включены</string>
     <string name="welcome_empty">Добавь первого человека, с кем хочешь быть на связи</string>
-        <string name="welcome_waiting">Ждут весточки: %1$d. Самое время написать!</string>
+        <string name="welcome_waiting">Пора написать · %1$d</string>
     <string name="welcome_all_good_morning">Доброе утро! Со всеми на связи</string>
     <string name="welcome_all_good">Со всеми на связи. Так держать!</string>
 
     <!-- Contacts list and contact screen, design canvas 2026-10-24 -->
     <string name="contacts_filter_all">Все %1$d</string>
-    <string name="contacts_section_waiting">Ждут весточки</string>
+    <string name="contacts_section_waiting">Пора написать · %1$d</string>
     <string name="contacts_section_ok">На связи</string>
     <string name="contacts_filter_empty">В этом фильтре пока никого</string>
     <string name="contact_hint_call">позвони</string>
@@ -134,7 +130,7 @@
     <!-- Iteration B: "Сегодня", undo, quick channels -->
     <string name="today_title">Кому написать сегодня</string>
     <string name="today_all_contacts">Все контакты</string>
-    <string name="today_empty">Сегодня никто не ждёт: со всеми на связи</string>
+    <string name="today_empty">Сегодня писать некому: все в ритме</string>
     <string name="feedback_undo">Отменить</string>
     <string name="feedback_talked">Отмечено: %1$s</string>
     <string name="feedback_undone">Отметку отменили</string>
@@ -146,7 +142,7 @@
     <string name="today_start">Начни с самых близких</string>
     <string name="today_add">Добавить</string>
     <string name="notifications_ask_title">Напоминания</string>
-    <string name="notifications_ask_message">Напомню, когда кто-то заждётся</string>
+    <string name="notifications_ask_message">Напомню, когда кому-то пора написать</string>
     <string name="notifications_ask_allow">Разрешить</string>
     <string name="notifications_ask_later">Не сейчас</string>
 
@@ -154,7 +150,7 @@
     <string name="status_label_hot">на связи</string>
     <string name="status_label_warm">скоро</string>
     <string name="status_label_chilly">пора написать</string>
-    <string name="status_label_cold">давно ждут</string>
+    <string name="status_label_cold">давно не общались</string>
     <string-array name="days_in">
         <item>через %1$d день</item>
         <item>через %1$d дня</item>
@@ -222,4 +218,11 @@
     <string name="channel_deleted">Канал удалён</string>
     <string name="status_count_description">%1$s: %2$d</string>
     <string name="contact_ring_description">%1$s, без связи %2$s</string>
+
+    <!-- Iteration D, P2 -->
+    <string name="stats_weeks_first">8 нед.</string>
+    <string name="stats_weeks_last">сейчас</string>
+    <string name="stats_no_data">—</string>
+    <string name="settings_limit_unit">дней</string>
+    <string name="reminder_public_text">Пора кому-то написать</string>
 </resources>

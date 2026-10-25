@@ -15,9 +15,17 @@ import com.example.keepthem.R;
 class SectionHeaderAdapter extends RecyclerView.Adapter<SectionHeaderAdapter.Holder> {
     @StringRes private final int title;
     private boolean visible;
+    private int count;
 
     SectionHeaderAdapter(@StringRes int title) {
         this.title = title;
+    }
+
+    /** Number shown in titles with %1$d, e.g. "Пора написать · 3". */
+    void setCount(int count) {
+        if (this.count == count) return;
+        this.count = count;
+        if (visible) notifyItemChanged(0);
     }
 
     void setVisible(boolean visible) {
@@ -38,7 +46,8 @@ class SectionHeaderAdapter extends RecyclerView.Adapter<SectionHeaderAdapter.Hol
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
-        ((TextView) holder.itemView).setText(title);
+        ((TextView) holder.itemView)
+                .setText(holder.itemView.getContext().getString(title, count));
     }
 
     @Override

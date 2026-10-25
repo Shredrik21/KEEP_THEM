@@ -51,6 +51,8 @@ public final class ReminderNotifier {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_heart)
                 .setContentTitle(RuPlurals.format(context, R.array.reminder_cooled_title, cooled.size()))
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(publicVersion(context))
                 .setContentText(text)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(tap)
@@ -63,6 +65,8 @@ public final class ReminderNotifier {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_heart)
                 .setContentTitle(context.getString(R.string.reminder_note_title))
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(publicVersion(context))
                 .setContentText(title)
                 .setContentIntent(contactScreen(context, contactId))
                 .setAutoCancel(true);
@@ -70,6 +74,15 @@ public final class ReminderNotifier {
     }
 
     /** Reminders are on and Android lets the app post notifications. */
+    /** What the lock screen shows: no names and no note text. */
+    private static android.app.Notification publicVersion(Context context) {
+        return new NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_heart)
+                .setContentTitle(context.getString(R.string.app_name))
+                .setContentText(context.getString(R.string.reminder_public_text))
+                .build();
+    }
+
     public static boolean canPost(Context context) {
         if (!ReminderSettings.of(context).isEnabled()) return false;
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false;

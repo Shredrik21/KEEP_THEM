@@ -87,7 +87,10 @@ public class StatisticsFragment extends Fragment {
 
     private void renderPulse(View view, Statistics stats) {
         ((TextView) view.findViewById(R.id.stats_in_touch_percent))
-                .setText(stats.inTouchPercent + "%");
+                .setText(
+                        stats.total == 0
+                                ? getString(R.string.stats_no_data)
+                                : stats.inTouchPercent + "%");
         ((TextView) view.findViewById(R.id.stats_in_touch_caption))
                 .setText(
                         stats.total == 0

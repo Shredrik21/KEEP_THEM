@@ -81,6 +81,11 @@ public class ContactsViewModel extends ViewModel {
         return StatusCounts.ofStatuses(statuses);
     }
 
+    /** Recomputes statuses with the current time, e.g. when the app comes back after midnight. */
+    public void refresh(long now) {
+        if (lastContacts != null) publish(now);
+    }
+
     public LiveData<List<ContactListItem>> getContacts() {
         return contacts;
     }

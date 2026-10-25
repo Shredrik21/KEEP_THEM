@@ -37,6 +37,14 @@
                     android:inputType="number" />
 
                 <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/settings_limit_unit"
+                    android:textColor="@color/secondary_text"
+                    android:textSize="15sp" />
+
+                <TextView
                     android:id="@+id/settings_default_limit_save"
                     android:layout_width="wrap_content"
                     android:layout_height="48dp"
@@ -69,7 +77,9 @@
             <TextView
                 android:id="@+id/settings_reminder_time"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="56dp"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/secondary_text"
                 android:layout_marginTop="4dp"
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"

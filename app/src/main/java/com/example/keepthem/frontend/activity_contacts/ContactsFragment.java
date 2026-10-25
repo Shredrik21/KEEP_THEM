@@ -53,6 +53,14 @@ public class ContactsFragment extends Fragment {
     private ContactAdapter ok;
     @Nullable private ConnectionStatus filter;
 
+    private ContactsViewModel model;
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (model != null) model.refresh(System.currentTimeMillis());
+    }
+
     public ContactsFragment() {
         super(R.layout.fragment_contacts);
     }
@@ -81,6 +89,7 @@ public class ContactsFragment extends Fragment {
                 new ViewModelProvider(
                                 this, AppContainer.from(requireContext()).getViewModelFactory())
                         .get(ContactsViewModel.class);
+        model = viewModel;
         viewModel
                 .getContacts()
                 .observe(
@@ -129,6 +138,7 @@ public class ContactsFragment extends Fragment {
         }
         waiting.submitList(waitingItems);
         ok.submitList(okItems);
+        waitingHeader.setCount(waitingItems.size());
         waitingHeader.setVisible(!waitingItems.isEmpty());
         okHeader.setVisible(!okItems.isEmpty());
         boolean empty = waitingItems.isEmpty() && okItems.isEmpty();

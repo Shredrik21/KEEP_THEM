@@ -64,6 +64,7 @@ public class ContactDetailFragment extends Fragment {
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final int PILL_ALPHA = 0x1F;
     private static final int MENU_EDIT = 1;
+    private static final int EMPTY_NOTES_SP = 16;
     private static final int MENU_DELETE = 2;
 
 
@@ -259,7 +260,10 @@ public class ContactDetailFragment extends Fragment {
         LinearLayout list = view.findViewById(R.id.detail_notes_list);
         list.removeAllViews();
         if (notes == null || notes.isEmpty()) {
-            list.addView(row(getString(R.string.there_is_no_notes_yet_message)));
+            TextView empty = row(getString(R.string.there_is_no_notes_yet_message));
+            empty.setTextColor(ContextCompat.getColor(requireContext(), R.color.secondary_text));
+            empty.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, EMPTY_NOTES_SP);
+            list.addView(empty);
             return;
         }
         for (Note note : notes) {

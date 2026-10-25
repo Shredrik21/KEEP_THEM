@@ -29,6 +29,8 @@ public class WeeklyBarsView extends View {
     private final RectF rect = new RectF();
     private final float density;
     private List<Integer> weekly = List.of();
+    private final String firstLabel;
+    private final String lastLabel;
 
     public WeeklyBarsView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -36,6 +38,8 @@ public class WeeklyBarsView extends View {
         labelPaint.setColor(ContextCompat.getColor(context, R.color.secondary_text));
         labelPaint.setTextAlign(Paint.Align.CENTER);
         labelPaint.setTextSize(LABEL_SP * getResources().getDisplayMetrics().scaledDensity);
+        firstLabel = context.getString(R.string.stats_weeks_first);
+        lastLabel = context.getString(R.string.stats_weeks_last);
     }
 
     public void setWeekly(List<Integer> weekly) {
@@ -51,7 +55,8 @@ public class WeeklyBarsView extends View {
         for (int value : weekly) max = Math.max(max, value);
         float labelHeight = labelPaint.getTextSize() + 4 * density;
         float chartTop = labelHeight;
-        float chartHeight = getHeight() - chartTop;
+        float bottom = getHeight() - labelHeight;
+        float chartHeight = bottom - chartTop;
         float gap = GAP_DP * density;
         float barWidth = (getWidth() - gap * (n - 1)) / n;
         float radius = BAR_RADIUS_DP * density;
@@ -59,7 +64,7 @@ public class WeeklyBarsView extends View {
             int value = weekly.get(i);
             float height = Math.max(MIN_BAR_DP * density, chartHeight * value / max);
             float left = i * (barWidth + gap);
-            rect.set(left, getHeight() - height, left + barWidth, getHeight());
+            rect.set(left, bottom - height, left + barWidth, bottom);
             paintBar(n - 1 - i, value == 0);
             canvas.drawRoundRect(rect, radius, radius, barPaint);
             if (value > 0) {
@@ -67,6 +72,9 @@ public class WeeklyBarsView extends View {
                         String.valueOf(value), rect.centerX(), rect.top - 4 * density, labelPaint);
             }
         }
+        float axisY = getHeight() - 2 * density;
+        canvas.drawText(firstLabel, barWidth / 2f, axisY, labelPaint);
+        canvas.drawText(lastLabel, getWidth() - barWidth / 2f, axisY, labelPaint);
     }
 
     /** Bars take the status scale by age: this week hot_orange, last week neon_pink, then cooler. */

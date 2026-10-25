@@ -41,6 +41,13 @@ public class HomeFragment extends Fragment {
 
     private View root;
     private ContactAdapter today;
+    private ContactsViewModel model;
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (model != null) model.refresh(System.currentTimeMillis());
+    }
 
     public HomeFragment() {
         super(R.layout.fragment_home);
@@ -54,7 +61,7 @@ public class HomeFragment extends Fragment {
 
         renderStatusCounts(StatusCounts.empty());
         // One source for counters and the "Сегодня" list, so a check or undo updates both together.
-        ContactsViewModel model = new ViewModelProvider(this, factory).get(ContactsViewModel.class);
+        model = new ViewModelProvider(this, factory).get(ContactsViewModel.class);
         model.getStatusCounts()
                 .observe(
                         getViewLifecycleOwner(),
