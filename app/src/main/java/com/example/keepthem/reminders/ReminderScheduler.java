@@ -20,6 +20,11 @@ public final class ReminderScheduler {
 
     static final String PERIODIC_WORK = "cooling-check";
     static final String NOTE_WORK_PREFIX = "note-";
+    /** Tag of every note reminder of one contact, so deleting the contact cancels them all. */
+    static final String CONTACT_TAG_PREFIX = "contact-notes-";
+    /** Note reminders fire at this hour of the picked day. */
+    public static final int NOTE_REMINDER_HOUR = 10;
+    private static final long HOUR_MS = 60L * 60L * 1000L;
 
     private ReminderScheduler() {}
 
@@ -58,9 +63,27 @@ public final class ReminderScheduler {
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(NoteReminderWorker.class)
                 .setInitialDelay(delay, TimeUnit.MILLISECONDS)
                 .setInputData(input)
+                .addTag(CONTACT_TAG_PREFIX + note.getContactId())
                 .build();
         WorkManager.getInstance(context).enqueueUniqueWork(
                 NOTE_WORK_PREFIX + note.getId(), ExistingWorkPolicy.REPLACE, request);
+    }
+
+    /** Cancels every note reminder of a deleted contact. */
+    public static void cancelContactNotes(Context context, java.util.UUID contactId) {
+        WorkManager.getInstance(context).cancelAllWorkByTag(CONTACT_TAG_PREFIX + contactId);
+    }
+
+    /**
+     * When a note reminder for the picked day fires: at {@link #NOTE_REMINDER_HOUR}:00, or, when
+     * that time of today has passed, at the next whole hour, so a reminder for today is never lost.
+     */
+    public static long noteReminderAt(int year, int month, int day, long now, TimeZone zone) {
+        Calendar at = Calendar.getInstance(zone);
+        at.clear();
+        at.set(year, month, day, NOTE_REMINDER_HOUR, 0, 0);
+        if (at.getTimeInMillis() > now) return at.getTimeInMillis();
+        return (now / HOUR_MS + 1) * HOUR_MS;
     }
 
     public static void cancelNote(Context context, String noteId) {

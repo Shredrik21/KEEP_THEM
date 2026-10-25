@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat;
 import androidx.navigation.NavDeepLinkBuilder;
 
 import com.example.keepthem.R;
+import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.frontend.activity_main.MainActivity;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
@@ -49,8 +50,7 @@ public final class ReminderNotifier {
                 : homeScreen(context);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_heart)
-                .setContentTitle(context.getResources().getQuantityString(
-                        R.plurals.reminder_cooled_title, cooled.size(), cooled.size()))
+                .setContentTitle(RuPlurals.format(context, R.array.reminder_cooled_title, cooled.size()))
                 .setContentText(text)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(tap)

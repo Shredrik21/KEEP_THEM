@@ -17,19 +17,17 @@
     <string name="stats_channels_hint">Пока непонятно, где ты общаешься. Открывай Telegram, VK или звонок прямо с экрана контакта, и здесь появится картина</string>
     <string name="stats_no_channels">За месяц разговоров не было</string>
     <string name="stats_cooling_title">Скоро остынут</string>
-    <plurals name="stats_cooling_row">
-        <item quantity="one">ещё %1$d день</item>
-        <item quantity="few">ещё %1$d дня</item>
-        <item quantity="many">ещё %1$d дней</item>
-        <item quantity="other">ещё %1$d дня</item>
-    </plurals>
+    <string-array name="stats_cooling_row">
+        <item>ещё %1$d день</item>
+        <item>ещё %1$d дня</item>
+        <item>ещё %1$d дней</item>
+    </string-array>
     <string name="stats_nobody_cooling">Сейчас никто не остывает</string>
-    <plurals name="stats_missing_row">
-        <item quantity="one">на %1$d день дольше обычного</item>
-        <item quantity="few">на %1$d дня дольше обычного</item>
-        <item quantity="many">на %1$d дней дольше обычного</item>
-        <item quantity="other">на %1$d дня дольше обычного</item>
-    </plurals>
+    <string-array name="stats_missing_row">
+        <item>на %1$d день дольше обычного</item>
+        <item>на %1$d дня дольше обычного</item>
+        <item>на %1$d дней дольше обычного</item>
+    </string-array>
 
     <style name="StatsCard">
         <item name="android:layout_width">match_parent</item>

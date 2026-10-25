@@ -5,6 +5,8 @@ import android.util.Log;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.repository.ContactRepository;
 
+import java.util.UUID;
+
 /** Edits name and day limit of a contact (same validation as the add form) or deletes it. */
 public class UpdateContactUseCase {
 
@@ -18,6 +20,18 @@ public class UpdateContactUseCase {
     private static final String LOG_TAG = UpdateContactUseCase.class.getSimpleName();
 
     private final ContactRepository contactRepository;
+
+    /** Runs after a contact is deleted, e.g. to cancel its note reminders. */
+    public interface OnDeleted {
+        void onDeleted(UUID contactId);
+    }
+
+    private OnDeleted onDeleted = id -> {};
+
+    public UpdateContactUseCase(ContactRepository contactRepository, OnDeleted onDeleted) {
+        this(contactRepository);
+        this.onDeleted = onDeleted;
+    }
 
     public UpdateContactUseCase(ContactRepository contactRepository) {
         this.contactRepository = contactRepository;
@@ -42,7 +56,20 @@ public class UpdateContactUseCase {
 
     /** History, notes and channels go with the contact (foreign keys with CASCADE). */
     public void delete(Contact contact, Listener listener) {
-        contactRepository.deleteContactById(contact.getId(), callback(listener));
+        contactRepository.deleteContactById(
+                contact.getId(),
+                new ContactRepository.CallbackWrite() {
+                    @Override
+                    public void onSuccess() {
+                        onDeleted.onDeleted(contact.getId());
+                        listener.onDone();
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        callback(listener).onError(e);
+                    }
+                });
     }
 
     private static ContactRepository.CallbackWrite callback(Listener listener) {

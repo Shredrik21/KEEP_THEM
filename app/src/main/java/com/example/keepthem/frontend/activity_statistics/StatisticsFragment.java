@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.keepthem.R;
+import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
@@ -62,7 +63,7 @@ public class StatisticsFragment extends Fragment {
                             line(
                                     row(
                                             item.name,
-                                            getResources().getQuantityString(R.plurals.stats_cooling_row, (int) item.days, (int) item.days),
+                                            RuPlurals.format(requireContext(), R.array.stats_cooling_row, item.days),
                                             R.color.neon_pink)),
                             item));
         }
@@ -77,7 +78,7 @@ public class StatisticsFragment extends Fragment {
                             line(
                                     row(
                                             item.name,
-                                            getResources().getQuantityString(R.plurals.stats_missing_row, (int) item.days, (int) item.days),
+                                            RuPlurals.format(requireContext(), R.array.stats_missing_row, item.days),
                                             R.color.cold_blue)),
                             item));
         }

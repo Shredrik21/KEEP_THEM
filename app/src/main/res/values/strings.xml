@@ -69,12 +69,11 @@
     <string name="reminder_note_title">Напоминание из заметки</string>
     <string name="detail_note_remind">Напомнить</string>
     <string name="detail_note_reminder_set">Напомню %1$s</string>
-    <plurals name="reminder_cooled_title">
-        <item quantity="one">%d контакт остывает</item>
-        <item quantity="few">%d контакта остывают</item>
-        <item quantity="many">%d контактов остывают</item>
-        <item quantity="other">%d контакта остывают</item>
-    </plurals>
+    <string-array name="reminder_cooled_title">
+        <item>%d контакт остывает</item>
+        <item>%d контакта остывают</item>
+        <item>%d контактов остывают</item>
+    </string-array>
     <string name="channel_open_failed">Не удалось открыть приложение</string>
     <string name="channel_did_talk">Получилось поговорить (%1$s)?</string>
     <string name="channel_did_talk_yes">Да, записать</string>
@@ -109,23 +108,21 @@
     <string name="contact_sub_with_channel">%1$s · %2$s</string>
     <string name="time_today">сегодня</string>
     <string name="time_yesterday">вчера</string>
-    <plurals name="days_ago">
-        <item quantity="one">%1$d день назад</item>
-        <item quantity="few">%1$d дня назад</item>
-        <item quantity="many">%1$d дней назад</item>
-        <item quantity="other">%1$d дня назад</item>
-    </plurals>
+    <string-array name="days_ago">
+        <item>%1$d день назад</item>
+        <item>%1$d дня назад</item>
+        <item>%1$d дней назад</item>
+    </string-array>
     <string name="detail_mood_hot">Недавно общались, всё хорошо</string>
     <string name="detail_mood_warm">Хороший момент написать на днях</string>
     <string name="detail_mood_chilly">Пора напомнить о себе</string>
     <string name="detail_mood_cold">Давно не общались, самое время</string>
     <string name="detail_talked_ago">общались %1$s</string>
-    <plurals name="detail_limit">
-        <item quantity="one">ритм: раз в %1$d день</item>
-        <item quantity="few">ритм: раз в %1$d дня</item>
-        <item quantity="many">ритм: раз в %1$d дней</item>
-        <item quantity="other">ритм: раз в %1$d дня</item>
-    </plurals>
+    <string-array name="detail_limit">
+        <item>каждый %1$d день</item>
+        <item>каждые %1$d дня</item>
+        <item>каждые %1$d дней</item>
+    </string-array>
     <string name="detail_from_notes">Из твоих заметок</string>
     <string name="detail_notes_add">+ добавить</string>
     <string name="detail_back">Назад</string>
@@ -158,24 +155,21 @@
     <string name="status_label_warm">скоро</string>
     <string name="status_label_chilly">пора написать</string>
     <string name="status_label_cold">давно ждут</string>
-    <plurals name="days_in">
-        <item quantity="one">через %1$d день</item>
-        <item quantity="few">через %1$d дня</item>
-        <item quantity="many">через %1$d дней</item>
-        <item quantity="other">через %1$d дня</item>
-    </plurals>
-    <plurals name="days_silence">
-        <item quantity="one">%1$d день тишины</item>
-        <item quantity="few">%1$d дня тишины</item>
-        <item quantity="many">%1$d дней тишины</item>
-        <item quantity="other">%1$d дня тишины</item>
-    </plurals>
-    <plurals name="days_word">
-        <item quantity="one">день</item>
-        <item quantity="few">дня</item>
-        <item quantity="many">дней</item>
-        <item quantity="other">дня</item>
-    </plurals>
+    <string-array name="days_in">
+        <item>через %1$d день</item>
+        <item>через %1$d дня</item>
+        <item>через %1$d дней</item>
+    </string-array>
+    <string-array name="days_silence">
+        <item>%1$d день тишины</item>
+        <item>%1$d дня тишины</item>
+        <item>%1$d дней тишины</item>
+    </string-array>
+    <string-array name="days_word">
+        <item>день</item>
+        <item>дня</item>
+        <item>дней</item>
+    </string-array>
     <string name="detail_ring_description">%1$s: дней без связи: %2$d</string>
     <string name="detail_add_channel">+ канал</string>
     <string name="channel_sheet_title">Добавить канал</string>

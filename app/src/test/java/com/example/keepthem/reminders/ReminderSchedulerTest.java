@@ -26,4 +26,16 @@ public class ReminderSchedulerTest {
         assertEquals(23L * hour, ReminderScheduler.delayUntilDaily(9 * 60, tenAm, utc));
         assertEquals(24L * hour, ReminderScheduler.delayUntilDaily(10 * 60, tenAm, utc));
     }
+
+    @Test
+    public void noteReminderAt_tenOClockOrTheNextHourForToday() {
+        java.util.TimeZone utc = java.util.TimeZone.getTimeZone("UTC");
+        long hour = 60L * 60L * 1000L;
+        long jan1At0930 = 9L * hour + 30L * 60L * 1000L;
+        long jan1At1415 = 14L * hour + 15L * 60L * 1000L;
+
+        assertEquals(10L * hour, ReminderScheduler.noteReminderAt(1970, 0, 1, jan1At0930, utc));
+        assertEquals(15L * hour, ReminderScheduler.noteReminderAt(1970, 0, 1, jan1At1415, utc));
+        assertEquals(24L * hour + 10L * hour, ReminderScheduler.noteReminderAt(1970, 0, 2, jan1At1415, utc));
+    }
 }

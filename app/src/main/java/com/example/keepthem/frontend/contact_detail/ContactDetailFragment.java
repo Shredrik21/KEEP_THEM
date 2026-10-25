@@ -23,6 +23,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.keepthem.R;
+import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
@@ -37,11 +38,13 @@ import com.example.keepthem.frontend.helpers.StatusCopy;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.frontend.helpers.TalkLogger;
 import com.example.keepthem.frontend.helpers.StatusRingView;
+import com.example.keepthem.reminders.ReminderScheduler;
 import com.example.keepthem.usecase.contact.UpdateContactUseCase;
 import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
 
 import java.util.Calendar;
+import java.util.TimeZone;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.List;
@@ -55,7 +58,6 @@ public class ContactDetailFragment extends Fragment {
     public static final String ARG_CONTACT_ID = "contactId";
     private static final long NO_DATE = -1L;
     private static final String STATE_PENDING_CHANNEL = "pendingChannel";
-    private static final int REMINDER_HOUR = 10;
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final int PILL_ALPHA = 0x1F;
 
@@ -161,7 +163,7 @@ public class ContactDetailFragment extends Fragment {
                         : (now - contact.getLastInteraction()) / (double) (threshold * DAY_MS));
         avatar.setDays(
                 daysSince,
-                getResources().getQuantityString(R.plurals.days_word, (int) daysSince),
+                RuPlurals.word(requireContext(), R.array.days_word, daysSince),
                 getString(R.string.detail_ring_description, contact.getName(), daysSince));
         ((TextView) view.findViewById(R.id.detail_name)).setText(contact.getName());
         renderMood(view.findViewById(R.id.detail_status), header.status);
@@ -171,7 +173,7 @@ public class ContactDetailFragment extends Fragment {
                                 R.string.detail_talked_ago,
                                 ContactTexts.daysAgo(requireContext(), daysSince)));
         ((TextView) view.findViewById(R.id.detail_limit))
-                .setText(getResources().getQuantityString(R.plurals.detail_limit, threshold, threshold));
+                .setText(RuPlurals.format(requireContext(), R.array.detail_limit, threshold));
         if (first) {
             ((EditText) view.findViewById(R.id.detail_name_field)).setText(contact.getName());
             ((EditText) view.findViewById(R.id.detail_threshold_field))
@@ -341,28 +343,42 @@ public class ContactDetailFragment extends Fragment {
         ((EditText) view.findViewById(R.id.detail_note_field)).setText(note.getTitle());
     }
 
-    /** Date picker; the reminder fires at {@link #REMINDER_HOUR}:00 of the chosen day. */
+    /**
+     * Date picker from today on; the reminder fires at 10:00 of the chosen day, or at the next
+     * whole hour when that has passed today. "Напомню …" shows only after the note is saved.
+     */
     private void pickReminder(View view) {
         Calendar calendar = Calendar.getInstance();
-        new DatePickerDialog(
+        DatePickerDialog dialog =
+                new DatePickerDialog(
                         requireContext(),
                         (picker, year, month, day) -> {
-                            Calendar at = Calendar.getInstance();
-                            at.set(year, month, day, REMINDER_HOUR, 0, 0);
-                            at.set(Calendar.MILLISECOND, 0);
-                            saveNote(view, at.getTimeInMillis());
-                            toast(
+                            long at =
+                                    ReminderScheduler.noteReminderAt(
+                                            year,
+                                            month,
+                                            day,
+                                            System.currentTimeMillis(),
+                                            TimeZone.getDefault());
+                            saveNote(
+                                    view,
+                                    at,
                                     getString(
                                             R.string.detail_note_reminder_set,
                                             DateFormat.format("dd.MM.yyyy HH:mm", at)));
                         },
                         calendar.get(Calendar.YEAR),
                         calendar.get(Calendar.MONTH),
-                        calendar.get(Calendar.DAY_OF_MONTH))
-                .show();
+                        calendar.get(Calendar.DAY_OF_MONTH));
+        dialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+        dialog.show();
     }
 
     private void saveNote(View view, long reminderAt) {
+        saveNote(view, reminderAt, null);
+    }
+
+    private void saveNote(View view, long reminderAt, @Nullable String savedMessage) {
         EditText field = view.findViewById(R.id.detail_note_field);
         SaveNoteUseCase.Listener listener =
                 new SaveNoteUseCase.Listener() {
@@ -371,6 +387,7 @@ public class ContactDetailFragment extends Fragment {
                         if (!isAdded()) return;
                         field.setText("");
                         editedNote = null;
+                        if (savedMessage != null) toast(savedMessage);
                     }
 
                     @Override

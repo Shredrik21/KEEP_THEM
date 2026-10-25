@@ -98,7 +98,8 @@ public final class AppContainer {
     }
 
     public UpdateContactUseCase updateContactUseCase() {
-        return new UpdateContactUseCase(contactRepository);
+        return new UpdateContactUseCase(
+                contactRepository, id -> ReminderScheduler.cancelContactNotes(appContext, id));
     }
 
     /** Note writes also (re)schedule or cancel the note reminder (phase 6). */

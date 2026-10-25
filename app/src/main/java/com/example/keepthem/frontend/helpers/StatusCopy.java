@@ -86,7 +86,7 @@ public final class StatusCopy {
                                 R.string.contact_sub_with_channel, lastChannelLabel, when);
             case WARM:
                 int left = (int) Math.max(1, daysLeft);
-                return context.getResources().getQuantityString(R.plurals.days_in, left, left);
+                return RuPlurals.format(context, R.array.days_in, left);
             case CHILLY:
                 return context.getString(verb(lastChannel));
             default:
@@ -94,8 +94,7 @@ public final class StatusCopy {
                 return context.getString(
                         R.string.contact_sub_with_channel,
                         context.getString(verb(lastChannel)),
-                        context.getResources()
-                                .getQuantityString(R.plurals.days_silence, days, days));
+                        RuPlurals.format(context, R.array.days_silence, days));
         }
     }
 

@@ -14,6 +14,10 @@ public interface NoteDao {
     @Query("SELECT * FROM notes WHERE contact_id = :contactId ORDER BY notification_date ASC")
     List<NoteEntity> getForContact(UUID contactId);
 
+    /** 1 while the note exists; the reminder worker checks it before showing anything. */
+    @Query("SELECT COUNT(*) FROM notes WHERE id = :id")
+    int countById(UUID id);
+
     @Query("SELECT * FROM notes WHERE contact_id = :contactId ORDER BY notification_date ASC")
     LiveData<List<NoteEntity>> observeForContact(UUID contactId);
 

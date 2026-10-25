@@ -10,11 +10,11 @@ import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.testutil.DirectExecutorService;
 import com.example.keepthem.testutil.FakeContactDao;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.junit.Before;
 import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class UpdateContactUseCaseTest {
     private final FakeContactDao dao = new FakeContactDao();
@@ -23,24 +23,26 @@ public class UpdateContactUseCaseTest {
     private UpdateContactUseCase useCase;
     private Contact anna;
 
-    private final UpdateContactUseCase.Listener listener = new UpdateContactUseCase.Listener() {
-        @Override
-        public void onDone() {
-            done++;
-        }
+    private final UpdateContactUseCase.Listener listener =
+            new UpdateContactUseCase.Listener() {
+                @Override
+                public void onDone() {
+                    done++;
+                }
 
-        @Override
-        public void onFailed(String error) {
-            errors.add(error);
-        }
-    };
+                @Override
+                public void onFailed(String error) {
+                    errors.add(error);
+                }
+            };
 
     @Before
     public void setUp() {
         anna = Contact.create("Anna", 7, 1_000L);
         dao.entities.add(ContactMapper.toEntity(anna));
-        useCase = new UpdateContactUseCase(
-                new ContactRepository(dao, new DirectExecutorService(), Runnable::run));
+        useCase =
+                new UpdateContactUseCase(
+                        new ContactRepository(dao, new DirectExecutorService(), Runnable::run));
     }
 
     @Test
@@ -68,5 +70,19 @@ public class UpdateContactUseCaseTest {
 
         assertEquals(1, done);
         assertTrue(dao.entities.isEmpty());
+    }
+
+    @Test
+    public void delete_notifiesSoNoteRemindersAreCancelled() {
+        List<java.util.UUID> deleted = new java.util.ArrayList<>();
+        UpdateContactUseCase withHook =
+                new UpdateContactUseCase(
+                        new ContactRepository(dao, new DirectExecutorService(), Runnable::run),
+                        deleted::add);
+
+        withHook.delete(anna, listener);
+
+        assertEquals(List.of(anna.getId()), deleted);
+        assertEquals(1, done);
     }
 }
