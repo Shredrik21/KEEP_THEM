@@ -12,4 +12,4 @@
 **Paints UI:** `StatisticsFragment.render` (legend dots and value colours), `StatusBarView.onDraw` (status colours from `ConnectionStatusColorHelper`), `WeeklyBarsView.onDraw` (gradient `hot_orange → neon_pink`, `brand_violet`, `inactive_gray`); see `docs/design/ui-registry.md`.
 **Problems:** no charts (text rows only); "over a period" ignores older interactions of the same contact.
 **Plans:** charts and interaction counts from the `interactions` table after MVP.
-**Verified against code:** 2026-10-25, iteration C (Statistics.percentages largest remainder, coolingSoon = WARM, WeeklyBarsView colours by age; Settings: reminder time with MaterialTimePicker, ReminderScheduler.scheduleDaily/delayUntilDaily, ReminderSettings.reminderMinutes)
+**Verified against code:** 2026-10-25, iteration D (coolingSoon = status change within 3 days (untilStatusChange); "в ритме", "отметок", channel caption; settings: reminders switch, blocked row, time row with chevron)

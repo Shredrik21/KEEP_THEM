@@ -13,4 +13,4 @@
 **Plans:** —
 **Tabs (phase 14):** `PagerFragment` attaches a `TabLayout` (`R.id.tabs`, style `Widget.KeepThem.TabLayout`) above the `ViewPager2` with `TabLayoutMediator`; first launch shows a one-time 24dp `fakeDrag` hint (prefs `pager`/`swipe_hint_shown`); Home status counters open Contacts.
 **Insets:** `PagerFragment#keepTabsBelowSystemBars` pads the floating tabs by `systemBars|displayCutout` and pads every page but Home by the tabs' height (original padding kept in tag `R.id.pager`); `HomeFragment#keepLogoBelow(tabsHeight)` keeps the logo at 90dp or 8dp under the tabs.
-**Verified against code:** 2026-10-25, iteration C (HomeFragment: counters and list from one ContactsViewModel, NestedScrollView, empty state with ThreeClosestSheet / TodayPicker; MainActivity.askNotificationsOnce after the first contact; splash via theme)
+**Verified against code:** 2026-10-25, iteration D (status dots open the filtered Contacts; onStart refresh; ThreeClosestSheet creates contacts with LAST_TALK_UNKNOWN and asks about notifications; banner "Пора написать · N")

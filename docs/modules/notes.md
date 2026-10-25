@@ -11,4 +11,4 @@
 **Paints UI:** —
 **Problems:** notes without a reminder are stored with `notification_date = 0`; unused note layouts are left in `res/layout`.
 **Plans:** — (reminders scheduled by [reminders](reminders.md) since phase 6).
-**Verified against code:** 2026-10-24, phase 6. Status is in [MODULES.md](../MODULES.md).
+**Verified against code:** 2026-10-25, iteration D (NoteDao.countById, getUpcoming)

@@ -12,4 +12,4 @@
 **Paints UI:** notification texts: title "N контактов остывают" (plurals `reminder_cooled_title`), names separated by commas; note reminder "Напоминание из заметки" + note title; small icon `drawable/ic_heart` (monochrome vector).
 **Problems:** the period is inexact (WorkManager, Doze); no work-testing tests.
 **Plans:** work-testing tests for both workers.
-**Verified against code:** 2026-10-25, iteration C (one daily check at ReminderSettings.getReminderMinutes, default 19:00; scheduleDaily with initial delay; period hours removed)
+**Verified against code:** 2026-10-25, iteration D (note works tagged by contact, cancelContactNotes on delete; NoteReminderWorker checks the note exists; noteReminderAt; CoolingCheckWorker keeps lastCheck while it cannot post; rescheduleAll; private notifications with a public version)

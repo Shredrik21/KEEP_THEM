@@ -11,4 +11,4 @@
 **Paints UI:** —
 **Problems:** —
 **Plans:** phase 7 — channel of the interaction from intents; phase 9 — statistics over history.
-**Verified against code:** 2026-10-25, iteration C (undoInteraction(id, contactId, previousLast) sets last_interaction back exactly)
+**Verified against code:** 2026-10-25, iteration D (undoInteraction restores MAX(previous, newest remaining) in one transaction)

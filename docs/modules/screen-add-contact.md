@@ -11,4 +11,4 @@
 **Paints UI:** success toast `R.string.contact_created_message`; `renderSummaries` shows `connect_with_text_view` ("Связать с: …", `VISIBLE`/`GONE`) and the note list in `empty_notes_text_view`. See [ui-registry](../design/ui-registry.md).
 **Problems:** the use case is called from the fragment directly, without a form ViewModel; `notes_recycler_view` in the layout is unused (pending notes are shown as text in `empty_notes_text_view`).
 **Plans:** Planned redesign (postponed ⏸, not in any phase until the developer says so): see [design/add-contact.md](../design/add-contact.md).
-**Verified against code:** 2026-10-25, iteration B (created / error messages via `Feedback` Snackbars instead of toasts)
+**Verified against code:** 2026-10-25, iteration D ("Когда общались?" chips → CreateContactUseCase lastTalkAt / LAST_TALK_UNKNOWN; messages via Feedback)
