@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Row of "Также стоит пообщаться" (redesign W): 44dp open ring, name, line, round 44dp check. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/home_row_background"
+    android:foreground="@drawable/row_ripple"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:orientation="horizontal"
+    android:paddingVertical="8dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="8dp">
+
+    <com.example.keepthem.frontend.helpers.StatusRingView
+        android:id="@+id/home_row_ring"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:importantForAccessibility="no"
+        app:glowRoom="0dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/home_row_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.KeepThem.ListName" />
+
+        <TextView
+            android:id="@+id/home_row_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:textAppearance="@style/TextAppearance.KeepThem.Caption" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/home_row_check"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/circle_outline_button"
+        android:padding="13dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_check"
+        app:tint="@color/brand_blue" />
+</LinearLayout>

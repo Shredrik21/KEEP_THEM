@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -22,8 +24,6 @@ import com.example.keepthem.R;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.frontend.activity_contacts.ContactsFragment;
 import com.example.keepthem.frontend.activity_statistics.StatisticsFragment;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
 
 /**
  * Start destination of nav_graph: swipeable pages Home → Contacts → Statistics under one row of
@@ -38,15 +38,15 @@ public class PagerFragment extends Fragment {
     public static final int PAGE_CONTACTS = 1;
     public static final int PAGE_STATISTICS = 2;
     private static final int PAGE_COUNT = 3;
-    private static final int[] PAGE_TITLES = {
-        R.string.tab_home, R.string.contacts_button_message, R.string.statistics_button_message
-    };
+    private static final int[] TAB_IDS = {R.id.tab_home, R.id.tab_contacts, R.id.tab_statistics};
     private static final String PREFS_FILE = "pager";
     private static final String KEY_SWIPE_HINT_SHOWN = "swipe_hint_shown";
     private static final int SWIPE_HINT_DP = 24;
     private static final long SWIPE_HINT_MS = 600L;
 
     private ViewPager2 pager;
+    private final TextView[] tabs = new TextView[PAGE_COUNT];
+    private View indicator;
 
     public PagerFragment() {
         super(R.layout.fragment_pager);
@@ -57,9 +57,7 @@ public class PagerFragment extends Fragment {
         pager = view.findViewById(R.id.pager);
         pager.setAdapter(new PagesAdapter(this));
         pager.setOffscreenPageLimit(PAGE_COUNT - 1);
-        TabLayout tabs = view.findViewById(R.id.tabs);
-        new TabLayoutMediator(tabs, pager, (tab, position) -> tab.setText(PAGE_TITLES[position]))
-                .attach();
+        bindTabs(view);
         View tabBar = view.findViewById(R.id.tab_bar);
         keepTabsBelowSystemBars(tabBar);
         view.findViewById(R.id.settings_button)
@@ -84,6 +82,13 @@ public class PagerFragment extends Fragment {
                     @Override
                     public void onPageSelected(int position) {
                         backToHome.setEnabled(position != PAGE_HOME);
+                        selectTab(position);
+                    }
+
+                    @Override
+                    public void onPageScrolled(
+                            int position, float positionOffset, int positionOffsetPixels) {
+                        moveIndicator(position, positionOffset);
                     }
                 });
     }
@@ -92,12 +97,49 @@ public class PagerFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         pager = null;
+        indicator = null;
+        for (int i = 0; i < PAGE_COUNT; i++) tabs[i] = null;
+    }
+
+    /** Text tabs: a tap shows the page; the indicator follows the swipe under the text. */
+    private void bindTabs(View view) {
+        indicator = view.findViewById(R.id.tab_indicator);
+        for (int i = 0; i < PAGE_COUNT; i++) {
+            int page = i;
+            tabs[i] = view.findViewById(TAB_IDS[i]);
+            tabs[i].setOnClickListener(v -> showPage(page));
+        }
+        selectTab(pager.getCurrentItem());
+        tabs[0].addOnLayoutChangeListener(
+                (v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+                    if (pager != null) moveIndicator(pager.getCurrentItem(), 0f);
+                });
+    }
+
+    private void selectTab(int position) {
+        for (int i = 0; i < PAGE_COUNT; i++) {
+            if (tabs[i] != null) tabs[i].setSelected(i == position);
+        }
+    }
+
+    /** Indicator between tab {@code position} and the next one, as wide as their text. */
+    private void moveIndicator(int position, float offset) {
+        if (indicator == null || tabs[position] == null) return;
+        TextView from = tabs[position];
+        TextView to = position + 1 < PAGE_COUNT ? tabs[position + 1] : from;
+        float left = from.getLeft() + (to.getLeft() - from.getLeft()) * offset;
+        int width = Math.round(from.getWidth() + (to.getWidth() - from.getWidth()) * offset);
+        ViewGroup.LayoutParams params = indicator.getLayoutParams();
+        if (params.width != width) {
+            params.width = width;
+            indicator.setLayoutParams(params);
+        }
+        indicator.setTranslationX(left);
     }
 
     /**
-     * The tab row floats over the pages: they are padded by the status bar and cutout, and every page
-     * but Home is padded by the tabs' height. Home keeps its full-screen layout and only moves the
-     * logo down when the tabs would reach it.
+     * The tab row floats over the pages: it is padded by the status bar and cutout, and every page
+     * is padded by the tabs' height on top and the navigation bar at the bottom.
      */
     private void keepTabsBelowSystemBars(View tabs) {
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -128,7 +170,7 @@ public class PagerFragment extends Fragment {
                                     @NonNull Fragment f,
                                     @NonNull View v,
                                     @Nullable Bundle state) {
-                                offsetPage(f, v, tabs.getHeight());
+                                offsetPage(v, tabs.getHeight());
                             }
                         },
                         false);
@@ -136,18 +178,12 @@ public class PagerFragment extends Fragment {
 
     private void offsetPages(int tabsHeight) {
         for (Fragment page : getChildFragmentManager().getFragments()) {
-            if (page.getView() != null) offsetPage(page, page.getView(), tabsHeight);
+            if (page.getView() != null) offsetPage(page.getView(), tabsHeight);
         }
     }
 
-    /** Pages but Home sit below the tabs and above the navigation bar (edge-to-edge). */
-    private void offsetPage(Fragment page, View root, int tabsHeight) {
-        if (page instanceof HomeFragment) {
-            ((HomeFragment) page).keepLogoBelow(tabsHeight);
-            // Home stays full screen at the top, but its motto must stay above the navigation bar.
-            root.setPadding(root.getPaddingLeft(), root.getPaddingTop(), root.getPaddingRight(), navBarHeight);
-            return;
-        }
+    /** Pages sit below the tabs and above the navigation bar (edge-to-edge). */
+    private void offsetPage(View root, int tabsHeight) {
         Object original = root.getTag(R.id.pager);
         if (original == null) {
             original = root.getPaddingTop();

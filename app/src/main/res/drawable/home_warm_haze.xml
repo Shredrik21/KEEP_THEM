@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Warm haze at the bottom of screen 2: hot_orange 10% fading out. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:centerX="0.5"
+        android:centerY="0.6"
+        android:endColor="#00FF8A00"
+        android:gradientRadius="220dp"
+        android:startColor="#1AFF8A00"
+        android:type="radial" />
+</shape>

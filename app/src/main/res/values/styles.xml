@@ -20,31 +20,30 @@
         <item name="android:textSize">15sp</item>
     </style>
 
-    <!-- Tab row of redesign W: tabs pinned left (20dp in, 24dp apart), 16sp, active white 500,
-         others secondary, 3dp scale-gradient indicator under the text only. -->
-    <style name="Widget.KeepThem.TabLayout" parent="Widget.Material3.TabLayout">
-        <item name="android:background">@android:color/transparent</item>
-        <item name="tabMode">scrollable</item>
-        <item name="tabGravity">start</item>
-        <item name="tabContentStart">20dp</item>
-        <item name="tabPaddingStart">0dp</item>
-        <item name="tabPaddingEnd">24dp</item>
-        <item name="tabMinWidth">0dp</item>
-        <item name="tabTextAppearance">@style/TextAppearance.KeepThem.Tab</item>
-        <item name="tabTextColor">@color/tab_text</item>
-        <item name="tabIndicator">@drawable/tab_indicator_gradient</item>
-        <item name="tabIndicatorColor">@android:color/transparent</item>
-        <item name="tabIndicatorHeight">3dp</item>
-        <item name="tabIndicatorFullWidth">false</item>
-        <item name="tabIndicatorAnimationMode">elastic</item>
-        <item name="tabRippleColor">@null</item>
+    <!-- One tab of the redesign W row: 16sp, the same weight 500 for active and idle tabs so the
+         row never shifts; only the colour changes (tab_text: selected white, else secondary).
+         10dp above the text, 13dp below it, the 3dp indicator sits in the bottom 3dp. -->
+    <style name="KeepThemTab">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">13dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/tab_text</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:background">@null</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
     </style>
 
-    <style name="TextAppearance.KeepThem.Tab" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:textSize">16sp</item>
-        <item name="android:textFontWeight">500</item>
-        <item name="textAllCaps">false</item>
-        <item name="android:textAllCaps">false</item>
+    <!-- Numbers in Exo 2 Bold Italic (redesign W): counters, ring days, statistics. -->
+    <style name="TextAppearance.KeepThem.Number" parent="">
+        <item name="android:fontFamily">@font/exo2</item>
+        <item name="android:textStyle">bold|italic</item>
+        <item name="android:textFontWeight">700</item>
     </style>
 
     <!-- Redesign W fonts: Exo 2 for screen titles, large names and numbers; Contrail One only

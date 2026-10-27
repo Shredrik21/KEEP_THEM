@@ -1,8 +1,5 @@
 package com.example.keepthem.di;
 
-import com.example.keepthem.frontend.activity_statistics.Statistics;
-import com.example.keepthem.frontend.activity_statistics.StatisticsViewModel;
-
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
@@ -12,6 +9,8 @@ import com.example.keepthem.backend.interaction.InteractionRepository;
 import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.frontend.activity_contacts.ContactsViewModel;
 import com.example.keepthem.frontend.activity_main.MainViewModel;
+import com.example.keepthem.frontend.activity_statistics.Statistics;
+import com.example.keepthem.frontend.activity_statistics.StatisticsViewModel;
 
 import java.util.function.LongSupplier;
 
@@ -38,19 +37,28 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
     @SuppressWarnings("unchecked")
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
         if (modelClass.isAssignableFrom(MainViewModel.class)) {
-            return (T) new MainViewModel(contactRepository.observeAll(), clock);
+            return (T)
+                    new MainViewModel(
+                            contactRepository.observeAll(),
+                            interactionRepository.observeSince(0),
+                            channelRepository.observeAll(),
+                            clock);
         }
         if (modelClass.isAssignableFrom(ContactsViewModel.class)) {
-            return (T) new ContactsViewModel(
-                    contactRepository.observeAll(),
-                    interactionRepository.observeSince(0),
-                    channelRepository.observeAll(),
-                    clock);
+            return (T)
+                    new ContactsViewModel(
+                            contactRepository.observeAll(),
+                            interactionRepository.observeSince(0),
+                            channelRepository.observeAll(),
+                            clock);
         }
         if (modelClass.isAssignableFrom(StatisticsViewModel.class)) {
             long since = clock.getAsLong() - Statistics.WEEKS * 7L * 24 * 60 * 60 * 1000;
-            return (T) new StatisticsViewModel(
-                    contactRepository.observeAll(), interactionRepository.observeSince(since), clock);
+            return (T)
+                    new StatisticsViewModel(
+                            contactRepository.observeAll(),
+                            interactionRepository.observeSince(since),
+                            clock);
         }
         throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());
     }

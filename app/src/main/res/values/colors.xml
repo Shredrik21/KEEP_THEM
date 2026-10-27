@@ -32,4 +32,6 @@
         <color name="segment_idle">#222A35</color>
         <color name="icon_secondary">#C9D2DC</color>
         <color name="all_good_title">#FFE3C2</color>
+        <color name="channel_tile_surface">#0E131A</color>
+        <color name="chevron">#6B7684</color>
 </resources>

@@ -80,7 +80,7 @@
     <string name="statistics_period_title">Связь за период</string>
     <string name="statistics_missing_title">Не общались дольше, чем хотели</string>
     <string name="statistics_nobody_missing">Со всеми на связи вовремя</string>
-    <string name="settings_default_limit_title">Как часто общаться с новыми людьми</string>
+    <string name="settings_default_limit_title">Как часто общаться по умолчанию</string>
     <string name="settings_limit_error">Впиши число дней: от 1 и больше</string>
     <string name="settings_saved">Сохранено</string>
     <string name="settings_reminders_enabled">Уведомления включены</string>
@@ -266,6 +266,13 @@
     <string name="w_stats_usual">обычно</string>
     <string name="w_stats_praise">Больше, чем обычно. Так держать!</string>
     <string name="w_stats_should_write">Им точно стоит написать</string>
+    <!-- Home W (thread 2): channel tiles and how a talk went, as on the canvas. -->
+    <string name="w_channel_vk">ВКонтакте</string>
+    <string name="w_channel_add">Способ связи</string>
+    <string name="w_day_progress_description">Сегодня %1$d из %2$d</string>
+    <string name="w_how_call">звонок</string>
+    <string name="w_how_vk">ВКонтакте</string>
+    <string name="w_how_meet">встреча</string>
     <string-array name="ring_days_caption">
         <item>день тишины</item>
         <item>дня тишины</item>
