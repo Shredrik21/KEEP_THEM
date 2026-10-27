@@ -51,11 +51,16 @@ public class StatusRingView extends View {
     private static final float FULL_CIRCLE = 360f;
     private static final float COLD_TRACK_ALPHA = 0.5f;
 
-    /** Cold track dash: 2 units of dash and 3.2 of gap per 100 units of circumference. */
-    private static final float DASH_SHARE = 0.02f;
+    /**
+     * Cold track: round dots, one every 5.2 units per 100 units of circumference (2 dash + 3.2
+     * gap). The dash is almost zero and the round cap makes it a dot of the track's width, so the
+     * 128dp card ring shows dots like the 44dp list ring, not dashes.
+     */
+    private static final float DOT_STEP_SHARE = 0.052f;
 
-    private static final float DASH_GAP_SHARE = 0.032f;
+    private static final float DOT_DASH_PX = 0.01f;
     private static final int NUMBER_WEIGHT = 600;
+    private static final int DAYS_WEIGHT = 700;
 
     private static final long CLOSE_MS = 450L;
     private static final float GLOW_FLASH = 0.35f;
@@ -87,6 +92,7 @@ public class StatusRingView extends View {
     private final Matrix photoMatrix = new Matrix();
     private final float density;
     private final float glowRoom;
+    private final Typeface daysTypeface;
 
     private ConnectionStatus status = ConnectionStatus.HOT;
     private long daysSilent;
@@ -120,6 +126,8 @@ public class StatusRingView extends View {
         discPaint.setColor(ContextCompat.getColor(context, R.color.surface_field));
         sparkPaint.setColor(ContextCompat.getColor(context, R.color.hot_orange_text));
         textPaint.setTypeface(numberTypeface(context));
+        daysTypeface =
+                Typeface.create(ResourcesCompat.getFont(context, R.font.exo2), DAYS_WEIGHT, true);
         textPaint.setColor(ContextCompat.getColor(context, R.color.primary_text));
         textPaint.setTextAlign(Paint.Align.CENTER);
         captionPaint.setColor(ContextCompat.getColor(context, R.color.secondary_text));
@@ -288,11 +296,10 @@ public class StatusRingView extends View {
             trackDashCircumference = circumference;
             trackPaint.setPathEffect(
                     new DashPathEffect(
-                            new float[] {
-                                circumference * DASH_SHARE, circumference * DASH_GAP_SHARE
-                            },
+                            new float[] {DOT_DASH_PX, circumference * DOT_STEP_SHARE - DOT_DASH_PX},
                             0f));
         }
+        trackPaint.setStrokeCap(Paint.Cap.ROUND);
         trackPaint.setStrokeWidth(stroke / 2f);
         trackPaint.setColor(StatusTheme.withAlpha(ringColor, COLD_TRACK_ALPHA));
         canvas.drawOval(oval, trackPaint);
@@ -331,6 +338,9 @@ public class StatusRingView extends View {
                 days == 0
                         ? getContext().getString(R.string.ring_today)
                         : RuPlurals.word(getContext(), R.array.ring_days_caption, days);
+        // Days of silence: Exo 2 Bold Italic like TextAppearance.KeepThem.Number.
+        Typeface initials = textPaint.getTypeface();
+        textPaint.setTypeface(daysTypeface);
         textPaint.setTextSize(size * DAYS_SHARE);
         captionPaint.setTextSize(size * CAPTION_SHARE);
         float numberHeight = textPaint.descent() - textPaint.ascent();
@@ -338,6 +348,7 @@ public class StatusRingView extends View {
         float top = cy - (numberHeight + captionHeight) / 2f;
         canvas.drawText(String.valueOf(days), cx, top - textPaint.ascent(), textPaint);
         canvas.drawText(caption, cx, top + numberHeight - captionPaint.ascent(), captionPaint);
+        textPaint.setTypeface(initials);
     }
 
     /** Two sparks fly out from the joint at 12 o'clock during the last part of closing. */

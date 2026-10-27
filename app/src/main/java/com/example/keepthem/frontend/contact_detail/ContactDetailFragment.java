@@ -1,23 +1,25 @@
 package com.example.keepthem.frontend.contact_detail;
 
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.View;
+import android.view.animation.PathInterpolator;
 import android.widget.EditText;
+import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
+import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -26,57 +28,76 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.keepthem.R;
-import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.backend.note.domain.Note;
-import com.example.keepthem.di.AppContainer;
-import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 import com.example.keepthem.backend.repository.ContactRepository;
+import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.helpers.ContactTexts;
-import com.example.keepthem.frontend.helpers.StatusCopy;
 import com.example.keepthem.frontend.helpers.Feedback;
-import com.example.keepthem.frontend.helpers.TalkLogger;
+import com.example.keepthem.frontend.helpers.RingArc;
+import com.example.keepthem.frontend.helpers.StatusCopy;
 import com.example.keepthem.frontend.helpers.StatusRingView;
+import com.example.keepthem.frontend.helpers.StatusTheme;
+import com.example.keepthem.frontend.helpers.TalkLogger;
 import com.example.keepthem.reminders.ReminderScheduler;
 import com.example.keepthem.usecase.contact.UpdateContactUseCase;
 import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Calendar;
-import java.util.TimeZone;
 import java.util.EnumSet;
-import java.util.Set;
 import java.util.List;
+import java.util.Set;
+import java.util.TimeZone;
 import java.util.UUID;
 
 /**
- * Contact screen (nav_graph destination {@code contactDetail}, argument {@link #ARG_CONTACT_ID}).
+ * Contact card of redesign W (spec, screen 4; nav_graph destination {@code contactDetail}, argument
+ * {@link #ARG_CONTACT_ID}). The whole screen is in the status colour ({@link StatusTheme}, {@link
+ * CardHaze}); "Мы пообщались" closes the ring, flows every colour to HOT in 450 ms and turns into
+ * "Кольцо закрыто. Отлично! · Отменить". Coming back from a channel tile asks "Поговорили?" ({@link
+ * TalkedSheet}).
  */
 public class ContactDetailFragment extends Fragment {
 
     public static final String ARG_CONTACT_ID = "contactId";
     private static final long NO_DATE = -1L;
     private static final String STATE_PENDING_CHANNEL = "pendingChannel";
+    private static final String STATE_PENDING_AT = "pendingAt";
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
-    private static final int PILL_ALPHA = 0x1F;
+    private static final long FLOW_MS = 450L;
     private static final int MENU_EDIT = 1;
-    private static final int EMPTY_NOTES_SP = 16;
     private static final int MENU_DELETE = 2;
-
+    private static final int EMPTY_NOTES_SP = 15;
 
     private AppContainer container;
     private UUID contactId;
     private Contact contact;
+    private ContactDetailViewModel.Header header;
     private Note editedNote;
     private List<ContactChannel> shownChannels = List.of();
     private List<Interaction> shownHistory = List.of();
 
-    /** Channel opened from this screen; asked about when the user comes back. */
-    private ChannelType pendingChannel;
+    @Nullable private ConnectionStatus shownStatus;
+    private StatusTheme theme;
+    private CardHaze haze;
+    @Nullable private ValueAnimator flow;
+
+    /** After "Мы пообщались": the plate with "Отменить" stays in place of the button. */
+    private boolean justClosed;
+
+    @Nullable private Interaction logged;
+    private long lastBeforeLog;
+
+    /** Channel opened from this screen and when; asked about when the user comes back. */
+    @Nullable private ChannelType pendingChannel;
+
+    private long pendingAt;
 
     public ContactDetailFragment() {
         super(R.layout.fragment_contact_detail);
@@ -93,51 +114,81 @@ public class ContactDetailFragment extends Fragment {
         if (savedInstanceState != null) {
             String saved = savedInstanceState.getString(STATE_PENDING_CHANNEL);
             if (saved != null) pendingChannel = ChannelType.valueOf(saved);
+            pendingAt = savedInstanceState.getLong(STATE_PENDING_AT);
         }
-        keepBelowSystemBars(view);
         container = AppContainer.from(requireContext());
         contactId = UUID.fromString(requireArguments().getString(ARG_CONTACT_ID));
+        haze =
+                new CardHaze(
+                        getResources().getDisplayMetrics().density,
+                        ContextCompat.getColor(requireContext(), R.color.background));
+        view.setBackground(haze);
+        keepBelowSystemBars(view);
+        followRing(view);
+
         ContactDetailViewModel viewModel =
                 new ViewModelProvider(this, container.contactDetailViewModelFactory(contactId))
                         .get(ContactDetailViewModel.class);
-
-        viewModel
-                .getHeader()
-                .observe(getViewLifecycleOwner(), header -> renderHeader(view, header));
+        viewModel.getHeader().observe(getViewLifecycleOwner(), h -> renderHeader(view, h));
         viewModel
                 .getChannels()
                 .observe(getViewLifecycleOwner(), list -> renderChannels(view, list));
         viewModel.getNotes().observe(getViewLifecycleOwner(), list -> renderNotes(view, list));
         viewModel.getHistory().observe(getViewLifecycleOwner(), list -> renderHistory(view, list));
 
-        view.findViewById(R.id.detail_log_button).setOnClickListener(v -> logInteraction(view));
+        view.findViewById(R.id.detail_log_button).setOnClickListener(v -> closeRing(view, null));
+        view.findViewById(R.id.detail_closed_undo).setOnClickListener(v -> undo(view));
         view.findViewById(R.id.detail_note_save_button)
                 .setOnClickListener(v -> saveNote(view, NO_DATE));
         view.findViewById(R.id.detail_note_remind_button)
                 .setOnClickListener(v -> pickReminder(view));
         view.findViewById(R.id.detail_back_button)
                 .setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
-        view.findViewById(R.id.detail_edit_button).setOnClickListener(v -> editContact());
+        View more = view.findViewById(R.id.detail_more_button);
+        more.setOnClickListener(v -> showCardMenu(more));
         view.findViewById(R.id.detail_notes_add)
                 .setOnClickListener(v -> toggle(view.findViewById(R.id.detail_note_input_row)));
     }
 
-    /** Edge-to-edge: the screen starts below the status bar and ends above the navigation bar. */
+    /** Edge-to-edge: the top bar starts below the status bar, the button sits above the nav bar. */
     private static void keepBelowSystemBars(View root) {
-        int top = root.getPaddingTop();
-        int bottom = root.getPaddingBottom();
+        View top = root.findViewById(R.id.detail_top_bar);
+        View bottom = root.findViewById(R.id.detail_bottom);
+        View scroll = root.findViewById(R.id.detail_scroll);
+        int topPad = top.getPaddingTop();
+        int bottomPad = bottom.getPaddingBottom();
+        int scrollPad = scroll.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(
                 root,
                 (v, insets) -> {
                     Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                    v.setPadding(
-                            v.getPaddingLeft(),
-                            top + bars.top,
-                            v.getPaddingRight(),
-                            bottom + bars.bottom);
+                    top.setPadding(
+                            top.getPaddingLeft(),
+                            topPad + bars.top,
+                            top.getPaddingRight(),
+                            top.getPaddingBottom());
+                    bottom.setPadding(
+                            bottom.getPaddingLeft(),
+                            bottom.getPaddingTop(),
+                            bottom.getPaddingRight(),
+                            bottomPad + bars.bottom);
+                    scroll.setPadding(0, 0, 0, scrollPad + bars.bottom);
                     return insets;
                 });
         ViewCompat.requestApplyInsets(root);
+    }
+
+    /** The haze stays centred on the ring while the card scrolls. */
+    private void followRing(View root) {
+        ScrollView scroll = root.findViewById(R.id.detail_scroll);
+        View ring = root.findViewById(R.id.detail_avatar);
+        Runnable place =
+                () ->
+                        haze.setCenter(
+                                root.getWidth() / 2f,
+                                ring.getY() + ring.getHeight() / 2f - scroll.getScrollY());
+        scroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> place.run());
+        ring.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> place.run());
     }
 
     private static void toggle(View section) {
@@ -147,74 +198,220 @@ public class ContactDetailFragment extends Fragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        if (pendingChannel != null)
+        if (pendingChannel != null) {
             outState.putString(STATE_PENDING_CHANNEL, pendingChannel.name());
+            outState.putLong(STATE_PENDING_AT, pendingAt);
+        }
     }
 
-    private void renderHeader(View view, ContactDetailViewModel.Header header) {
-        if (header == null) return;
-        boolean first = contact == null;
-        contact = header.contact;
-        int threshold = contact.getThresholdDays();
-        long now = System.currentTimeMillis();
-        long daysSince = Math.max(0, (now - contact.getLastInteraction()) / DAY_MS);
-        StatusRingView avatar = view.findViewById(R.id.detail_avatar);
-        avatar.setInitial(contact.getName());
-        avatar.setStatus(header.status, daysSince, threshold);
+    @Override
+    public void onDestroyView() {
+        if (flow != null) flow.cancel();
+        flow = null;
+        super.onDestroyView();
+    }
+
+    private void renderHeader(View view, ContactDetailViewModel.Header next) {
+        if (next == null) return;
+        header = next;
+        contact = next.contact;
+        long daysSince = daysSince();
+        StatusRingView ring = view.findViewById(R.id.detail_avatar);
+        ring.setInitial(contact.getName());
+        ring.setStatus(next.status, daysSince, contact.getThresholdDays());
         ((TextView) view.findViewById(R.id.detail_name)).setText(contact.getName());
-        renderMood(view.findViewById(R.id.detail_status), header.status);
-        ((TextView) view.findViewById(R.id.detail_talked_ago))
+        ((TextView) view.findViewById(R.id.detail_status)).setText(StatusCopy.label(next.status));
+        ((TextView) view.findViewById(R.id.detail_rhythm))
                 .setText(
                         getString(
-                                R.string.detail_talked_ago,
-                                ContactTexts.daysAgo(requireContext(), daysSince)));
-        ((TextView) view.findViewById(R.id.detail_limit))
-                .setText(RuPlurals.format(requireContext(), R.array.detail_limit, threshold));
+                                R.string.w_card_rhythm,
+                                Rhythm.text(requireContext(), contact.getThresholdDays()),
+                                lastTalkDate(daysSince)));
+        flowTo(view, next.status);
+        updateBottom(view);
     }
 
-    /** Encouraging pill: the status shows as colour, never by name (design canvas). */
-    private void renderMood(TextView pill, ConnectionStatus status) {
-        int color = ContactTexts.textColor(requireContext(), status);
-        int dot = ContextCompat.getColor(requireContext(), ConnectionStatusColorHelper.of(status));
-        pill.setText(StatusCopy.mood(status));
-        pill.setTextColor(color);
-        pill.setBackgroundTintList(
-                ColorStateList.valueOf(ColorUtils.setAlphaComponent(dot, PILL_ALPHA)));
-        pill.setCompoundDrawableTintList(ColorStateList.valueOf(dot));
+    private long daysSince() {
+        return Math.max(0, (System.currentTimeMillis() - contact.getLastInteraction()) / DAY_MS);
+    }
+
+    /** "сегодня", "вчера" or "6 октября" (with the year when it is not this year). */
+    private String lastTalkDate(long daysSince) {
+        if (daysSince <= 1) return ContactTexts.daysAgo(requireContext(), daysSince);
+        long at = contact.getLastInteraction();
+        boolean thisYear = DetailRows.sameYear(at, System.currentTimeMillis());
+        return DateFormat.format(thisYear ? "d MMMM" : "d MMMM yyyy", at).toString();
+    }
+
+    /** First status: painted at once; a new one: every colour flows to it in 450 ms. */
+    private void flowTo(View view, ConnectionStatus status) {
+        if (status == shownStatus) return;
+        StatusTheme target = StatusTheme.of(requireContext(), status);
+        StatusTheme from = theme;
+        shownStatus = status;
+        if (flow != null) flow.cancel();
+        if (from == null || !ValueAnimator.areAnimatorsEnabled()) {
+            applyTheme(view, target);
+            return;
+        }
+        ArgbEvaluator argb = new ArgbEvaluator();
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(FLOW_MS);
+        animator.setInterpolator(new PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
+        animator.addUpdateListener(
+                a -> {
+                    float t = (float) a.getAnimatedValue();
+                    applyTheme(
+                            view,
+                            StatusTheme.from(
+                                    (int) argb.evaluate(t, from.ring, target.ring),
+                                    (int) argb.evaluate(t, from.text, target.text)));
+                });
+        flow = animator;
+        animator.start();
+    }
+
+    private void applyTheme(View view, StatusTheme next) {
+        theme = next;
+        haze.setColors(next.tint, next.haze);
+        TextView pill = view.findViewById(R.id.detail_status);
+        pill.setTextColor(next.text);
+        pill.setBackgroundTintList(ColorStateList.valueOf(next.pill));
+        pill.setCompoundDrawableTintList(ColorStateList.valueOf(next.ring));
+        ((TextView) view.findViewById(R.id.detail_notes_add)).setTextColor(next.text);
+        ((TextView) view.findViewById(R.id.detail_note_save_button)).setTextColor(next.text);
+        ((TextView) view.findViewById(R.id.detail_note_remind_button)).setTextColor(next.text);
+        DetailRows.paint(view.findViewById(R.id.detail_channels_grid), next);
+        DetailRows.paint(view.findViewById(R.id.detail_notes_list), next);
+    }
+
+    /** Open ring: "Мы пообщались"; just closed: the plate with "Отменить"; closed: nothing. */
+    private void updateBottom(View view) {
+        boolean open = shownStatus != null && !RingArc.isClosed(shownStatus);
+        View button = view.findViewById(R.id.detail_log_button);
+        View plate = view.findViewById(R.id.detail_closed_plate);
+        plate.setVisibility(justClosed ? View.VISIBLE : View.GONE);
+        button.setVisibility(!justClosed && open ? View.VISIBLE : View.GONE);
+        button.setEnabled(true);
+        view.findViewById(R.id.detail_bottom)
+                .setVisibility(justClosed || open ? View.VISIBLE : View.GONE);
     }
 
     /**
-     * Saved channels as tiles with the date of the last talk there ("Telegram · вчера"); one
-     * outlined "+ канал" button opens the sheet with the missing ones (verdict C, item 13).
+     * "Мы пообщались" (or "Да, поговорили" with its channel): an open ring closes and the screen
+     * flows to HOT first, then the talk is saved; a closed ring just logs one more talk.
+     */
+    private void closeRing(View view, @Nullable ChannelType channel) {
+        if (contact == null) return;
+        if (shownStatus == null || RingArc.isClosed(shownStatus)) {
+            TalkLogger.log(
+                    this,
+                    null,
+                    contactId,
+                    contact.getLastInteraction(),
+                    contact.getName(),
+                    channel,
+                    null,
+                    null,
+                    null);
+            return;
+        }
+        view.findViewById(R.id.detail_log_button).setEnabled(false);
+        ((StatusRingView) view.findViewById(R.id.detail_avatar)).animateClose();
+        justClosed = true;
+        flowTo(view, ConnectionStatus.HOT);
+        updateBottom(view);
+        lastBeforeLog = contact.getLastInteraction();
+        view.postDelayed(() -> save(view, channel), FLOW_MS);
+    }
+
+    private void save(View view, @Nullable ChannelType channel) {
+        if (!isAdded()) return;
+        logged =
+                container
+                        .logInteractionUseCase()
+                        .execute(
+                                contactId,
+                                channel,
+                                null,
+                                new LogInteractionUseCase.Listener() {
+                                    @Override
+                                    public void onLogged() {}
+
+                                    @Override
+                                    public void onFailed(String error) {
+                                        logged = null;
+                                        rollBack(view);
+                                        toast(error);
+                                    }
+                                });
+    }
+
+    /** "Отменить" on the plate: the talk is deleted and the card flows back. */
+    private void undo(View view) {
+        Interaction saved = logged;
+        if (saved == null) return;
+        container
+                .logInteractionUseCase()
+                .undo(
+                        saved,
+                        lastBeforeLog,
+                        new LogInteractionUseCase.Listener() {
+                            @Override
+                            public void onLogged() {
+                                logged = null;
+                                rollBack(view);
+                            }
+
+                            @Override
+                            public void onFailed(String error) {
+                                toast(error);
+                            }
+                        });
+    }
+
+    /** Back to the status the data says: the ring is reset and the colours flow back to it. */
+    private void rollBack(View view) {
+        if (!isAdded()) return;
+        justClosed = false;
+        if (header != null) renderHeader(view, header);
+        updateBottom(view);
+    }
+
+    /**
+     * Saved channels as tiles, three in a row, with the date of the last talk there; the last,
+     * dashed tile opens the sheet with the channels not saved yet.
      */
     private void renderChannels(View view, List<ContactChannel> channels) {
         shownChannels = channels == null ? List.of() : channels;
-        LinearLayout list = view.findViewById(R.id.detail_channels_list);
-        list.removeAllViews();
+        GridLayout grid = view.findViewById(R.id.detail_channels_grid);
+        grid.removeAllViews();
         Set<ChannelType> missing = EnumSet.allOf(ChannelType.class);
         long now = System.currentTimeMillis();
         for (ContactChannel channel : shownChannels) {
-            TextView tile =
+            String when =
+                    DetailRows.lastTalk(requireContext(), shownHistory, channel.getType(), now);
+            View tile =
                     DetailRows.channelTile(
                             requireContext(),
                             channel,
-                            list.getChildCount() == 0,
-                            DetailRows.lastTalk(
-                                    requireContext(), shownHistory, channel.getType(), now));
+                            when == null ? getString(R.string.w_card_not_yet) : when);
             tile.setOnClickListener(v -> openChannel(channel));
             tile.setOnLongClickListener(
                     v -> {
                         showChannelMenu(tile, channel);
                         return true;
                     });
-            list.addView(tile);
+            grid.addView(tile);
             missing.remove(channel.getType());
         }
-        list.setVisibility(shownChannels.isEmpty() ? View.GONE : View.VISIBLE);
-        View add = view.findViewById(R.id.detail_add_channel);
-        add.setVisibility(missing.isEmpty() ? View.GONE : View.VISIBLE);
-        add.setOnClickListener(
-                v -> AddChannelSheet.show(requireContext(), missing, this::saveChannel));
+        if (!missing.isEmpty()) {
+            View add = DetailRows.addChannelTile(requireContext());
+            add.setOnClickListener(
+                    v -> AddChannelSheet.show(requireContext(), missing, this::saveChannel));
+            grid.addView(add);
+        }
+        if (theme != null) DetailRows.paint(grid, theme);
     }
 
     private void saveChannel(ChannelType type, String handle) {
@@ -236,12 +433,6 @@ public class ContactDetailFragment extends Fragment {
     }
 
     private void renderNotes(View view, List<Note> notes) {
-        Note hint = DetailRows.hintNote(notes, System.currentTimeMillis());
-        view.findViewById(R.id.detail_note_hint_card)
-                .setVisibility(hint == null ? View.GONE : View.VISIBLE);
-        if (hint != null) {
-            ((TextView) view.findViewById(R.id.detail_note_hint_text)).setText(hint.getTitle());
-        }
         LinearLayout list = view.findViewById(R.id.detail_notes_list);
         list.removeAllViews();
         if (notes == null || notes.isEmpty()) {
@@ -252,12 +443,13 @@ public class ContactDetailFragment extends Fragment {
             return;
         }
         for (Note note : notes) {
-            View row = DetailRows.noteCard(requireContext(), note);
-            row.setOnClickListener(v -> startEditing(view, note));
-            View more = row.findViewWithTag(DetailRows.MORE_TAG);
+            View card = DetailRows.noteCard(requireContext(), note);
+            card.setOnClickListener(v -> startEditing(view, note));
+            View more = card.findViewWithTag(DetailRows.MORE_TAG);
             more.setOnClickListener(v -> showNoteMenu(view, more, note));
-            list.addView(row);
+            list.addView(card);
         }
+        if (theme != null) DetailRows.paint(list, theme);
     }
 
     private void renderHistory(View view, List<Interaction> history) {
@@ -266,45 +458,17 @@ public class ContactDetailFragment extends Fragment {
         if (history == null || history.isEmpty()) {
             list.addView(row(getString(R.string.history_start)));
             shownHistory = List.of();
-            return;
+        } else {
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < history.size(); i++) {
+                list.addView(DetailRows.historyRow(requireContext(), history.get(i), i == 0, now));
+            }
+            shownHistory = history;
         }
-        long now = System.currentTimeMillis();
-        for (int i = 0; i < history.size(); i++) {
-            list.addView(DetailRows.historyRow(requireContext(), history.get(i), i == 0, now));
-        }
-        shownHistory = history;
         renderChannels(view, shownChannels);
     }
 
-    private void logInteraction(View view) {
-        View button = view.findViewById(R.id.detail_log_button);
-        button.setEnabled(false);
-        ((StatusRingView) view.findViewById(R.id.detail_avatar)).animateClose();
-        EditText comment = view.findViewById(R.id.detail_comment_field);
-        TalkLogger.log(
-                this,
-                null,
-                contactId,
-                previousLast(),
-                contactName(),
-                null,
-                comment.getText().toString(),
-                () -> {
-                    comment.setText("");
-                    button.setEnabled(true);
-                },
-                () -> button.setEnabled(true));
-    }
-
-    private long previousLast() {
-        return contact == null ? 0L : contact.getLastInteraction();
-    }
-
-    private String contactName() {
-        return contact == null ? "" : contact.getName();
-    }
-
-    /** Phase 7: opens the channel app; on return asks whether the talk happened. */
+    /** Opens the channel app; "Поговорили?" comes when the user is back (a meeting asks now). */
     private void openChannel(ContactChannel channel) {
         if (channel.getType() == ChannelType.MEET) {
             askDidTalk(channel.getType());
@@ -312,6 +476,7 @@ public class ContactDetailFragment extends Fragment {
         }
         if (ChannelLauncher.open(requireContext(), channel)) {
             pendingChannel = channel.getType();
+            pendingAt = System.currentTimeMillis();
         } else {
             toast(getString(R.string.channel_open_failed));
         }
@@ -323,21 +488,35 @@ public class ContactDetailFragment extends Fragment {
         if (pendingChannel == null) return;
         ChannelType channel = pendingChannel;
         pendingChannel = null;
-        askDidTalk(channel);
+        if (TalkedSheet.shouldAsk(pendingAt, System.currentTimeMillis())) askDidTalk(channel);
     }
 
     private void askDidTalk(ChannelType channel) {
-        new AlertDialog.Builder(requireContext())
-                .setMessage(getString(R.string.channel_did_talk, getString(channelLabel(channel))))
-                .setNegativeButton(R.string.channel_did_talk_no, null)
-                .setPositiveButton(
-                        R.string.channel_did_talk_yes, (dialog, which) -> logWith(channel))
-                .show();
+        if (contact == null || shownStatus == null) return;
+        TalkedSheet.show(
+                requireContext(),
+                contact.getName(),
+                shownStatus,
+                daysSince(),
+                contact.getThresholdDays(),
+                channel,
+                () -> {
+                    if (getView() != null) closeRing(getView(), channel);
+                });
     }
 
-    private void logWith(ChannelType channel) {
-        TalkLogger.log(
-                this, null, contactId, previousLast(), contactName(), channel, null, null, null);
+    /** ⋮ of the card: "Изменить" opens the edit sheet, "Удалить" asks first. */
+    private void showCardMenu(View anchor) {
+        PopupMenu menu = new PopupMenu(requireContext(), anchor);
+        menu.getMenu().add(0, MENU_EDIT, 0, R.string.menu_edit);
+        menu.getMenu().add(0, MENU_DELETE, 1, R.string.menu_delete);
+        menu.setOnMenuItemClickListener(
+                item -> {
+                    if (item.getItemId() == MENU_EDIT) editContact();
+                    else confirmDelete();
+                    return true;
+                });
+        menu.show();
     }
 
     /** "⋯" of a note: edit or delete (with "Вернуть" in the Snackbar). */
@@ -388,12 +567,16 @@ public class ContactDetailFragment extends Fragment {
 
     private void confirmDeleteChannel(ContactChannel channel) {
         new MaterialAlertDialogBuilder(requireContext())
-                .setMessage(getString(R.string.channel_delete_confirm, getString(channelLabel(channel.getType()))))
+                .setMessage(
+                        getString(
+                                R.string.channel_delete_confirm,
+                                getString(channelLabel(channel.getType()))))
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .setPositiveButton(
                         R.string.menu_delete,
                         (dialog, which) ->
-                                deleteChannel(channel, () -> toast(getString(R.string.channel_deleted))))
+                                deleteChannel(
+                                        channel, () -> toast(getString(R.string.channel_deleted))))
                 .show();
     }
 
@@ -443,7 +626,7 @@ public class ContactDetailFragment extends Fragment {
                                     at,
                                     getString(
                                             R.string.detail_note_reminder_set,
-                                            DateFormat.format("dd.MM.yyyy HH:mm", at)));
+                                            DateFormat.format("d MMMM, HH:mm", at)));
                         },
                         calendar.get(Calendar.YEAR),
                         calendar.get(Calendar.MONTH),
@@ -516,7 +699,8 @@ public class ContactDetailFragment extends Fragment {
                         new ContactRepository.CallbackWrite() {
                             @Override
                             public void onSuccess() {
-                                ReminderScheduler.scheduleNote(app, note, System.currentTimeMillis());
+                                ReminderScheduler.scheduleNote(
+                                        app, note, System.currentTimeMillis());
                             }
 
                             @Override
@@ -526,7 +710,7 @@ public class ContactDetailFragment extends Fragment {
                         });
     }
 
-    /** The pencil: "Изменить контакт" sheet. */
+    /** ⋮ → "Изменить": the edit sheet (thread 4 of redesign W replaces it with sheet 6). */
     private void editContact() {
         if (contact == null) return;
         EditContactSheet.show(

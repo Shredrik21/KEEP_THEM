@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Redesign W, thread 3 (Contacts, contact card, "Поговорили?"). Kept apart from strings.xml so
+     parallel threads do not edit one file. Phrases marked "new" are not in the spec dictionary
+     and wait for the Designer. -->
+<resources>
+    <string name="w_rhythm_daily">Каждый день</string> <!-- new -->
+    <string name="w_rhythm_week">Раз в неделю</string>
+    <string name="w_rhythm_two_weeks">Раз в 2 недели</string>
+    <string name="w_rhythm_month">Раз в месяц</string>
+    <string name="w_contacts_search_label">Поиск</string>
+    <string name="w_contacts_not_found">Никого не нашли</string> <!-- new -->
+    <string name="w_card_more">Ещё: изменить, удалить</string>
+    <string name="w_card_add_channel_label">Способ связи</string>
+    <string name="w_talked_title">Поговорили? · %1$s</string>
+    <string name="w_talked_when">%1$s · только что</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Redesign W, thread 3: tag key that marks how a view of the contact card takes the status colour
+     (DetailRows.Paint), so the card can repaint itself while it flows between statuses. -->
+<resources>
+    <item name="w_paint" type="id" />
+</resources>

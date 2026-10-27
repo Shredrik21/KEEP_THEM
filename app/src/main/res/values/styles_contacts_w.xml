@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Redesign W, thread 3: contact card and the "Поговорили?" sheet. Kept apart from styles.xml so
+     parallel threads do not edit one file. -->
+<resources>
+    <!-- Name on the contact card and the sheet title: Exo 2 Bold Italic (canvas, screens 4, 5). -->
+    <style name="TextAppearance.KeepThem.CardTitle" parent="">
+        <item name="android:fontFamily">@font/exo2</item>
+        <item name="android:textStyle">bold|italic</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:textColor">@color/primary_text</item>
+    </style>
+
+    <!-- Main W button: 56dp pill with the warm gradient outline; holds a warm check and the text. -->
+    <style name="Widget.KeepThem.MainButton" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@drawable/w_gradient_round_button</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:elevation">6dp</item>
+        <item name="android:outlineAmbientShadowColor">@color/neon_pink</item>
+        <item name="android:outlineSpotShadowColor">@color/neon_pink</item>
+    </style>
+
+    <style name="TextAppearance.KeepThem.MainButtonText" parent="">
+        <item name="android:textColor">@color/primary_text</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <!-- Secondary W button: 48dp outlined pill. -->
+    <style name="Widget.KeepThem.OutlineButton" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/w_outline_button</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/primary_text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- "Поговорили?" sheet: sheet surface, 24dp top corners, 78% dim (blur is set in code). -->
+    <style name="ThemeOverlay.KeepThem.TalkedSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.KeepThem.TalkedSheet</item>
+        <item name="android:backgroundDimAmount">0.78</item>
+        <item name="android:navigationBarColor">@color/surface_sheet</item>
+    </style>
+
+    <style name="Widget.KeepThem.TalkedSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface_sheet</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.KEEPTHEM.Sheet</item>
+    </style>
+</resources>

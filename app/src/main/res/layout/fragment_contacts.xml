@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Contacts page (design canvas, Main): status filter chips, sections "waiting" / "in touch",
-     gradient FAB to add a contact. The page tabs above are drawn by PagerFragment. -->
+<!-- Contacts page of redesign W (spec, screen 3): a 48dp search field and the round gradient "+"
+     right under the settings gear, then two sections, "Пора пообщаться · N" and "На связи · N",
+     of glowing row cards. The tab row above is drawn by PagerFragment. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/contacts_fragment_underlay"
@@ -8,75 +9,78 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <HorizontalScrollView
-        android:id="@+id/contacts_filter_scroll"
+    <LinearLayout
+        android:id="@+id/contacts_top_row"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:scrollbars="none"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/contacts_filter_group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
-            app:chipSpacingHorizontal="8dp"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/contacts_search_field"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filter_all"
-                style="@style/FilterChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true" />
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_search"
+                app:tint="@color/secondary_text" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filter_hot"
-                style="@style/FilterChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipIcon="@drawable/status_circle" />
+            <EditText
+                android:id="@+id/contacts_search"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:contentDescription="@string/w_contacts_search_label"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="textPersonName"
+                android:maxLines="1"
+                android:textColor="@color/primary_text"
+                android:textColorHint="@color/secondary_text"
+                android:textSize="15sp" />
+        </LinearLayout>
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filter_warm"
-                style="@style/FilterChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipIcon="@drawable/status_circle" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filter_chilly"
-                style="@style/FilterChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipIcon="@drawable/status_circle" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filter_cold"
-                style="@style/FilterChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipIcon="@drawable/status_circle" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+        <ImageButton
+            android:id="@+id/contacts_add_contact_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/w_gradient_round_button"
+            android:contentDescription="@string/contacts_add_description"
+            android:elevation="6dp"
+            android:outlineAmbientShadowColor="@color/neon_pink"
+            android:outlineSpotShadowColor="@color/neon_pink"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_outline_add"
+            app:tint="@color/primary_text" />
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/contacts_recycler_view"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="4dp"
         android:clipToPadding="false"
-        android:paddingHorizontal="16dp"
-        android:paddingBottom="104dp"
+        android:paddingHorizontal="10dp"
+        android:paddingBottom="24dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/contacts_filter_scroll" />
+        app:layout_constraintTop_toBottomOf="@id/contacts_top_row" />
 
     <TextView
         android:id="@+id/contacts_empty_text"
@@ -91,24 +95,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/contacts_filter_scroll" />
-
-    <ImageButton
-        android:id="@+id/contacts_add_contact_button"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="28dp"
-        android:background="@drawable/fab_gradient"
-        android:contentDescription="@string/contacts_add_description"
-        android:elevation="8dp"
-        android:outlineAmbientShadowColor="@color/neon_pink"
-        android:outlineSpotShadowColor="@color/neon_pink"
-        android:padding="17dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_outline_add"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:tint="@color/primary_text" />
+        app:layout_constraintTop_toBottomOf="@id/contacts_top_row" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

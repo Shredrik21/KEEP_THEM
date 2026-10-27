@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Section label of the contacts list: "Ждут весточки" / "На связи". -->
+<!-- Section label of the W contacts list: "ПОРА ПООБЩАТЬСЯ · N" / "НА СВЯЗИ · N"; 10dp start lines
+     it up with the text inside the row cards. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/section_title"
     style="@style/SectionLabel"
     android:layout_width="match_parent"
-    android:paddingHorizontal="4dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="8dp" />
+    android:paddingHorizontal="10dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="4dp" />

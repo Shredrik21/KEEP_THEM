@@ -1,300 +1,278 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Contact screen (design canvas, Detail): ring avatar, name, mood pill, HOT → COLD scale,
-     a hint from the user's notes, "we talked", channel tiles, notes, history; editing the
-     contact hides behind the pencil. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Contact card of redesign W (spec, screen 4). The whole screen is painted in the status colour by
+     ContactDetailFragment through StatusTheme: haze behind the ring, tinted background, tiles, pill,
+     links. Top: back and ⋮; 128dp ring with the days of silence, name, status pill, rhythm line;
+     "Связаться" grid of channel tiles, notes, history. "Мы пообщались" is pinned to the bottom for
+     open rings only and turns into "Кольцо закрыто. Отлично!" after a tap. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/contact_detail_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:fillViewport="true">
+    android:background="@color/background">
 
-    <LinearLayout
+    <ScrollView
+        android:id="@+id/detail_scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingBottom="32dp">
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingBottom="112dp">
 
         <LinearLayout
+            android:id="@+id/detail_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingHorizontal="8dp"
-            android:paddingTop="12dp">
-
-            <ImageButton
-                android:id="@+id/detail_back_button"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/detail_back"
-                android:padding="11dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_back"
-                app:tint="@color/primary_text" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <ImageButton
-                android:id="@+id/detail_edit_button"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/detail_edit"
-                android:padding="12dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_edit"
-                app:tint="@color/secondary_text" />
-        </LinearLayout>
-
-        <com.example.keepthem.frontend.helpers.StatusRingView
-            android:id="@+id/detail_avatar"
-            android:layout_width="144dp"
-            android:layout_height="144dp"
-            android:layout_gravity="center_horizontal"
-            app:showDays="true" />
-
-        <TextView
-            android:id="@+id/detail_name"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="14dp"
-            android:ellipsize="end"
-            android:fontFamily="@font/contrail_one"
-            android:maxLines="1"
-            android:textColor="@color/primary_text"
-            android:textSize="30sp" />
-
-        <TextView
-            android:id="@+id/detail_status"
-            android:layout_width="wrap_content"
-            android:layout_height="28dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/pill_background"
-            android:drawableStart="@drawable/dot_8dp"
-            android:drawablePadding="8dp"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="12dp"
-            android:textSize="13sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="14dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/detail_talked_ago"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textColor="@color/secondary_text"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/detail_limit"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/secondary_text"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/detail_note_hint_card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/outlined_card_background"
-            android:orientation="horizontal"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="12dp"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_marginTop="1dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_note"
-                app:tint="@color/secondary_text" />
+            android:orientation="vertical">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/detail_top_bar"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp"
+                android:paddingTop="10dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/detail_from_notes"
-                    android:textColor="@color/secondary_text"
-                    android:textSize="12sp" />
+                <ImageButton
+                    android:id="@+id/detail_back_button"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/detail_back"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_back"
+                    app:tint="@color/icon_secondary" />
 
-                <TextView
-                    android:id="@+id/detail_note_hint_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:lineSpacingMultiplier="1.2"
-                    android:textColor="@color/primary_text"
-                    android:textSize="14sp" />
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <ImageButton
+                    android:id="@+id/detail_more_button"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/w_card_more"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_more"
+                    app:tint="@color/icon_secondary" />
             </LinearLayout>
-        </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/detail_channels_list"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="18dp"
-            android:orientation="horizontal" />
+            <com.example.keepthem.frontend.helpers.StatusRingView
+                android:id="@+id/detail_avatar"
+                android:layout_width="144dp"
+                android:layout_height="144dp"
+                android:layout_gravity="center_horizontal"
+                app:showDays="true" />
 
-        <TextView
-            android:id="@+id/detail_add_channel"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="4dp"
-            android:paddingHorizontal="8dp"
-            android:background="?attr/selectableItemBackground"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center"
-            android:text="@string/detail_add_channel"
-            android:textColor="@color/brand_blue"
-            android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.KeepThem.CardTitle" />
 
-        <EditText
-            android:id="@+id/detail_comment_field"
-            style="@style/SheetField"
-            android:layout_height="48dp"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="14dp"
-            android:hint="@string/detail_comment_hint"
-            android:importantForAutofill="no"
-            android:inputType="textCapSentences"
-            android:maxLength="500"
-            android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_status"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/pill_background"
+                android:drawableStart="@drawable/dot_8dp"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="12dp"
+                android:textSize="14sp" />
 
-        <TextView
-            android:id="@+id/detail_log_button"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_save_gradient"
-            android:clickable="true"
-            android:focusable="true"
-            android:fontFamily="sans-serif-medium"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center"
-            android:text="@string/detail_log_button"
-            android:textColor="@color/primary_text"
-            android:textSize="16sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="24dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/detail_rhythm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="@color/secondary_text"
+                android:textSize="14sp" />
 
             <TextView
                 style="@style/SectionLabel"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:text="@string/notes_title" />
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="18dp"
+                android:text="@string/w_card_section_contact" />
+
+            <GridLayout
+                android:id="@+id/detail_channels_grid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="6dp"
+                android:columnCount="3"
+                android:useDefaultMargins="false" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SectionLabel"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/w_card_section_notes" />
+
+                <TextView
+                    android:id="@+id/detail_notes_add"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/detail_notes_add"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/detail_note_input_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/detail_note_field"
+                    style="@style/SheetField"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:hint="@string/detail_note_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences"
+                    android:maxLength="200"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/detail_note_save_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/detail_note_save"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/detail_note_remind_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/detail_note_remind"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/detail_notes_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:orientation="vertical" />
 
             <TextView
-                android:id="@+id/detail_notes_add"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:paddingHorizontal="4dp"
-                android:text="@string/detail_notes_add"
-                android:textColor="@color/brand_blue"
-                android:textSize="13sp" />
+                style="@style/SectionLabel"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="4dp"
+                android:text="@string/w_card_section_history" />
+
+            <LinearLayout
+                android:id="@+id/detail_history_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:orientation="vertical" />
         </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:id="@+id/detail_bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/w_bottom_fade"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="24dp">
 
         <LinearLayout
-            android:id="@+id/detail_note_input_row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
+            android:id="@+id/detail_log_button"
+            style="@style/Widget.KeepThem.MainButton"
+            android:contentDescription="@string/detail_log_button"
             android:orientation="horizontal"
             android:visibility="gone">
 
-            <EditText
-                android:id="@+id/detail_note_field"
-                style="@style/SheetField"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:hint="@string/detail_note_hint"
-                android:importantForAutofill="no"
-                android:inputType="textCapSentences"
-                android:maxLength="200"
-                android:textSize="14sp" />
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="10dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_check"
+                app:tint="@color/hot_orange_text" />
 
             <TextView
-                android:id="@+id/detail_note_save_button"
+                style="@style/TextAppearance.KeepThem.MainButtonText"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:background="?attr/selectableItemBackground"
-                android:gravity="center"
-                android:paddingHorizontal="8dp"
-                android:text="@string/detail_note_save"
-                android:textColor="@color/brand_blue"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/detail_note_remind_button"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackground"
-                android:gravity="center"
-                android:paddingHorizontal="8dp"
-                android:text="@string/detail_note_remind"
-                android:textColor="@color/brand_violet_text"
-                android:textSize="14sp" />
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:text="@string/detail_log_button" />
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/detail_notes_list"
+            android:id="@+id/detail_closed_plate"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="6dp"
-            android:orientation="vertical" />
+            android:layout_height="56dp"
+            android:background="@drawable/w_closed_plate"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="18dp"
+            android:paddingEnd="6dp"
+            android:visibility="gone">
 
-        <TextView
-            style="@style/SectionLabel"
-            android:layout_marginHorizontal="24dp"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="4dp"
-            android:text="@string/detail_history_title" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/w_closed_done"
+                android:textColor="@color/all_good_title"
+                android:textSize="15sp" />
 
-        <LinearLayout
-            android:id="@+id/detail_history_list"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="24dp"
-            android:orientation="vertical" />
-    </LinearLayout>
-</ScrollView>
+            <TextView
+                android:id="@+id/detail_closed_undo"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/feedback_undo"
+                android:textColor="@color/hot_orange_text"
+                android:textFontWeight="500"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

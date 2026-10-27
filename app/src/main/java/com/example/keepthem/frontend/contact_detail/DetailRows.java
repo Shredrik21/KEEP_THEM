@@ -3,14 +3,19 @@ package com.example.keepthem.frontend.contact_detail;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.GridLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
@@ -22,88 +27,179 @@ import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.backend.note.domain.Note;
 import com.example.keepthem.frontend.helpers.ContactTexts;
+import com.example.keepthem.frontend.helpers.StatusTheme;
 
 import java.util.List;
 
-/** Views the contact screen builds per item: channel tiles, note cards, history rows. */
+/**
+ * Views the W contact card builds per item: "Связаться" tiles, note cards, history rows. Views that
+ * take the status colour are marked with a {@link Paint} role under {@code R.id.w_paint}; the card
+ * repaints them all through {@link #paint} while it flows between statuses.
+ */
 final class DetailRows {
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
-    private static final int TILE_HEIGHT_DP = 64;
+
     /** Tag of the "⋯" button inside a note card. */
     static final String MORE_TAG = "note_more";
-    private static final int MORE_SIZE_DP = 48;
-    private static final int TILE_GAP_DP = 8;
-    private static final int ICON_DP = 18;
-    private static final int ICON_GAP_DP = 2;
+
+    private static final int TILE_HEIGHT_DP = 72;
+    private static final int TILE_RADIUS_DP = 16;
+    private static final int TILE_GAP_DP = 4;
+    private static final int TILE_ICON_DP = 20;
+    private static final int NOTE_RADIUS_DP = 16;
+    private static final int BELL_DP = 14;
+    private static final int MORE_SIZE_DP = 44;
     private static final int CARD_GAP_DP = 8;
     private static final int DOT_DP = 8;
-    private static final int OLD_HISTORY_DAYS = 30;
+    private static final float DASH_DP = 4f;
+    private static final float DASH_GAP_DP = 3f;
+    private static final int RECENT_DAYS = 30;
+
+    /** How a view takes the status colour. */
+    enum Paint {
+        /** Tile or card: 5% fill and 28% border. */
+        SURFACE,
+        /** "+ Способ связи": no fill, dashed 28% border. */
+        DASHED,
+        /** Icon or text in the light status colour. */
+        ACCENT
+    }
 
     private DetailRows() {}
 
+    /** Colours every marked view under {@code root} with the theme. */
+    static void paint(View root, StatusTheme theme) {
+        Object role = root.getTag(R.id.w_paint);
+        if (role instanceof Paint) apply(root, (Paint) role, theme);
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) paint(group.getChildAt(i), theme);
+        }
+    }
+
+    private static void apply(View view, Paint role, StatusTheme theme) {
+        float density = view.getResources().getDisplayMetrics().density;
+        int stroke = Math.max(1, Math.round(density));
+        switch (role) {
+            case SURFACE:
+                GradientDrawable fill = (GradientDrawable) view.getBackground();
+                fill.setColor(theme.tile);
+                fill.setStroke(stroke, theme.border);
+                break;
+            case DASHED:
+                ((GradientDrawable) view.getBackground())
+                        .setStroke(stroke, theme.border, DASH_DP * density, DASH_GAP_DP * density);
+                break;
+            default:
+                accent(view, theme.text);
+        }
+    }
+
+    private static void accent(View view, @ColorInt int color) {
+        if (view instanceof ImageView) {
+            ((ImageView) view).setImageTintList(ColorStateList.valueOf(color));
+        } else if (view instanceof TextView) {
+            ((TextView) view).setTextColor(color);
+        }
+    }
+
+    static void mark(View view, Paint role) {
+        view.setTag(R.id.w_paint, role);
+    }
+
     /**
-     * Tile of a saved channel: monochrome icon over "Telegram" and, when known, the date of the
-     * last talk there ("вчера"). Only the date: nothing is read from the chats.
+     * Tile of a saved channel, a third of the row: icon, "Позвонить" / "Telegram", and the date of
+     * the last talk there ("вчера", "не было"). Only the date: nothing is read from the chats.
      */
-    static TextView channelTile(
-            Context context, ContactChannel channel, boolean first, @Nullable String lastTalk) {
-        TextView tile = new TextView(context, null, 0, R.style.ChannelTile);
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(0, dp(context, TILE_HEIGHT_DP), 1f);
-        if (!first) params.setMarginStart(dp(context, TILE_GAP_DP));
-        tile.setLayoutParams(params);
+    static View channelTile(Context context, ContactChannel channel, String when) {
+        LinearLayout tile = tileFrame(context, Paint.SURFACE);
         String label =
                 channel.getType() == ChannelType.CALL
                         ? context.getString(R.string.channel_action_call)
                         : context.getString(ContactDetailFragment.channelLabel(channel.getType()));
-        tile.setText(lastTalk == null ? label : label + "\n" + lastTalk);
-        Drawable icon = ContextCompat.getDrawable(context, channelIcon(channel.getType())).mutate();
-        int size = dp(context, ICON_DP);
-        icon.setBounds(0, 0, size, size);
-        icon.setTint(ContextCompat.getColor(context, channelColor(channel.getType())));
-        tile.setCompoundDrawablesRelative(null, icon, null, null);
-        tile.setCompoundDrawablePadding(dp(context, ICON_GAP_DP));
-        tile.setContentDescription(tile.getText() + " " + channel.getHandle());
+        tile.addView(tileIcon(context, DetailIcons.of(channel.getType())));
+        TextView name = text(context, label, 13, R.color.primary_text);
+        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tile.addView(name);
+        tile.addView(text(context, when, 11, R.color.secondary_text));
+        tile.setContentDescription(label + ", " + when + ", " + channel.getHandle());
         return tile;
     }
 
-    @DrawableRes
-    static int channelIcon(ChannelType type) {
-        return DetailIcons.of(type);
+    /** Last, dashed tile "+ Способ связи". */
+    static View addChannelTile(Context context) {
+        LinearLayout tile = tileFrame(context, Paint.DASHED);
+        tile.addView(tileIcon(context, R.drawable.ic_outline_add));
+        TextView label =
+                text(
+                        context,
+                        context.getString(R.string.w_card_add_channel_label),
+                        13,
+                        R.color.primary_text);
+        mark(label, Paint.ACCENT);
+        tile.addView(label);
+        tile.setContentDescription(context.getString(R.string.channel_sheet_title));
+        return tile;
     }
 
-    /** Channel icons are monochrome (verdict C, item 16). */
-    @ColorRes
-    private static int channelColor(ChannelType type) {
-        return R.color.primary_text;
+    private static LinearLayout tileFrame(Context context, Paint role) {
+        LinearLayout tile = new LinearLayout(context);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        GradientDrawable background = new GradientDrawable();
+        background.setCornerRadius(dp(context, TILE_RADIUS_DP));
+        tile.setBackground(background);
+        tile.setForeground(ripple(context));
+        tile.setClickable(true);
+        tile.setFocusable(true);
+        mark(tile, role);
+        GridLayout.LayoutParams params =
+                new GridLayout.LayoutParams(
+                        GridLayout.spec(GridLayout.UNDEFINED),
+                        GridLayout.spec(GridLayout.UNDEFINED, 1f));
+        params.width = 0;
+        params.height = dp(context, TILE_HEIGHT_DP);
+        int gap = dp(context, TILE_GAP_DP);
+        params.setMargins(gap, gap, gap, gap);
+        tile.setLayoutParams(params);
+        return tile;
     }
 
-    /** "вчера" / "4 дн. назад" of the newest interaction on that channel; null if none. */
+    private static ImageView tileIcon(Context context, @DrawableRes int icon) {
+        ImageView view = new ImageView(context);
+        view.setImageResource(icon);
+        view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int size = dp(context, TILE_ICON_DP);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+        params.bottomMargin = dp(context, 3);
+        view.setLayoutParams(params);
+        mark(view, Paint.ACCENT);
+        return view;
+    }
+
+    /** "вчера" / "4 дня назад" / "6 окт." of the newest talk on that channel; null if none. */
     @Nullable
-    static String lastTalk(
-            Context context, List<Interaction> history, ChannelType type, long now) {
+    static String lastTalk(Context context, List<Interaction> history, ChannelType type, long now) {
         if (history == null) return null;
         for (Interaction interaction : history) {
-            if (interaction.getChannel() == type) {
-                long days = Math.max(0, (now - interaction.getTimestamp()) / DAY_MS);
-                return ContactTexts.daysAgo(context, days);
-            }
+            if (interaction.getChannel() == type) return when(context, interaction, now);
         }
         return null;
     }
 
-    /** Note card: title and, for a dated note, "Напомню 12.11 10:00". */
+    /**
+     * Note card: text and, for a dated note, the bell with "Напомню 1 ноября" in the status colour;
+     * "⋯" opens edit and delete.
+     */
     static LinearLayout noteCard(Context context, Note note) {
-        LinearLayout row = new LinearLayout(context);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout card = row;
-        LinearLayout texts = new LinearLayout(context);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.contact_row_background);
-        int padH = dp(context, 14);
-        int padV = dp(context, 12);
-        card.setPadding(padH, padV, padH, padV);
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable background = new GradientDrawable();
+        background.setCornerRadius(dp(context, NOTE_RADIUS_DP));
+        card.setBackground(background);
+        mark(card, Paint.SURFACE);
+        card.setPaddingRelative(dp(context, 14), dp(context, 12), dp(context, 2), dp(context, 12));
         LinearLayout.LayoutParams params =
                 new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
@@ -111,50 +207,53 @@ final class DetailRows {
         params.topMargin = dp(context, CARD_GAP_DP);
         card.setLayoutParams(params);
 
+        LinearLayout texts = new LinearLayout(context);
+        texts.setOrientation(LinearLayout.VERTICAL);
         TextView title = text(context, note.getTitle(), 15, R.color.primary_text);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setLineSpacing(0f, 1.25f);
         texts.addView(title);
-        if (note.getNotificationDate() > 0) {
-            texts.addView(
-                    text(
-                            context,
-                            context.getString(
-                                    R.string.detail_note_reminder_set,
-                                    DateFormat.format("dd.MM HH:mm", note.getNotificationDate())),
-                            13,
-                            R.color.secondary_text));
-        }
-        row.addView(
-                texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        android.widget.ImageButton more = new android.widget.ImageButton(context);
+        if (note.getNotificationDate() > 0) texts.addView(reminderLine(context, note));
+        card.addView(
+                texts,
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        ImageButton more = new ImageButton(context);
         more.setTag(MORE_TAG);
         more.setImageResource(R.drawable.ic_more);
         more.setImageTintList(
                 ColorStateList.valueOf(ContextCompat.getColor(context, R.color.secondary_text)));
-        android.util.TypedValue ripple = new android.util.TypedValue();
+        TypedValue ripple = new TypedValue();
         context.getTheme()
                 .resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true);
         more.setBackgroundResource(ripple.resourceId);
         more.setContentDescription(context.getString(R.string.note_more, note.getTitle()));
         int size = dp(context, MORE_SIZE_DP);
-        row.addView(more, new LinearLayout.LayoutParams(size, size));
+        card.addView(more, new LinearLayout.LayoutParams(size, size));
         return card;
     }
 
-    /**
-     * Note for the "from your notes" card: the nearest upcoming reminder, else the newest note;
-     * null when there are no notes.
-     */
-    @Nullable
-    static Note hintNote(List<Note> notes, long now) {
-        if (notes == null || notes.isEmpty()) return null;
-        Note nearest = null;
-        for (Note note : notes) {
-            long date = note.getNotificationDate();
-            if (date < now) continue;
-            if (nearest == null || date < nearest.getNotificationDate()) nearest = note;
-        }
-        return nearest != null ? nearest : notes.get(0);
+    private static TextView reminderLine(Context context, Note note) {
+        long at = note.getNotificationDate();
+        String date =
+                DateFormat.format(
+                                sameYear(at, System.currentTimeMillis()) ? "d MMMM" : "d MMMM yyyy",
+                                at)
+                        .toString();
+        TextView line =
+                text(
+                        context,
+                        context.getString(R.string.detail_note_reminder_set, date),
+                        13,
+                        R.color.primary_text);
+        android.graphics.drawable.Drawable bell =
+                ContextCompat.getDrawable(context, R.drawable.ic_bell).mutate();
+        int size = dp(context, BELL_DP);
+        bell.setBounds(0, 0, size, size);
+        line.setCompoundDrawablesRelative(bell, null, null, null);
+        line.setCompoundDrawablePadding(dp(context, 6));
+        line.setPadding(0, dp(context, 6), 0, 0);
+        mark(line, Paint.ACCENT);
+        return line;
     }
 
     /**
@@ -204,12 +303,18 @@ final class DetailRows {
         return label;
     }
 
+    /**
+     * Recent talks as "вчера" / "5 дней назад"; older ones as a date, "6 окт." or "6 окт. 2025".
+     */
     private static String when(Context context, Interaction interaction, long now) {
         long days = Math.max(0, (now - interaction.getTimestamp()) / DAY_MS);
-        if (days > OLD_HISTORY_DAYS) {
-            return DateFormat.format("dd.MM.yyyy", interaction.getTimestamp()).toString();
-        }
-        return ContactTexts.daysAgo(context, days);
+        if (days <= RECENT_DAYS) return ContactTexts.daysAgo(context, days);
+        long at = interaction.getTimestamp();
+        return DateFormat.format(sameYear(at, now) ? "d MMM" : "d MMM yyyy", at).toString();
+    }
+
+    static boolean sameYear(long a, long b) {
+        return DateFormat.format("yyyy", a).toString().contentEquals(DateFormat.format("yyyy", b));
     }
 
     static TextView text(Context context, String value, int sp, @ColorRes int color) {
@@ -220,7 +325,13 @@ final class DetailRows {
         return view;
     }
 
-    private static int dp(Context context, int value) {
+    private static android.graphics.drawable.Drawable ripple(Context context) {
+        TypedValue value = new TypedValue();
+        context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, value, true);
+        return ContextCompat.getDrawable(context, value.resourceId);
+    }
+
+    static int dp(Context context, int value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 }

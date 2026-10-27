@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sheet handle of redesign W: 36×4dp, the whole status scale HOT → WARM → CHILLY → COLD. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <size android:width="36dp" android:height="4dp" />
+    <corners android:radius="2dp" />
+    <gradient
+        android:angle="0"
+        android:centerColor="@color/neon_pink"
+        android:endColor="@color/cold_blue"
+        android:startColor="@color/hot_orange" />
+</shape>

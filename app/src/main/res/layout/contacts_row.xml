@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W contact row (spec, screen 3): a separate 68dp card glowing by status (GlowCardDrawable, set in
+     code on the root; the root's padding is room for the halo). 44dp ring, name, caption; open rings
+     get the round "we talked" check, closed ones the date of the last talk in the status colour. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/w_row_halo_x"
+    android:paddingVertical="@dimen/w_row_halo_y">
+
+    <LinearLayout
+        android:id="@+id/row_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:foreground="@drawable/contacts_row_ripple"
+        android:gravity="center_vertical"
+        android:minHeight="68dp"
+        android:orientation="horizontal"
+        android:paddingVertical="10dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="10dp">
+
+        <com.example.keepthem.frontend.helpers.StatusRingView
+            android:id="@+id/row_ring"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginVertical="-8dp"
+            android:layout_marginStart="-8dp"
+            android:layout_marginEnd="-8dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/row_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.KeepThem.ListName" />
+
+            <TextView
+                android:id="@+id/row_caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.KeepThem.Caption" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/row_when"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingEnd="4dp"
+            android:maxLines="1"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/row_check"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/circle_outline_button"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_check"
+            android:visibility="gone"
+            app:tint="@color/brand_blue" />
+    </LinearLayout>
+</FrameLayout>
