@@ -53,9 +53,10 @@
 
         <com.example.keepthem.frontend.helpers.StatusRingView
             android:id="@+id/detail_avatar"
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:layout_gravity="center_horizontal" />
+            android:layout_width="144dp"
+            android:layout_height="144dp"
+            android:layout_gravity="center_horizontal"
+            app:showDays="true" />
 
         <TextView
             android:id="@+id/detail_name"

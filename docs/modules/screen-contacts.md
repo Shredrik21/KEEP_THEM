@@ -8,7 +8,7 @@
 **Used by:** `PagerFragment` (page 2).
 **Invariants:** each row's status, days left and days since are computed once per update with one `now`; `DiffUtil` compares items by `id`, contents by `equals` (all displayed fields); hints: CHILLY/COLD "позвони"/"напиши"/"встреться"/"свяжись" by last channel in the status colour, WARM "через N дн" in `secondary_text`, HOT none.
 **Tests:** `frontend/activity_contacts/ContactsViewModelTest` (7): mapping with status at fixed `now`, null → empty list, most urgent first then by name, counts per status, row `equals`/`hashCode`, limit / days since / newest channel, newest interaction without channel gives no channel.
-**Paints UI:** `ContactAdapter.ContactViewHolder.bind` → `StatusRingView.setStatus` (ring colour from `ConnectionStatusColorHelper.of`, fill = daysLeft / threshold) and the hint colour from `ContactTexts.textColor`; `ContactsFragment.setUpFilter` tints the chip dots with `setChipIconTint`. See [ui-registry](../design/ui-registry.md).
+**Paints UI:** `ContactAdapter.ContactViewHolder.bind` → `StatusRingView.setInitial` + `setStatus(status, daysSince, thresholdDays)` (44dp ring in a 60dp view, glow room 8dp), the check → `animateClose()`; `ContactsFragment.setUpFilter` tints the chip dots with `setChipIconTint`. See [ui-registry](../design/ui-registry.md).
 **Problems:** all interactions are loaded to find each contact's newest channel (fine for hundreds of rows); the check button has no undo; the status label switch is still duplicated in `ContactDetailFragment` and `StatisticsFragment`.
 **Plans:** search (the canvas has a search icon); swipe right on a row to log a talk.
-**Verified against code:** 2026-10-25, iteration D (section "Пора написать · N" via SectionHeaderAdapter.setCount; onStart refresh; failed quick check rebinds rows; chips with descriptions, empty ones alpha 0.4; row line in secondary_text)
+**Verified against code:** 2026-10-27, redesign W thread 1 (new StatusRingView API)

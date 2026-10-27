@@ -17,4 +17,19 @@
         <color name="surface_low">#10151C</color>
         <color name="divider">#2A323D</color>
         <color name="brand_violet_text">#A594FF</color>
+
+        <!-- Redesign W: status text on dark (StatusTheme.text), surfaces, borders. -->
+        <color name="hot_orange_text">#FFB463</color>
+        <color name="neon_pink_text">#FF8FE6</color>
+        <color name="cold_blue_text">#7CC2FF</color>
+        <color name="surface_card_large">#131922</color>
+        <color name="surface_sheet">#0F131A</color>
+        <color name="surface_cold">#0D1117</color>
+        <color name="surface_field">#151A22</color>
+        <color name="border_strong">#2A323D</color>
+        <color name="border_soft">#1C232D</color>
+        <color name="tab_divider">#161C25</color>
+        <color name="segment_idle">#222A35</color>
+        <color name="icon_secondary">#C9D2DC</color>
+        <color name="all_good_title">#FFE3C2</color>
 </resources>

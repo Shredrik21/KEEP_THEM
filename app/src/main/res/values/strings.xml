@@ -2,7 +2,7 @@
     <string name="app_name">KEEP THEM!</string>
     <string name="default_welcome_message">Сегодня отличный день для укрепления связей!</string>
     <string name="contacts_button_message">Контакты</string>
-    <string name="tab_home">Сегодня</string>
+    <string name="tab_home">Главная</string>
     <string name="contacts_title">Контакты</string>
     <string name="contacts_add_description">Добавить контакт</string>
     <string name="contacts_empty_message">Пока никого нет. Нажми «+», чтобы добавить первого человека.</string>
@@ -142,8 +142,8 @@
 
     <!-- StatusCopy: one language of a status -->
     <string name="status_label_hot">На связи</string>
-    <string name="status_label_warm">Почти пора</string>
-    <string name="status_label_chilly">Пора написать</string>
+    <string name="status_label_warm">Недавно общались</string>
+    <string name="status_label_chilly">Пора пообщаться</string>
     <string name="status_label_cold">Давно не общались</string>
     <string-array name="days_in">
         <item>через %1$d день</item>
@@ -221,4 +221,79 @@
     <string name="reminder_public_text">Пора кому-то написать</string>
     <string name="limit_prefix">Раз в</string>
     <string name="edit_contact_title">Изменить контакт</string>
+
+    <!-- Redesign W: ring, tabs and the spec dictionary ("Словарь текстов"). Screens take them in
+         threads 2-4; plural forms are one/few/many for RuPlurals. New phrases only from the dictionary. -->
+    <string name="ring_today">сегодня</string>
+    <string name="ring_description">%1$s, %2$s</string>
+    <string name="ring_description_named">%1$s: %2$s, %3$s</string>
+    <string name="settings_open">Настройки</string>
+    <string name="w_home_title_open">Пора пообщаться</string>
+    <string name="w_home_title_all_good">Все на связи</string>
+    <string name="w_day_progress">%1$d из %2$d</string>
+    <string name="w_section_also">Также стоит пообщаться</string>
+    <string name="w_section_today">Сегодня пообщались с</string>
+    <string name="w_greeting_morning">Доброе утро</string>
+    <string name="w_greeting_day">Добрый день</string>
+    <string name="w_greeting_evening">Добрый вечер</string>
+    <string name="w_greeting_night">Доброй ночи</string>
+    <string name="w_praise_morning">Отличное утро.</string>
+    <string name="w_praise_day">Отличный день.</string>
+    <string name="w_praise_evening">Отличный вечер.</string>
+    <string name="w_contacts_section_open">Пора пообщаться · %1$d</string>
+    <string name="w_contacts_section_closed">На связи · %1$d</string>
+    <string name="w_contacts_search">Найти среди %1$d</string>
+    <string name="w_card_rhythm">%1$s · последний раз %2$s</string>
+    <string name="w_card_section_contact">Связаться</string>
+    <string name="w_card_section_notes">Заметки</string>
+    <string name="w_card_section_history">История</string>
+    <string name="w_card_not_yet">не было</string>
+    <string name="w_closed_done">Кольцо закрыто. Отлично!</string>
+    <string name="w_talked_question">Поговорили?</string>
+    <string name="w_talked_yes">Да, поговорили</string>
+    <string name="w_talked_no">Не получилось</string>
+    <string name="w_talked_evening">Напомнить вечером</string>
+    <string name="w_talked_comment_later">Комментарий можно добавить потом в истории</string>
+    <string name="w_sheet_new">Новый контакт</string>
+    <string name="w_sheet_edit">Изменить</string>
+    <string name="w_sheet_how_often">Как часто планируешь общаться</string>
+    <string name="w_sheet_last_talk">Когда общались последний раз</string>
+    <string name="w_sheet_add">Добавить</string>
+    <string name="w_sheet_save">Сохранить</string>
+    <string name="w_stats_connected">контактов сейчас на связи</string>
+    <string name="w_stats_more_than_week">на %1$d больше, чем неделю назад</string>
+    <string name="w_stats_weeks">Разговоры по неделям</string>
+    <string name="w_stats_usual">обычно</string>
+    <string name="w_stats_praise">Больше, чем обычно. Так держать!</string>
+    <string name="w_stats_should_write">Им точно стоит написать</string>
+    <string-array name="ring_days_caption">
+        <item>день тишины</item>
+        <item>дня тишины</item>
+        <item>дней тишины</item>
+    </string-array>
+    <string-array name="ring_days_silence">
+        <item>%1$d день тишины</item>
+        <item>%1$d дня тишины</item>
+        <item>%1$d дней тишины</item>
+    </string-array>
+    <string-array name="w_talks_today">
+        <item>%1$d разговор за день.</item>
+        <item>%1$d разговора за день.</item>
+        <item>%1$d разговоров за день.</item>
+    </string-array>
+    <string-array name="w_open_long">
+        <item>Давно не общались · %1$d день</item>
+        <item>Давно не общались · %1$d дня</item>
+        <item>Давно не общались · %1$d дней</item>
+    </string-array>
+    <string-array name="w_open_ago">
+        <item>Общались %1$d день назад</item>
+        <item>Общались %1$d дня назад</item>
+        <item>Общались %1$d дней назад</item>
+    </string-array>
+    <string-array name="w_stats_longer">
+        <item>на %1$d день дольше</item>
+        <item>на %1$d дня дольше</item>
+        <item>на %1$d дней дольше</item>
+    </string-array>
 </resources>

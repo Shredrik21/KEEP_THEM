@@ -11,7 +11,11 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.AppSettings;
@@ -27,7 +31,10 @@ import com.google.android.material.timepicker.TimeFormat;
 
 import java.util.Locale;
 
-/** Settings page: default day limit, reminders on/off and the time of the one daily reminder. */
+/**
+ * Settings screen (opened from the gear of the tab row): default day limit, reminders on/off and
+ * the time of the one daily reminder. Edge-to-edge, with only "Назад" on top.
+ */
 public class SettingsFragment extends Fragment {
     private static final String TIME_PICKER_TAG = "reminder_time";
     private static final float DISABLED_ALPHA = 0.4f;
@@ -38,6 +45,9 @@ public class SettingsFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        keepBelowSystemBars(view);
+        view.findViewById(R.id.settings_back_button)
+                .setOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
         AppSettings app = AppSettings.of(requireContext());
         ReminderSettings reminders = ReminderSettings.of(requireContext());
 
@@ -137,5 +147,23 @@ public class SettingsFragment extends Fragment {
         }
         time.setEnabled(reminders.isEnabled());
         time.setAlpha(reminders.isEnabled() ? 1f : DISABLED_ALPHA);
+    }
+
+    /** Edge-to-edge: the screen starts below the status bar and ends above the navigation bar. */
+    private static void keepBelowSystemBars(View root) {
+        int top = root.getPaddingTop();
+        int bottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(
+                root,
+                (v, insets) -> {
+                    Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                    v.setPadding(
+                            v.getPaddingLeft(),
+                            top + bars.top,
+                            v.getPaddingRight(),
+                            bottom + bars.bottom);
+                    return insets;
+                });
+        ViewCompat.requestApplyInsets(root);
     }
 }

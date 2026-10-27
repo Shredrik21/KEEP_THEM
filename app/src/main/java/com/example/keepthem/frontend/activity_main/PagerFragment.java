@@ -14,21 +14,21 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.frontend.activity_contacts.ContactsFragment;
-import com.example.keepthem.frontend.activity_contacts.ContactsFragment;
-import com.example.keepthem.frontend.activity_settings.SettingsFragment;
 import com.example.keepthem.frontend.activity_statistics.StatisticsFragment;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 /**
- * Start destination of nav_graph: swipeable pages Home → Contacts → Statistics → Settings. Back on
- * any page but Home returns to Home; on Home it falls through to the activity (exit).
+ * Start destination of nav_graph: swipeable pages Home → Contacts → Statistics under one row of
+ * tabs with the settings gear (redesign W); Settings is a screen of its own. Back on any page but
+ * Home returns to Home; on Home it falls through to the activity (exit).
  */
 public class PagerFragment extends Fragment {
     /** Bottom system bar inset; pages are padded by it. */
@@ -37,13 +37,9 @@ public class PagerFragment extends Fragment {
     public static final int PAGE_HOME = 0;
     public static final int PAGE_CONTACTS = 1;
     public static final int PAGE_STATISTICS = 2;
-    public static final int PAGE_SETTINGS = 3;
-    private static final int PAGE_COUNT = 4;
+    private static final int PAGE_COUNT = 3;
     private static final int[] PAGE_TITLES = {
-        R.string.tab_home,
-        R.string.contacts_button_message,
-        R.string.statistics_button_message,
-        R.string.settings_button_message
+        R.string.tab_home, R.string.contacts_button_message, R.string.statistics_button_message
     };
     private static final String PREFS_FILE = "pager";
     private static final String KEY_SWIPE_HINT_SHOWN = "swipe_hint_shown";
@@ -64,7 +60,13 @@ public class PagerFragment extends Fragment {
         TabLayout tabs = view.findViewById(R.id.tabs);
         new TabLayoutMediator(tabs, pager, (tab, position) -> tab.setText(PAGE_TITLES[position]))
                 .attach();
-        keepTabsBelowSystemBars(tabs);
+        View tabBar = view.findViewById(R.id.tab_bar);
+        keepTabsBelowSystemBars(tabBar);
+        view.findViewById(R.id.settings_button)
+                .setOnClickListener(
+                        v ->
+                                NavHostFragment.findNavController(this)
+                                        .navigate(R.id.action_pager_to_settings));
         showSwipeHintOnce();
 
         OnBackPressedCallback backToHome =
@@ -93,11 +95,11 @@ public class PagerFragment extends Fragment {
     }
 
     /**
-     * The tabs float over the pages: they are padded by the status bar and cutout, and every page
+     * The tab row floats over the pages: they are padded by the status bar and cutout, and every page
      * but Home is padded by the tabs' height. Home keeps its full-screen layout and only moves the
      * logo down when the tabs would reach it.
      */
-    private void keepTabsBelowSystemBars(TabLayout tabs) {
+    private void keepTabsBelowSystemBars(View tabs) {
         ViewCompat.setOnApplyWindowInsetsListener(
                 tabs,
                 (v, insets) -> {
@@ -217,8 +219,6 @@ public class PagerFragment extends Fragment {
                     return new ContactsFragment();
                 case PAGE_STATISTICS:
                     return new StatisticsFragment();
-                case PAGE_SETTINGS:
-                    return new SettingsFragment();
                 default:
                     return new HomeFragment();
             }

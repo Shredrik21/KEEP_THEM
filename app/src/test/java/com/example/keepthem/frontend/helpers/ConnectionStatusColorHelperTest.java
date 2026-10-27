@@ -17,4 +17,13 @@ public class ConnectionStatusColorHelperTest {
         assertEquals(R.color.brand_violet, ConnectionStatusColorHelper.of(ConnectionStatus.CHILLY));
         assertEquals(R.color.cold_blue, ConnectionStatusColorHelper.of(ConnectionStatus.COLD));
     }
+
+    @Test
+    public void textOf_isTheLightVariantOfEachStatus() {
+        assertEquals(R.color.hot_orange_text, ConnectionStatusColorHelper.textOf(ConnectionStatus.HOT));
+        assertEquals(R.color.neon_pink_text, ConnectionStatusColorHelper.textOf(ConnectionStatus.WARM));
+        assertEquals(
+                R.color.brand_violet_text, ConnectionStatusColorHelper.textOf(ConnectionStatus.CHILLY));
+        assertEquals(R.color.cold_blue_text, ConnectionStatusColorHelper.textOf(ConnectionStatus.COLD));
+    }
 }

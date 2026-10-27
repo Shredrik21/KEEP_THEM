@@ -17,7 +17,6 @@ import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.contact_detail.DetailIcons;
-import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.frontend.helpers.StatusCopy;
 import com.example.keepthem.frontend.helpers.StatusRingView;
 
@@ -78,7 +77,7 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
         holder.talkedButton.setOnClickListener(
                 v -> {
                     v.setEnabled(false);
-                    holder.avatarView.warmUp();
+                    holder.avatarView.animateClose();
                     onTalked.onAction(item);
                 });
     }
@@ -103,13 +102,9 @@ public class ContactAdapter extends ListAdapter<ContactListItem, ContactAdapter.
 
         void bind(ContactListItem contact) {
             Context context = itemView.getContext();
-            avatarView.setName(contact.getName());
-            avatarView.setSilence(contact.getStatus(), contact.getSilence());
-            avatarView.setContentDescription(
-                    context.getString(
-                            R.string.contact_ring_description,
-                            contact.getName(),
-                            RuPlurals.format(context, R.array.days_count, contact.getDaysSince())));
+            avatarView.setInitial(contact.getName());
+            avatarView.setStatus(
+                    contact.getStatus(), contact.getDaysSince(), contact.getThresholdDays());
             nameTextView.setText(contact.getName());
             String channelLabel =
                     contact.getLastChannel() == null

@@ -159,18 +159,8 @@ public class ContactDetailFragment extends Fragment {
         long now = System.currentTimeMillis();
         long daysSince = Math.max(0, (now - contact.getLastInteraction()) / DAY_MS);
         StatusRingView avatar = view.findViewById(R.id.detail_avatar);
-        avatar.setSilence(
-                header.status,
-                threshold <= 0
-                        ? 0d
-                        : (now - contact.getLastInteraction()) / (double) (threshold * DAY_MS));
-        avatar.setDays(
-                daysSince,
-                RuPlurals.word(requireContext(), R.array.days_word, daysSince),
-                getString(
-                        R.string.detail_ring_description,
-                        contact.getName(),
-                        RuPlurals.format(requireContext(), R.array.days_count, daysSince)));
+        avatar.setInitial(contact.getName());
+        avatar.setStatus(header.status, daysSince, threshold);
         ((TextView) view.findViewById(R.id.detail_name)).setText(contact.getName());
         renderMood(view.findViewById(R.id.detail_status), header.status);
         ((TextView) view.findViewById(R.id.detail_talked_ago))
@@ -289,7 +279,7 @@ public class ContactDetailFragment extends Fragment {
     private void logInteraction(View view) {
         View button = view.findViewById(R.id.detail_log_button);
         button.setEnabled(false);
-        ((StatusRingView) view.findViewById(R.id.detail_avatar)).warmUp();
+        ((StatusRingView) view.findViewById(R.id.detail_avatar)).animateClose();
         EditText comment = view.findViewById(R.id.detail_comment_field);
         TalkLogger.log(
                 this,

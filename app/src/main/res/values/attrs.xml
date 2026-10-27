@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- StatusRingView (redesign W): room around the ring for its glow, days mode of the card. -->
+    <declare-styleable name="StatusRingView">
+        <attr name="glowRoom" format="dimension" />
+        <attr name="showDays" format="boolean" />
+    </declare-styleable>
+</resources>
