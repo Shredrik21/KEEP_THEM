@@ -2,7 +2,7 @@
 <!-- Contact card of redesign W (spec, screen 4). The whole screen is painted in the status colour by
      ContactDetailFragment through StatusTheme: haze behind the ring, tinted background, tiles, pill,
      links. Top: back and ⋮; 128dp ring with the days of silence, name, status pill, rhythm line;
-     "Связаться" grid of channel tiles, notes, history. "Мы пообщались" is pinned to the bottom for
+     "Связаться" grid of channel tiles, history, then notes with "+ Добавить" (Designer 2026-10-27). "Мы пообщались" is pinned to the bottom for
      open rings only and turns into "Кольцо закрыто. Отлично!" after a tap. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -118,11 +118,25 @@
                 android:columnCount="3"
                 android:useDefaultMargins="false" />
 
+            <TextView
+                style="@style/SectionLabel"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="4dp"
+                android:text="@string/w_card_section_history" />
+
+            <LinearLayout
+                android:id="@+id/detail_history_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:orientation="vertical" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="18dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -189,20 +203,6 @@
 
             <LinearLayout
                 android:id="@+id/detail_notes_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:orientation="vertical" />
-
-            <TextView
-                style="@style/SectionLabel"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="22dp"
-                android:layout_marginBottom="4dp"
-                android:text="@string/w_card_section_history" />
-
-            <LinearLayout
-                android:id="@+id/detail_history_list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"

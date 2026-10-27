@@ -116,8 +116,8 @@ public class ContactsFragment extends Fragment {
         closedHeader.setVisible(!sections.closed.isEmpty());
         emptyText.setText(
                 allItems.isEmpty()
-                        ? R.string.contacts_empty_message
-                        : R.string.w_contacts_not_found);
+                        ? getString(R.string.contacts_empty_message)
+                        : getString(R.string.w_contacts_not_found, query.trim()));
         emptyText.setVisibility(sections.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
