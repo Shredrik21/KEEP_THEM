@@ -12,7 +12,9 @@
 | Почему решили именно так? | [DECISIONS.md](DECISIONS.md) |
 | Что делаем в конкретной фазе? | [phases/](phases/) — одна карточка на фазу |
 | Какие библиотеки и где используются? | [LIBRARIES.md](LIBRARIES.md) |
+| Независимая оценка идеи, интерфейсов и реализации | [CodexReview](CodexReview/README.md) |
 | Как приложение выглядит: гамма, композиция, анимации? | [design/](design/README.md) — раздел Дизайнера |
+| Как улучшать UI командами `/design-*` (критика, панель критиков, дизайнер, тексты, цвет)? | [DESIGN_SKILLS.md](DESIGN_SKILLS.md) |
 | Где Java-код красит UI (цвета статусов, градиенты, видимость)? | [design/ui-audit.md](design/ui-audit.md) — срез 2026-10-23; дальнейшие правки — в [design/ui-registry.md](design/ui-registry.md) |
 | Исходный черновик плана (история, не для работы) | [ROADMAP.md](ROADMAP.md), [plan-overview.html](plan-overview.html) |
 | Шаблоны для новых документов | [templates/](templates/) |
@@ -25,7 +27,7 @@
 4. **Конец каждой фазы (Definition of Done):** обновлены STATUS.md, MODULES.md, затронутые `modules/*.md` сверены с кодом, при новом решении — запись в DECISIONS.md. Без этого фаза не считается закрытой.
 5. **Правки UI** сверяются с [design/](design/README.md); стиль меняет только Дизайнер вместе с разработчиком.
 6. **Коммиты делает только разработчик.** Claude не коммитит никогда.
-7. **Язык документов** (ADR-12): то, что читают агенты (`CLAUDE.md`, MODULES, `modules/`, ARCHITECTURE, DATA_MODEL, LIBRARIES, DECISIONS, `phases/`, `templates/`), — на английском. То, что читает разработчик (STATUS, CHANGELOG, VISION, этот индекс, `design/`), — на русском.
+7. **Язык документов** (ADR-12): то, что читают агенты (`CLAUDE.md`, MODULES, `modules/`, ARCHITECTURE, DATA_MODEL, LIBRARIES, DECISIONS, DESIGN_SKILLS, `phases/`, `templates/`), — на английском. То, что читает разработчик (STATUS, CHANGELOG, VISION, этот индекс, `design/`), — на русском.
 8. **Общие документы пишет только Библиотекарь** по итогам других потоков. Кто чем владеет — раздел «Роли и владение документами» в корневом `CLAUDE.md`.
 
 ## Легенда статусов
@@ -46,6 +48,7 @@ docs/
 ├── ARCHITECTURE.md    слои, правила зависимостей, потоки
 ├── DATA_MODEL.md      схема Room, миграции
 ├── DECISIONS.md       журнал решений (ADR)
+├── DESIGN_SKILLS.md   как пользоваться навыками /design-* (для агентов, на английском)
 ├── ROADMAP.md         исходный план (не редактируется, история)
 ├── plan-overview.html визуальный обзор плана
 ├── design/            раздел Дизайнера: vision, tokens, journal

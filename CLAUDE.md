@@ -5,7 +5,7 @@ Android app (Java 21, Views, Room): contacts with a day limit and a connection s
 ## Rules
 - **Claude never commits or pushes.** Only the developer does.
 - Talk to the developer in Russian. Commit messages are in Russian.
-- Document language: files read mostly by agents are in English (`CLAUDE.md`, `MODULES.md`, `modules/`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `LIBRARIES.md`, `DECISIONS.md`, `phases/phase-N.md`, `templates/`). Files the developer reads stay in Russian: `STATUS.md`, `CHANGELOG.md`, `VISION.md`, `docs/README.md`, `docs/design/`. A new document follows the same split.
+- Document language: files read mostly by agents are in English (`CLAUDE.md`, `MODULES.md`, `modules/`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `LIBRARIES.md`, `DECISIONS.md`, `DESIGN_SKILLS.md`, `phases/phase-N.md`, `templates/`). Files the developer reads stay in Russian: `STATUS.md`, `CHANGELOG.md`, `VISION.md`, `docs/README.md`, `docs/design/`. A new document follows the same split.
 - Module descriptions live only in `docs/modules/<module>.md`. Do not create nested `CLAUDE.md` files in packages (ADR-8).
 
 ## Where things are and when to read them
@@ -22,6 +22,7 @@ Android app (Java 21, Views, Room): contacts with a day limit and a connection s
 | MVP goals | `docs/VISION.md` |
 | Design: palette, layout, animations | `docs/design/README.md`; status colours — `docs/design/tokens.md` |
 | Where Java code paints UI (status colours, gradients, visibility) | `docs/design/ui-audit.md` (snapshot 2026-10-23), then `docs/design/ui-registry.md` for later changes |
+| Which `/design-*` skill to use for UI work, and how | `docs/DESIGN_SKILLS.md` |
 | Index of all docs | `docs/README.md` |
 
 `docs/ROADMAP.md` and `docs/plan-overview.html` are history, not for work: the current plan is in `docs/phases/`.
@@ -56,6 +57,7 @@ End of reply: list of changed `docs/` files, or «docs не затронуты, 
 
 ## Pipeline and docs check
 Phase cards are run with `/orch-*` commands (skills in `.claude/skills/`, agents in `.claude/agents/`). If a command is unavailable, work by the card's "Scope" and DoD by hand and tell the developer.
+UI work (critique, critic panel, redesign, motion, tokens, copy) goes through the `/design-*` skills; the project binding is `.claude/skills/design/references/project.md`, usage guide: `docs/DESIGN_SKILLS.md`.
 `/sync-docs` compares uncommitted changes with the cards and fixes them (`--check` only lists). Run it after code changes, as the first DoD item, and before handing work over for commit.
 
 ## Roles and document ownership
