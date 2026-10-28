@@ -3,32 +3,36 @@ package com.example.keepthem.frontend.activity_main;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.navigation.fragment.NavHostFragment;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.frontend.activity_contacts.ContactsFragment;
+import com.example.keepthem.frontend.activity_settings.SettingsFragment;
 import com.example.keepthem.frontend.activity_statistics.StatisticsFragment;
 
 /**
- * Start destination of nav_graph: swipeable pages Home → Contacts → Statistics under one row of
- * tabs with the settings gear (redesign W); Settings is a screen of its own. Back on any page but
- * Home returns to Home; on Home it falls through to the activity (exit).
+ * Start destination of nav_graph: an endless circle of swipeable pages Home → Contacts → Statistics
+ * → Settings → Home ({@link PagerLoop}) under one row of three tabs and the settings gear (redesign
+ * W). A swipe right from Home shows Settings. Back on any page but Home returns to Home; on Home it
+ * falls through to the activity (exit).
  */
 public class PagerFragment extends Fragment {
     /** Bottom system bar inset; pages are padded by it. */
@@ -37,7 +41,8 @@ public class PagerFragment extends Fragment {
     public static final int PAGE_HOME = 0;
     public static final int PAGE_CONTACTS = 1;
     public static final int PAGE_STATISTICS = 2;
-    private static final int PAGE_COUNT = 3;
+    public static final int PAGE_SETTINGS = 3;
+    private static final int TAB_COUNT = 3;
     private static final int[] TAB_IDS = {R.id.tab_home, R.id.tab_contacts, R.id.tab_statistics};
     private static final String PREFS_FILE = "pager";
     private static final String KEY_SWIPE_HINT_SHOWN = "swipe_hint_shown";
@@ -45,8 +50,9 @@ public class PagerFragment extends Fragment {
     private static final long SWIPE_HINT_MS = 600L;
 
     private ViewPager2 pager;
-    private final TextView[] tabs = new TextView[PAGE_COUNT];
+    private final TextView[] tabs = new TextView[TAB_COUNT];
     private View indicator;
+    private ImageButton gear;
 
     public PagerFragment() {
         super(R.layout.fragment_pager);
@@ -56,15 +62,14 @@ public class PagerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         pager = view.findViewById(R.id.pager);
         pager.setAdapter(new PagesAdapter(this));
-        pager.setOffscreenPageLimit(PAGE_COUNT - 1);
+        // Neighbours only: further items of the circle are other copies of the same pages.
+        pager.setOffscreenPageLimit(1);
+        if (savedInstanceState == null) pager.setCurrentItem(PagerLoop.START, false);
+        gear = view.findViewById(R.id.settings_button);
+        gear.setOnClickListener(v -> showPage(PAGE_SETTINGS));
         bindTabs(view);
         View tabBar = view.findViewById(R.id.tab_bar);
         keepTabsBelowSystemBars(tabBar);
-        view.findViewById(R.id.settings_button)
-                .setOnClickListener(
-                        v ->
-                                NavHostFragment.findNavController(this)
-                                        .navigate(R.id.action_pager_to_settings));
         showSwipeHintOnce();
 
         OnBackPressedCallback backToHome =
@@ -81,14 +86,15 @@ public class PagerFragment extends Fragment {
                 new ViewPager2.OnPageChangeCallback() {
                     @Override
                     public void onPageSelected(int position) {
-                        backToHome.setEnabled(position != PAGE_HOME);
-                        selectTab(position);
+                        int page = PagerLoop.page(position);
+                        backToHome.setEnabled(page != PAGE_HOME);
+                        selectTab(page);
                     }
 
                     @Override
                     public void onPageScrolled(
                             int position, float positionOffset, int positionOffsetPixels) {
-                        moveIndicator(position, positionOffset);
+                        moveIndicator(PagerLoop.page(position), positionOffset);
                     }
                 });
     }
@@ -98,35 +104,58 @@ public class PagerFragment extends Fragment {
         super.onDestroyView();
         pager = null;
         indicator = null;
-        for (int i = 0; i < PAGE_COUNT; i++) tabs[i] = null;
+        gear = null;
+        for (int i = 0; i < TAB_COUNT; i++) tabs[i] = null;
     }
 
     /** Text tabs: a tap shows the page; the indicator follows the swipe under the text. */
     private void bindTabs(View view) {
         indicator = view.findViewById(R.id.tab_indicator);
-        for (int i = 0; i < PAGE_COUNT; i++) {
+        for (int i = 0; i < TAB_COUNT; i++) {
             int page = i;
             tabs[i] = view.findViewById(TAB_IDS[i]);
             tabs[i].setOnClickListener(v -> showPage(page));
         }
-        selectTab(pager.getCurrentItem());
+        selectTab(currentPage());
         tabs[0].addOnLayoutChangeListener(
                 (v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
-                    if (pager != null) moveIndicator(pager.getCurrentItem(), 0f);
+                    if (pager != null) moveIndicator(currentPage(), 0f);
                 });
     }
 
-    private void selectTab(int position) {
-        for (int i = 0; i < PAGE_COUNT; i++) {
-            if (tabs[i] != null) tabs[i].setSelected(i == position);
+    /** Settings has no tab: then no tab is selected and the gear turns white. */
+    private void selectTab(int page) {
+        for (int i = 0; i < TAB_COUNT; i++) {
+            if (tabs[i] != null) tabs[i].setSelected(i == page);
         }
+        if (gear == null) return;
+        gear.setSelected(page == PAGE_SETTINGS);
+        int tint = page == PAGE_SETTINGS ? R.color.primary_text : R.color.secondary_text;
+        gear.setImageTintList(
+                ColorStateList.valueOf(ContextCompat.getColor(requireContext(), tint)));
     }
 
-    /** Indicator between tab {@code position} and the next one, as wide as their text. */
-    private void moveIndicator(int position, float offset) {
-        if (indicator == null || tabs[position] == null) return;
-        TextView from = tabs[position];
-        TextView to = position + 1 < PAGE_COUNT ? tabs[position + 1] : from;
+    /**
+     * Indicator between {@code page} and the next one, as wide as their text. Towards Settings it
+     * fades out under Statistics; from Settings it fades back in under Home.
+     */
+    private void moveIndicator(int page, float offset) {
+        if (indicator == null || tabs[0] == null) return;
+        TextView from;
+        TextView to;
+        float alpha = 1f;
+        if (page == PAGE_STATISTICS) {
+            from = tabs[PAGE_STATISTICS];
+            to = from;
+            alpha = 1f - offset;
+        } else if (page == PAGE_SETTINGS) {
+            from = tabs[PAGE_HOME];
+            to = from;
+            alpha = offset;
+        } else {
+            from = tabs[page];
+            to = tabs[page + 1];
+        }
         float left = from.getLeft() + (to.getLeft() - from.getLeft()) * offset;
         int width = Math.round(from.getWidth() + (to.getWidth() - from.getWidth()) * offset);
         ViewGroup.LayoutParams params = indicator.getLayoutParams();
@@ -135,6 +164,11 @@ public class PagerFragment extends Fragment {
             indicator.setLayoutParams(params);
         }
         indicator.setTranslationX(left);
+        indicator.setAlpha(alpha);
+    }
+
+    private int currentPage() {
+        return pager == null ? PAGE_HOME : PagerLoop.page(pager.getCurrentItem());
     }
 
     /**
@@ -230,15 +264,20 @@ public class PagerFragment extends Fragment {
                 });
     }
 
+    /** Shows {@code page} (a {@code PAGE_*}) the short way round the circle. */
     public void showPage(int page) {
-        if (pager != null) pager.setCurrentItem(page);
+        if (pager != null) {
+            pager.setCurrentItem(PagerLoop.nearest(pager.getCurrentItem(), page));
+        }
     }
 
     /** Contacts page filtered by a status (null = all), e.g. from a statistics legend row. */
     public void showContacts(@Nullable ConnectionStatus status) {
-        showPage(PAGE_CONTACTS);
-        // FragmentStateAdapter tags its pages "f" + item id (= position here).
-        Fragment page = getChildFragmentManager().findFragmentByTag("f" + PAGE_CONTACTS);
+        if (pager == null) return;
+        int item = PagerLoop.nearest(pager.getCurrentItem(), PAGE_CONTACTS);
+        pager.setCurrentItem(item);
+        // FragmentStateAdapter tags its pages "f" + item id (= item position here).
+        Fragment page = getChildFragmentManager().findFragmentByTag("f" + item);
         if (page instanceof ContactsFragment) ((ContactsFragment) page).showStatus(status);
     }
 
@@ -250,11 +289,13 @@ public class PagerFragment extends Fragment {
         @NonNull
         @Override
         public Fragment createFragment(int position) {
-            switch (position) {
+            switch (PagerLoop.page(position)) {
                 case PAGE_CONTACTS:
                     return new ContactsFragment();
                 case PAGE_STATISTICS:
                     return new StatisticsFragment();
+                case PAGE_SETTINGS:
+                    return new SettingsFragment();
                 default:
                     return new HomeFragment();
             }
@@ -262,7 +303,7 @@ public class PagerFragment extends Fragment {
 
         @Override
         public int getItemCount() {
-            return PAGE_COUNT;
+            return PagerLoop.ITEM_COUNT;
         }
     }
 }

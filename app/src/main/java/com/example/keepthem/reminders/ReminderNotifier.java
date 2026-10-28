@@ -14,7 +14,6 @@ import androidx.core.content.ContextCompat;
 import androidx.navigation.NavDeepLinkBuilder;
 
 import com.example.keepthem.R;
-import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.frontend.activity_main.MainActivity;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
@@ -32,9 +31,11 @@ public final class ReminderNotifier {
     private ReminderNotifier() {}
 
     public static void createChannel(Context context) {
-        NotificationChannel channel = new NotificationChannel(
-                CHANNEL_ID, context.getString(R.string.reminder_channel_name),
-                NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel channel =
+                new NotificationChannel(
+                        CHANNEL_ID,
+                        context.getString(R.string.reminder_channel_name),
+                        NotificationManager.IMPORTANCE_DEFAULT);
         channel.setDescription(context.getString(R.string.reminder_channel_description));
         context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
@@ -45,31 +46,41 @@ public final class ReminderNotifier {
         List<String> names = new ArrayList<>();
         for (Contact contact : cooled) names.add(contact.getName());
         String text = String.join(", ", names);
-        PendingIntent tap = cooled.size() == 1
-                ? contactScreen(context, cooled.get(0).getId())
-                : homeScreen(context);
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_heart)
-                .setContentTitle(RuPlurals.format(context, R.array.reminder_cooled_title, cooled.size()))
-                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-                .setPublicVersion(publicVersion(context))
-                .setContentText(text)
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
-                .setContentIntent(tap)
-                .setAutoCancel(true);
+        PendingIntent tap =
+                cooled.size() == 1
+                        ? contactScreen(context, cooled.get(0).getId())
+                        : homeScreen(context);
+        NotificationCompat.Builder builder =
+                new NotificationCompat.Builder(context, CHANNEL_ID)
+                        .setSmallIcon(R.drawable.ic_heart)
+                        .setContentTitle(openTitle(context, cooled.size()))
+                        .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                        .setPublicVersion(publicVersion(context))
+                        .setContentText(text)
+                        .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                        .setContentIntent(tap)
+                        .setAutoCancel(true);
         post(context, DIGEST_ID, builder);
+    }
+
+    /** "Пора пообщаться" for one name, "Пора пообщаться · 3" for several. */
+    static String openTitle(Context context, int count) {
+        return count == 1
+                ? context.getString(R.string.reminder_open_title)
+                : context.getString(R.string.reminder_open_title_many, count);
     }
 
     public static void notifyNote(Context context, UUID contactId, String noteId, String title) {
         if (!canPost(context)) return;
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_heart)
-                .setContentTitle(context.getString(R.string.reminder_note_title))
-                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-                .setPublicVersion(publicVersion(context))
-                .setContentText(title)
-                .setContentIntent(contactScreen(context, contactId))
-                .setAutoCancel(true);
+        NotificationCompat.Builder builder =
+                new NotificationCompat.Builder(context, CHANNEL_ID)
+                        .setSmallIcon(R.drawable.ic_heart)
+                        .setContentTitle(context.getString(R.string.reminder_note_title))
+                        .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                        .setPublicVersion(publicVersion(context))
+                        .setContentText(title)
+                        .setContentIntent(contactScreen(context, contactId))
+                        .setAutoCancel(true);
         post(context, noteId.hashCode(), builder);
     }
 
@@ -87,7 +98,8 @@ public final class ReminderNotifier {
         if (!ReminderSettings.of(context).isEnabled()) return false;
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false;
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-                || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                || ContextCompat.checkSelfPermission(
+                                context, Manifest.permission.POST_NOTIFICATIONS)
                         == PackageManager.PERMISSION_GRANTED;
     }
 

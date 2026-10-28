@@ -3,10 +3,8 @@ package com.example.keepthem.reminders;
 import android.content.Context;
 
 import androidx.work.Data;
-import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
-import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import com.example.keepthem.backend.note.domain.Note;
@@ -18,34 +16,66 @@ import java.util.concurrent.TimeUnit;
 /** Enqueues WorkManager jobs: the daily cooling check and one job per note reminder. */
 public final class ReminderScheduler {
 
-    static final String PERIODIC_WORK = "cooling-check";
+    /**
+     * Periodic job of phase 6 (every 6/12/24 hours from its first run). It kept its old phase with
+     * the KEEP policy, so the "daily" reminder came at noon; it is cancelled on every schedule.
+     */
+    static final String LEGACY_PERIODIC_WORK = "cooling-check";
+
+    /** One-time job at the reminder time; each run enqueues the next day's. */
+    static final String DAILY_WORK = "daily-reminder";
+
     static final String NOTE_WORK_PREFIX = "note-";
+
     /** Tag of every note reminder of one contact, so deleting the contact cancels them all. */
     static final String CONTACT_TAG_PREFIX = "contact-notes-";
+
     /** Note reminders fire at this hour of the picked day. */
     public static final int NOTE_REMINDER_HOUR = 10;
+
     private static final long HOUR_MS = 60L * 60L * 1000L;
 
     private ReminderScheduler() {}
 
     /**
-     * One cooling check a day at {@code minutesOfDay} (no quiet hours: there is one reminder).
-     * Idempotent; {@code replace} is used when the user changes the time in settings.
+     * One cooling check at the next {@code minutesOfDay} (19:00 by default), as a one-time job: a
+     * periodic job drifts and keeps its old phase. Idempotent at app start (KEEP); {@code replace}
+     * is used when the user changes the time or turns reminders on.
      */
     public static void scheduleDaily(Context context, int minutesOfDay, boolean replace) {
-        long delay = delayUntilDaily(minutesOfDay, System.currentTimeMillis(), TimeZone.getDefault());
-        PeriodicWorkRequest request =
-                new PeriodicWorkRequest.Builder(CoolingCheckWorker.class, 1, TimeUnit.DAYS)
-                        .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-                        .build();
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                PERIODIC_WORK,
-                replace ? ExistingPeriodicWorkPolicy.UPDATE : ExistingPeriodicWorkPolicy.KEEP,
-                request);
+        WorkManager work = WorkManager.getInstance(context);
+        work.cancelUniqueWork(LEGACY_PERIODIC_WORK);
+        work.enqueueUniqueWork(
+                DAILY_WORK,
+                replace ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP,
+                dailyRequest(minutesOfDay));
     }
 
+    /**
+     * From the running daily job: tomorrow's run is appended after it (REPLACE would cancel the job
+     * that is still running).
+     */
+    static void scheduleNextDay(Context context, int minutesOfDay) {
+        WorkManager.getInstance(context)
+                .enqueueUniqueWork(
+                        DAILY_WORK,
+                        ExistingWorkPolicy.APPEND_OR_REPLACE,
+                        dailyRequest(minutesOfDay));
+    }
+
+    private static OneTimeWorkRequest dailyRequest(int minutesOfDay) {
+        long delay =
+                delayUntilDaily(minutesOfDay, System.currentTimeMillis(), TimeZone.getDefault());
+        return new OneTimeWorkRequest.Builder(CoolingCheckWorker.class)
+                .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+                .build();
+    }
+
+    /** Reminders turned off: no daily check, the old periodic one included. */
     public static void cancelPeriodic(Context context) {
-        WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_WORK);
+        WorkManager work = WorkManager.getInstance(context);
+        work.cancelUniqueWork(DAILY_WORK);
+        work.cancelUniqueWork(LEGACY_PERIODIC_WORK);
     }
 
     /** Schedules (or replaces) the reminder of a note; a past or empty date cancels it. */
@@ -55,18 +85,22 @@ public final class ReminderScheduler {
             cancelNote(context, note.getId().toString());
             return;
         }
-        Data input = new Data.Builder()
-                .putString(NoteReminderWorker.KEY_CONTACT_ID, note.getContactId().toString())
-                .putString(NoteReminderWorker.KEY_NOTE_ID, note.getId().toString())
-                .putString(NoteReminderWorker.KEY_TITLE, note.getTitle())
-                .build();
-        OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(NoteReminderWorker.class)
-                .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-                .setInputData(input)
-                .addTag(CONTACT_TAG_PREFIX + note.getContactId())
-                .build();
-        WorkManager.getInstance(context).enqueueUniqueWork(
-                NOTE_WORK_PREFIX + note.getId(), ExistingWorkPolicy.REPLACE, request);
+        Data input =
+                new Data.Builder()
+                        .putString(
+                                NoteReminderWorker.KEY_CONTACT_ID, note.getContactId().toString())
+                        .putString(NoteReminderWorker.KEY_NOTE_ID, note.getId().toString())
+                        .putString(NoteReminderWorker.KEY_TITLE, note.getTitle())
+                        .build();
+        OneTimeWorkRequest request =
+                new OneTimeWorkRequest.Builder(NoteReminderWorker.class)
+                        .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+                        .setInputData(input)
+                        .addTag(CONTACT_TAG_PREFIX + note.getContactId())
+                        .build();
+        WorkManager.getInstance(context)
+                .enqueueUniqueWork(
+                        NOTE_WORK_PREFIX + note.getId(), ExistingWorkPolicy.REPLACE, request);
     }
 
     /**
@@ -82,12 +116,18 @@ public final class ReminderScheduler {
                             scheduleDaily(app, settings.getReminderMinutes(), true);
                             long now = System.currentTimeMillis();
                             for (com.example.keepthem.backend.note.data.NoteEntity entity :
-                                    com.example.keepthem.backend.database.KEEP_THEM_DATABASE.getInstance(app)
+                                    com.example
+                                            .keepthem
+                                            .backend
+                                            .database
+                                            .KEEP_THEM_DATABASE
+                                            .getInstance(app)
                                             .noteDao()
                                             .getUpcoming(now)) {
                                 scheduleNote(
                                         app,
-                                        com.example.keepthem.backend.note.data.NoteMapper.toDomain(entity),
+                                        com.example.keepthem.backend.note.data.NoteMapper.toDomain(
+                                                entity),
                                         now);
                             }
                         },

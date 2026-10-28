@@ -14,7 +14,10 @@ import com.example.keepthem.backend.database.KEEP_THEM_DATABASE;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Periodic job: notifies about contacts that cooled down since the previous run. */
+/**
+ * Daily job at the reminder time: enqueues tomorrow's run, then notifies about contacts whose ring
+ * opened since the previous run.
+ */
 public class CoolingCheckWorker extends Worker {
 
     public CoolingCheckWorker(@NonNull Context context, @NonNull WorkerParameters params) {
@@ -26,6 +29,9 @@ public class CoolingCheckWorker extends Worker {
     public Result doWork() {
         Context context = getApplicationContext();
         ReminderSettings settings = ReminderSettings.of(context);
+        if (settings.isEnabled()) {
+            ReminderScheduler.scheduleNextDay(context, settings.getReminderMinutes());
+        }
         // While notifications cannot be shown, keep lastCheck: the cooled contacts are reported
         // as soon as they can be, instead of being skipped forever.
         if (!ReminderNotifier.canPost(context)) return Result.success();
@@ -34,10 +40,12 @@ public class CoolingCheckWorker extends Worker {
         settings.setLastCheck(now);
         if (lastCheck == 0L) return Result.success();
         List<Contact> contacts = new ArrayList<>();
-        for (ContactEntity entity : KEEP_THEM_DATABASE.getInstance(context).contactDao().getAllContacts()) {
+        for (ContactEntity entity :
+                KEEP_THEM_DATABASE.getInstance(context).contactDao().getAllContacts()) {
             contacts.add(ContactMapper.toDomain(entity));
         }
-        ReminderNotifier.notifyCooled(context, CoolingDetector.cooledDown(contacts, lastCheck, now));
+        ReminderNotifier.notifyCooled(
+                context, CoolingDetector.cooledDown(contacts, lastCheck, now));
         return Result.success();
     }
 }

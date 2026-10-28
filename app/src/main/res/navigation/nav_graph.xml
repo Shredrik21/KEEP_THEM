@@ -13,15 +13,9 @@
         <action
             android:id="@+id/action_pager_to_contactDetail"
             app:destination="@id/contactDetail" />
-        <action
-            android:id="@+id/action_pager_to_settings"
-            app:destination="@id/settings" />
     </fragment>
 
-    <!-- Redesign W: Settings left the pager; it opens from the gear of the tab row. -->
-    <fragment
-        android:id="@+id/settings"
-        android:name="com.example.keepthem.frontend.activity_settings.SettingsFragment" />
+    <!-- Redesign W: Settings is the fourth page of the pager circle (swipe or the gear). -->
 
     <dialog
         android:id="@+id/addContact"

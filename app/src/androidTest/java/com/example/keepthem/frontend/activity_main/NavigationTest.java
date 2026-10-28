@@ -4,6 +4,7 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.Espresso.pressBack;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.swipeLeft;
+import static androidx.test.espresso.action.ViewActions.swipeRight;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isCompletelyDisplayed;
@@ -22,7 +23,10 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-/** Pages Home → Contacts → Statistics, the settings gear, AddContact over the pager and Back. */
+/**
+ * The circle Home → Contacts → Statistics → Settings → Home, the settings gear, AddContact over the
+ * pager and Back.
+ */
 @RunWith(AndroidJUnit4.class)
 public class NavigationTest {
     private static final long SHEET_EXIT_TIMEOUT_MS = 2000L;
@@ -32,11 +36,21 @@ public class NavigationTest {
     public ActivityScenarioRule<MainActivity> rule = new ActivityScenarioRule<>(MainActivity.class);
 
     @Test
-    public void swipeGoesThroughAllPagesInOrder() {
+    public void swipeLeftGoesRoundTheWholeCircle() {
         onView(withId(R.id.pager)).perform(swipeLeft());
         onView(withId(R.id.contacts_fragment_underlay)).check(matches(isDisplayed()));
         onView(withId(R.id.pager)).perform(swipeLeft());
         onView(withId(R.id.stats_in_touch_percent)).check(matches(isDisplayed()));
+        onView(withId(R.id.pager)).perform(swipeLeft());
+        onView(withId(R.id.settings_default_limit)).check(matches(isDisplayed()));
+        onView(withId(R.id.pager)).perform(swipeLeft());
+        onView(withId(R.id.welcome_card)).check(matches(isCompletelyDisplayed()));
+    }
+
+    @Test
+    public void swipeRightFromHomeOpensSettings() {
+        onView(withId(R.id.pager)).perform(swipeRight());
+        onView(withId(R.id.settings_default_limit)).check(matches(isDisplayed()));
     }
 
     @Test
@@ -55,7 +69,9 @@ public class NavigationTest {
                 .onActivity(
                         activity ->
                                 ((ViewPager2) activity.findViewById(R.id.pager))
-                                        .setCurrentItem(PagerFragment.PAGE_CONTACTS, false));
+                                        .setCurrentItem(
+                                                PagerLoop.START + PagerFragment.PAGE_CONTACTS,
+                                                false));
         onView(withId(R.id.contacts_add_contact_button)).perform(click());
         onView(withId(R.id.add_contact_underlay)).check(matches(isDisplayed()));
         pressBack();
