@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Redesign W: no header with a logo; the top is one row of tabs (left) and the settings gear
      (right), with a 1dp divider under it. The tabs are plain text views, not a scrolling TabLayout,
-     so the row never moves: 20dp in, 24dp apart, the gradient indicator as wide as the text.
+     so the row never moves: 20dp in, 24dp apart, the gradient indicator as wide as the text; on
+     Settings it slides out of the tabs frame (no clipping) to sit under the gear icon.
      The row floats over the pages; PagerFragment pads the row by the status bar and the pages by
      its height. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -26,6 +27,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
             android:gravity="bottom"
             android:orientation="horizontal"
             android:paddingTop="4dp"
@@ -35,6 +37,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:paddingStart="20dp">
 
                 <LinearLayout

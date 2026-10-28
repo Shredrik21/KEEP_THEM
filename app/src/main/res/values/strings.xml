@@ -198,7 +198,7 @@
     </string-array>
 
     <!-- Iteration D, P1 part 2 -->
-    <string name="settings_reminders">Напоминания</string>
+    <string name="settings_reminders">Присылать напоминания</string>
     <string name="settings_blocked">Android блокирует уведомления · Включить</string>
     <string name="menu_edit">Изменить</string>
     <string name="menu_delete">Удалить</string>

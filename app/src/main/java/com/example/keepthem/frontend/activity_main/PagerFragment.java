@@ -54,6 +54,12 @@ public class PagerFragment extends Fragment {
     private View indicator;
     private ImageButton gear;
 
+    /**
+     * Pager item shown last. The fragment outlives its view while a contact screen is on top, and
+     * the view comes back without a saved state: the pager returns to this item, not to Home.
+     */
+    private int lastItem = PagerLoop.START;
+
     public PagerFragment() {
         super(R.layout.fragment_pager);
     }
@@ -64,7 +70,7 @@ public class PagerFragment extends Fragment {
         pager.setAdapter(new PagesAdapter(this));
         // Neighbours only: further items of the circle are other copies of the same pages.
         pager.setOffscreenPageLimit(1);
-        if (savedInstanceState == null) pager.setCurrentItem(PagerLoop.START, false);
+        if (savedInstanceState == null) pager.setCurrentItem(lastItem, false);
         gear = view.findViewById(R.id.settings_button);
         gear.setOnClickListener(v -> showPage(PAGE_SETTINGS));
         bindTabs(view);
@@ -86,6 +92,7 @@ public class PagerFragment extends Fragment {
                 new ViewPager2.OnPageChangeCallback() {
                     @Override
                     public void onPageSelected(int position) {
+                        lastItem = position;
                         int page = PagerLoop.page(position);
                         backToHome.setEnabled(page != PAGE_HOME);
                         selectTab(page);
@@ -96,6 +103,27 @@ public class PagerFragment extends Fragment {
                             int position, float positionOffset, int positionOffsetPixels) {
                         moveIndicator(PagerLoop.page(position), positionOffset);
                     }
+                });
+    }
+
+    /**
+     * The pager restores its item without onPageSelected; the tabs and the indicator follow it here
+     * (posted: a size change inside a layout pass would be dropped).
+     */
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        syncTabs();
+    }
+
+    private void syncTabs() {
+        if (pager == null) return;
+        pager.post(
+                () -> {
+                    if (pager == null) return;
+                    lastItem = pager.getCurrentItem();
+                    selectTab(currentPage());
+                    moveIndicator(currentPage(), 0f);
                 });
     }
 
@@ -117,13 +145,15 @@ public class PagerFragment extends Fragment {
             tabs[i].setOnClickListener(v -> showPage(page));
         }
         selectTab(currentPage());
+        // Tab widths are known only after layout; resizing the indicator inside the same layout
+        // pass is dropped, which left Home without its indicator at start.
         tabs[0].addOnLayoutChangeListener(
                 (v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
-                    if (pager != null) moveIndicator(currentPage(), 0f);
+                    if (r - l != oldR - oldL || l != oldL) syncTabs();
                 });
     }
 
-    /** Settings has no tab: then no tab is selected and the gear turns white. */
+    /** Settings has no tab: then no tab is selected and the gear turns white over the indicator. */
     private void selectTab(int page) {
         for (int i = 0; i < TAB_COUNT; i++) {
             if (tabs[i] != null) tabs[i].setSelected(i == page);
@@ -136,35 +166,36 @@ public class PagerFragment extends Fragment {
     }
 
     /**
-     * Indicator between {@code page} and the next one, as wide as their text. Towards Settings it
-     * fades out under Statistics; from Settings it fades back in under Home.
+     * Indicator between {@code page} and the next one round the circle: as wide as a tab's text, or
+     * as the gear icon on Settings.
      */
     private void moveIndicator(int page, float offset) {
-        if (indicator == null || tabs[0] == null) return;
-        TextView from;
-        TextView to;
-        float alpha = 1f;
-        if (page == PAGE_STATISTICS) {
-            from = tabs[PAGE_STATISTICS];
-            to = from;
-            alpha = 1f - offset;
-        } else if (page == PAGE_SETTINGS) {
-            from = tabs[PAGE_HOME];
-            to = from;
-            alpha = offset;
-        } else {
-            from = tabs[page];
-            to = tabs[page + 1];
-        }
-        float left = from.getLeft() + (to.getLeft() - from.getLeft()) * offset;
-        int width = Math.round(from.getWidth() + (to.getWidth() - from.getWidth()) * offset);
+        if (indicator == null || tabs[0] == null || gear == null) return;
+        int next = PagerLoop.page(page + 1);
+        float fromLeft = targetLeft(page);
+        float toLeft = targetLeft(next);
+        float fromWidth = targetWidth(page);
+        float toWidth = targetWidth(next);
+        int width = Math.round(fromWidth + (toWidth - fromWidth) * offset);
         ViewGroup.LayoutParams params = indicator.getLayoutParams();
         if (params.width != width) {
             params.width = width;
             indicator.setLayoutParams(params);
         }
-        indicator.setTranslationX(left);
-        indicator.setAlpha(alpha);
+        indicator.setTranslationX(fromLeft + (toLeft - fromLeft) * offset);
+    }
+
+    /** Left edge of a page's mark, in the coordinates of the tab texts (the indicator's start). */
+    private float targetLeft(int page) {
+        if (page != PAGE_SETTINGS) return tabs[page].getLeft();
+        View tabsFrame = (View) tabs[0].getParent().getParent();
+        float gearInFrame = gear.getLeft() - tabsFrame.getLeft() - tabsFrame.getPaddingLeft();
+        return gearInFrame + (gear.getWidth() - targetWidth(PAGE_SETTINGS)) / 2f;
+    }
+
+    private float targetWidth(int page) {
+        if (page != PAGE_SETTINGS) return tabs[page].getWidth();
+        return gear.getDrawable() == null ? 0 : gear.getDrawable().getIntrinsicWidth();
     }
 
     private int currentPage() {

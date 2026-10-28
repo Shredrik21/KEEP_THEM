@@ -16,7 +16,6 @@ import androidx.fragment.app.Fragment;
 import com.example.keepthem.R;
 import com.example.keepthem.backend.AppSettings;
 import com.example.keepthem.frontend.activity_main.MainActivity;
-import com.example.keepthem.frontend.activity_main.PagerFragment;
 import com.example.keepthem.frontend.helpers.DaysUnitWatcher;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.reminders.ReminderScheduler;
@@ -31,7 +30,7 @@ import java.util.Locale;
 /**
  * Settings, the fourth page of the circle (swipe right from Home, or the gear of the tab row):
  * default day limit, reminders on/off and the time of the one daily reminder. PagerFragment pads it
- * below the tabs; "Назад" returns to Home.
+ * below the tabs; there is no back arrow, system Back returns to Home.
  */
 public class SettingsFragment extends Fragment {
     private static final String TIME_PICKER_TAG = "reminder_time";
@@ -43,11 +42,6 @@ public class SettingsFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        view.findViewById(R.id.settings_back_button)
-                .setOnClickListener(
-                        v ->
-                                ((PagerFragment) requireParentFragment())
-                                        .showPage(PagerFragment.PAGE_HOME));
         AppSettings app = AppSettings.of(requireContext());
         ReminderSettings reminders = ReminderSettings.of(requireContext());
 
