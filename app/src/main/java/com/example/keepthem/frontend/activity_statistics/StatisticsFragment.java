@@ -2,6 +2,9 @@ package com.example.keepthem.frontend.activity_statistics;
 
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -33,6 +36,7 @@ import com.example.keepthem.frontend.helpers.StatusCopy;
 public class StatisticsFragment extends Fragment {
     private static final int DOT_PADDING_DP = 10;
     private static final int ROW_MIN_HEIGHT_DP = 48;
+    private static final float OF_TOTAL_SCALE = 24f / 64f;
 
     public StatisticsFragment() {
         super(R.layout.fragment_statistics);
@@ -111,15 +115,12 @@ public class StatisticsFragment extends Fragment {
                 .setText(
                         stats.total == 0
                                 ? getString(R.string.stats_no_data)
-                                : stats.inTouchPercent + "%");
+                                : inTouchOfTotal(stats.inTouch, stats.total));
         ((TextView) view.findViewById(R.id.stats_in_touch_caption))
                 .setText(
                         stats.total == 0
                                 ? getString(R.string.stats_empty)
-                                : getString(
-                                        R.string.stats_in_touch_caption,
-                                        stats.inTouch,
-                                        stats.total));
+                                : getString(R.string.w_stats_connected));
         ((StatusBarView) view.findViewById(R.id.stats_status_bar)).setCounts(stats.byStatus);
         LinearLayout legend = view.findViewById(R.id.stats_status_legend);
         legend.removeAllViews();
@@ -148,6 +149,18 @@ public class StatisticsFragment extends Fragment {
                     v -> ((PagerFragment) requireParentFragment()).showContacts(status));
             legend.addView(legendLine);
         }
+    }
+
+    /** "11 из 39": the count large (64sp), "из 39" at 24sp (spec, statistics card 1). */
+    private static CharSequence inTouchOfTotal(int inTouch, int total) {
+        String count = String.valueOf(inTouch);
+        SpannableString text = new SpannableString(count + " из " + total);
+        text.setSpan(
+                new RelativeSizeSpan(OF_TOTAL_SCALE),
+                count.length(),
+                text.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return text;
     }
 
     private void renderChannels(LinearLayout container, Statistics stats) {

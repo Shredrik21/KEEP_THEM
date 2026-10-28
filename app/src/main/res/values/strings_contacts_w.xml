@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Redesign W, thread 3 (Contacts, contact card, "Поговорили?"). Kept apart from strings.xml so
-     parallel threads do not edit one file. "Каждый день" and "Никого не нашли по „…“" were
+     parallel threads do not edit one file. "Каждый день" and "Никого не нашли по «…»" were
      approved by the Designer on 2026-10-27. -->
 <resources>
     <string name="w_rhythm_daily">Каждый день</string>
@@ -8,7 +8,7 @@
     <string name="w_rhythm_two_weeks">Раз в 2 недели</string>
     <string name="w_rhythm_month">Раз в месяц</string>
     <string name="w_contacts_search_label">Поиск</string>
-    <string name="w_contacts_not_found">Никого не нашли по „%1$s“</string>
+    <string name="w_contacts_not_found">Никого не нашли по «%1$s»</string>
     <string name="w_card_more">Ещё: изменить, удалить</string>
     <string name="w_card_add_channel_label">Способ связи</string>
     <string name="w_talked_title">Поговорили? · %1$s</string>

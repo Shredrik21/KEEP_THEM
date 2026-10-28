@@ -39,12 +39,14 @@
         <item name="android:letterSpacing">0.08</item>
     </style>
 
+    <!-- Numbers in Exo 2 Bold Italic like TextAppearance.KeepThem.Number (Designer 2026-10-28). -->
     <style name="StatsBigNumber">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/exo2</item>
         <item name="android:textColor">@color/primary_text</item>
         <item name="android:textSize">32sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textStyle">bold|italic</item>
     </style>
 
     <style name="StatsCaption">

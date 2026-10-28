@@ -112,9 +112,10 @@ final class DetailRows {
 
     /**
      * Tile of a saved channel, a third of the row: icon, "Позвонить" / "Telegram", and the date of
-     * the last talk there ("вчера", "не было"). Only the date: nothing is read from the chats.
+     * the last talk there ("3 дня назад"); no talk there yet — no second line. Only the date:
+     * nothing is read from the chats.
      */
-    static View channelTile(Context context, ContactChannel channel, String when) {
+    static View channelTile(Context context, ContactChannel channel, @Nullable String when) {
         LinearLayout tile = tileFrame(context, Paint.SURFACE);
         String label =
                 channel.getType() == ChannelType.CALL
@@ -124,8 +125,11 @@ final class DetailRows {
         TextView name = tileText(context, label, 13, R.color.primary_text);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         tile.addView(name);
-        tile.addView(tileText(context, when, 11, R.color.secondary_text));
-        tile.setContentDescription(label + ", " + when + ", " + channel.getHandle());
+        if (when != null) tile.addView(tileText(context, when, 11, R.color.secondary_text));
+        tile.setContentDescription(
+                when == null
+                        ? label + ", " + channel.getHandle()
+                        : label + ", " + when + ", " + channel.getHandle());
         return tile;
     }
 

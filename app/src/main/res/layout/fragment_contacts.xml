@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Contacts page of redesign W (spec, screen 3): a 48dp search field and the round gradient "+"
      right under the settings gear, then two sections, "Пора пообщаться · N" and "На связи · N",
-     of glowing row cards. The tab row above is drawn by PagerFragment. -->
+     of glowing row cards. The list is cut 8dp under the search row (no card or halo shows behind
+     the field or next to "+", Designer 2026-10-28). The tab row above is drawn by PagerFragment. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/contacts_fragment_underlay"
@@ -14,9 +15,11 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
+        android:background="@color/background"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
         android:paddingTop="16dp"
+        android:paddingBottom="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -61,9 +64,6 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/w_gradient_round_button"
             android:contentDescription="@string/contacts_add_description"
-            android:elevation="6dp"
-            android:outlineAmbientShadowColor="@color/neon_pink"
-            android:outlineSpotShadowColor="@color/neon_pink"
             android:padding="13dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_outline_add"

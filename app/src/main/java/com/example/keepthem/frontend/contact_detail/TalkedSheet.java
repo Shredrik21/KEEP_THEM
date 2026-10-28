@@ -69,6 +69,7 @@ final class TalkedSheet {
                             onYes.run();
                         });
         root.findViewById(R.id.talked_no).setOnClickListener(v -> dialog.dismiss());
+        root.findViewById(R.id.talked_later).setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
 

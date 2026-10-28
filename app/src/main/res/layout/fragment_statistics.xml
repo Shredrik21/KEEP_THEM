@@ -11,16 +11,18 @@
         android:paddingHorizontal="16dp"
         android:paddingBottom="32dp">
 
-        <!-- Pulse: share of contacts that are not cold, and the status scale -->
+        <!-- Pulse: "11 из 39 контактов сейчас на связи" (HOT + WARM) and the status scale -->
         <LinearLayout style="@style/StatsCard">
 
             <TextView
                 android:id="@+id/stats_in_touch_percent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/hot_orange"
-                android:textSize="56sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/exo2"
+                android:includeFontPadding="false"
+                android:textColor="@color/primary_text"
+                android:textSize="64sp"
+                android:textStyle="bold|italic" />
 
             <TextView
                 android:id="@+id/stats_in_touch_caption"

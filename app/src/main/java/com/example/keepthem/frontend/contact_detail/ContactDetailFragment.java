@@ -284,16 +284,16 @@ public class ContactDetailFragment extends Fragment {
         DetailRows.paint(view.findViewById(R.id.detail_notes_list), next);
     }
 
-    /** Open ring: "Мы пообщались"; just closed: the plate with "Отменить"; closed: nothing. */
+    /**
+     * "Мы пообщались" at any status (Designer 2026-10-28); right after closing an open ring the
+     * plate with "Отменить" takes its place.
+     */
     private void updateBottom(View view) {
-        boolean open = shownStatus != null && !RingArc.isClosed(shownStatus);
         View button = view.findViewById(R.id.detail_log_button);
         View plate = view.findViewById(R.id.detail_closed_plate);
         plate.setVisibility(justClosed ? View.VISIBLE : View.GONE);
-        button.setVisibility(!justClosed && open ? View.VISIBLE : View.GONE);
+        button.setVisibility(justClosed ? View.GONE : View.VISIBLE);
         button.setEnabled(true);
-        view.findViewById(R.id.detail_bottom)
-                .setVisibility(justClosed || open ? View.VISIBLE : View.GONE);
     }
 
     /**
@@ -390,11 +390,7 @@ public class ContactDetailFragment extends Fragment {
         for (ContactChannel channel : shownChannels) {
             String when =
                     DetailRows.lastTalk(requireContext(), shownHistory, channel.getType(), now);
-            View tile =
-                    DetailRows.channelTile(
-                            requireContext(),
-                            channel,
-                            when == null ? getString(R.string.w_card_not_yet) : when);
+            View tile = DetailRows.channelTile(requireContext(), channel, when);
             tile.setOnClickListener(v -> openChannel(channel));
             tile.setOnLongClickListener(
                     v -> {
