@@ -32,13 +32,35 @@ public class ContactTest {
     }
 
     @Test
-    public void status_isHotAtExactly80PercentLeft() {
-        assertEquals(ConnectionStatus.HOT, statusAtPercentLeft(80));
+    public void status_staysHotForAThirdOfTheLimit() {
+        // limit 10 days → HOT for round(10 / 3) = 3 days
+        assertEquals(ConnectionStatus.HOT, contact().getConnectionStatus(LAST + 3 * DAY_MS - 1));
+        assertEquals(ConnectionStatus.WARM, contact().getConnectionStatus(LAST + 3 * DAY_MS));
     }
 
     @Test
-    public void status_isWarmJustBelow80PercentLeft() {
-        assertEquals(ConnectionStatus.WARM, statusAtPercentLeft(79));
+    public void hotDays_isAThirdOfTheLimitBetweenOneAndSevenDays() {
+        assertEquals(1, ContactRules.hotDays(1));
+        assertEquals(1, ContactRules.hotDays(3));
+        assertEquals(2, ContactRules.hotDays(5));
+        assertEquals(2, ContactRules.hotDays(7));
+        assertEquals(5, ContactRules.hotDays(14));
+        assertEquals(7, ContactRules.hotDays(30));
+        assertEquals(7, ContactRules.hotDays(365));
+    }
+
+    @Test
+    public void status_fiveDayLimit_isHotForTwoDays() {
+        Contact five = new Contact(UUID.randomUUID(), "Anna", 5, LAST);
+        assertEquals(ConnectionStatus.HOT, five.getConnectionStatus(LAST + 2 * DAY_MS - 1));
+        assertEquals(ConnectionStatus.WARM, five.getConnectionStatus(LAST + 2 * DAY_MS));
+    }
+
+    @Test
+    public void status_oneDayLimit_isHotUntilItRunsOut() {
+        Contact daily = new Contact(UUID.randomUUID(), "Anna", 1, LAST);
+        assertEquals(ConnectionStatus.HOT, daily.getConnectionStatus(LAST + DAY_MS - 1));
+        assertEquals(ConnectionStatus.COLD, daily.getConnectionStatus(LAST + DAY_MS));
     }
 
     @Test

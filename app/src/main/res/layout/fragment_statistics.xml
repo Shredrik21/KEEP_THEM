@@ -108,14 +108,15 @@
                 android:orientation="vertical" />
         </LinearLayout>
 
+        <!-- Overdue first, then the ones it would be nice to talk to (developer, 2026-10-28). -->
         <LinearLayout style="@style/StatsCard">
 
             <TextView
                 style="@style/StatsCardTitle"
-                android:text="@string/stats_cooling_title" />
+                android:text="@string/statistics_missing_title" />
 
             <LinearLayout
-                android:id="@+id/stats_cooling"
+                android:id="@+id/stats_missing"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
@@ -125,10 +126,10 @@
 
             <TextView
                 style="@style/StatsCardTitle"
-                android:text="@string/statistics_missing_title" />
+                android:text="@string/stats_cooling_title" />
 
             <LinearLayout
-                android:id="@+id/stats_missing"
+                android:id="@+id/stats_cooling"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />

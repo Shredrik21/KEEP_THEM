@@ -62,8 +62,10 @@ public class Contact {
         long thresholdMs = thresholdDays * DAY_MS;
         long remaining = thresholdMs - (now - lastInteraction);
         if (remaining <= 0) return ConnectionStatus.COLD;
+        if (now - lastInteraction < ContactRules.hotDays(thresholdDays) * DAY_MS) {
+            return ConnectionStatus.HOT;
+        }
         long percentage = remaining * 100 / thresholdMs;
-        if (percentage >= 80) return ConnectionStatus.HOT;
         if (percentage >= 40) return ConnectionStatus.WARM;
         return ConnectionStatus.CHILLY;
     }

@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -29,7 +28,10 @@ import com.example.keepthem.backend.note.domain.Note;
 import com.example.keepthem.frontend.helpers.ContactTexts;
 import com.example.keepthem.frontend.helpers.StatusTheme;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Views the W contact card builds per item: "Связаться" tiles, note cards, history rows. Views that
@@ -54,6 +56,7 @@ final class DetailRows {
     private static final float DASH_DP = 4f;
     private static final float DASH_GAP_DP = 3f;
     private static final int RECENT_DAYS = 30;
+    private static final Locale RU = new Locale("ru");
 
     /** How a view takes the status colour. */
     enum Paint {
@@ -118,10 +121,10 @@ final class DetailRows {
                         ? context.getString(R.string.channel_action_call)
                         : context.getString(ContactDetailFragment.channelLabel(channel.getType()));
         tile.addView(tileIcon(context, DetailIcons.of(channel.getType())));
-        TextView name = text(context, label, 13, R.color.primary_text);
+        TextView name = tileText(context, label, 13, R.color.primary_text);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         tile.addView(name);
-        tile.addView(text(context, when, 11, R.color.secondary_text));
+        tile.addView(tileText(context, when, 11, R.color.secondary_text));
         tile.setContentDescription(label + ", " + when + ", " + channel.getHandle());
         return tile;
     }
@@ -131,7 +134,7 @@ final class DetailRows {
         LinearLayout tile = tileFrame(context, Paint.DASHED);
         tile.addView(tileIcon(context, R.drawable.ic_outline_add));
         TextView label =
-                text(
+                tileText(
                         context,
                         context.getString(R.string.w_card_add_channel_label),
                         13,
@@ -163,6 +166,21 @@ final class DetailRows {
         params.setMargins(gap, gap, gap, gap);
         tile.setLayoutParams(params);
         return tile;
+    }
+
+    /** One centred line of a tile; a long name ends with "…" instead of pushing the tile apart. */
+    private static TextView tileText(Context context, String value, int sp, @ColorRes int color) {
+        TextView view = text(context, value, sp, color);
+        view.setGravity(Gravity.CENTER_HORIZONTAL);
+        view.setMaxLines(1);
+        view.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        int pad = dp(context, TILE_GAP_DP);
+        view.setPadding(pad, 0, pad, 0);
+        view.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT));
+        return view;
     }
 
     private static ImageView tileIcon(Context context, @DrawableRes int icon) {
@@ -235,10 +253,7 @@ final class DetailRows {
     private static TextView reminderLine(Context context, Note note) {
         long at = note.getNotificationDate();
         String date =
-                DateFormat.format(
-                                sameYear(at, System.currentTimeMillis()) ? "d MMMM" : "d MMMM yyyy",
-                                at)
-                        .toString();
+                ruDate(sameYear(at, System.currentTimeMillis()) ? "d MMMM" : "d MMMM yyyy", at);
         TextView line =
                 text(
                         context,
@@ -310,11 +325,19 @@ final class DetailRows {
         long days = Math.max(0, (now - interaction.getTimestamp()) / DAY_MS);
         if (days <= RECENT_DAYS) return ContactTexts.daysAgo(context, days);
         long at = interaction.getTimestamp();
-        return DateFormat.format(sameYear(at, now) ? "d MMM" : "d MMM yyyy", at).toString();
+        return ruDate(sameYear(at, now) ? "d MMM" : "d MMM yyyy", at);
     }
 
     static boolean sameYear(long a, long b) {
-        return DateFormat.format("yyyy", a).toString().contentEquals(DateFormat.format("yyyy", b));
+        return ruDate("yyyy", a).equals(ruDate("yyyy", b));
+    }
+
+    /**
+     * Date in Russian whatever the phone language ("5 октября", "6 окт."): the app speaks only
+     * Russian, and {@code DateFormat} follows the device locale ("5 October").
+     */
+    static String ruDate(String pattern, long at) {
+        return new SimpleDateFormat(pattern, RU).format(new Date(at));
     }
 
     static TextView text(Context context, String value, int sp, @ColorRes int color) {

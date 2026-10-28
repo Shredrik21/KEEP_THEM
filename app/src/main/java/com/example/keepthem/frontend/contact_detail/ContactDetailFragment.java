@@ -6,7 +6,6 @@ import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
-import android.text.format.DateFormat;
 import android.view.View;
 import android.view.animation.PathInterpolator;
 import android.widget.EditText;
@@ -240,7 +239,7 @@ public class ContactDetailFragment extends Fragment {
         if (daysSince <= 1) return ContactTexts.daysAgo(requireContext(), daysSince);
         long at = contact.getLastInteraction();
         boolean thisYear = DetailRows.sameYear(at, System.currentTimeMillis());
-        return DateFormat.format(thisYear ? "d MMMM" : "d MMMM yyyy", at).toString();
+        return DetailRows.ruDate(thisYear ? "d MMMM" : "d MMMM yyyy", at);
     }
 
     /** First status: painted at once; a new one: every colour flows to it in 450 ms. */
@@ -626,7 +625,7 @@ public class ContactDetailFragment extends Fragment {
                                     at,
                                     getString(
                                             R.string.detail_note_reminder_set,
-                                            DateFormat.format("d MMMM, HH:mm", at)));
+                                            DetailRows.ruDate("d MMMM, HH:mm", at)));
                         },
                         calendar.get(Calendar.YEAR),
                         calendar.get(Calendar.MONTH),

@@ -19,19 +19,33 @@ public class StatisticsTest {
     private static final UUID ID = UUID.randomUUID();
 
     @Test
-    public void countsByStatusAndInTouchPercent() {
+    public void inTouchCountsOnlyClosedRings() {
         List<Contact> contacts =
                 List.of(
                         Contact.create("Hot", 10, NOW),
                         Contact.create("Week", 30, NOW - 6 * DAY),
                         Contact.create("Month", 60, NOW - 20 * DAY),
+                        Contact.create("Chilly", 10, NOW - 7 * DAY),
                         Contact.create("Cold", 5, NOW - 40 * DAY));
 
         Statistics stats = Statistics.of(contacts, List.of(), NOW);
 
-        assertEquals(4, stats.total);
+        assertEquals(5, stats.total);
+        assertEquals(1, stats.byStatus.get(ConnectionStatus.CHILLY));
         assertEquals(1, stats.byStatus.get(ConnectionStatus.COLD));
-        assertEquals(75, stats.inTouchPercent);
+        // HOT + WARM only: CHILLY is "пора пообщаться", not "на связи".
+        assertEquals(3, stats.inTouch);
+        assertEquals(60, stats.inTouchPercent);
+    }
+
+    @Test
+    public void talkJustLogged_isHot() {
+        Contact talked = Contact.create("Talked", 5, NOW);
+
+        Statistics stats = Statistics.of(List.of(talked), List.of(), NOW);
+
+        assertEquals(1, stats.byStatus.get(ConnectionStatus.HOT));
+        assertEquals(1, stats.inTouch);
     }
 
     @Test
@@ -57,21 +71,22 @@ public class StatisticsTest {
     }
 
     @Test
-    public void coolingSoonListsStatusChangesWithinThreeDays() {
+    public void niceToTalk_isChillyOnly_closestToTheLimitFirst_withDaysSinceTheTalk() {
         List<Contact> contacts =
                 List.of(
-                        Contact.create("TwoDays", 10, NOW),
-                        Contact.create("OneDay", 10, NOW - DAY),
-                        Contact.create("AlmostCold", 10, NOW - 9 * DAY),
-                        Contact.create("Far", 30, NOW - DAY));
+                        Contact.create("JustTalked", 10, NOW),
+                        Contact.create("Warm", 10, NOW - 4 * DAY),
+                        Contact.create("Chilly7", 10, NOW - 7 * DAY),
+                        Contact.create("Chilly9", 10, NOW - 9 * DAY),
+                        Contact.create("Overdue", 10, NOW - 12 * DAY));
 
         Statistics stats = Statistics.of(contacts, null, NOW);
 
-        assertEquals(3, stats.coolingSoon.size());
-        assertEquals(1, stats.coolingSoon.get(0).days);
-        assertEquals(1, stats.coolingSoon.get(1).days);
-        assertEquals("TwoDays", stats.coolingSoon.get(2).name);
-        assertEquals(2, stats.coolingSoon.get(2).days);
+        assertEquals(2, stats.niceToTalk.size());
+        assertEquals("Chilly9", stats.niceToTalk.get(0).name);
+        assertEquals(9, stats.niceToTalk.get(0).days);
+        assertEquals("Chilly7", stats.niceToTalk.get(1).name);
+        assertEquals(7, stats.niceToTalk.get(1).days);
     }
 
     @Test
@@ -102,5 +117,6 @@ public class StatisticsTest {
         assertEquals(0, stats.total);
         assertEquals(0, stats.inTouchPercent);
         assertEquals(0, stats.missingLongest.size());
+        assertEquals(0, stats.niceToTalk.size());
     }
 }

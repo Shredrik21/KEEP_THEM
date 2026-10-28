@@ -15,18 +15,20 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.keepthem.R;
-import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.activity_main.PagerFragment;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
+import com.example.keepthem.frontend.helpers.ContactTexts;
+import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.frontend.helpers.StatusCopy;
 
 /**
- * Statistics page in cards: share of contacts in touch with the status scale, interactions per
- * week, channels of the last month, who cools down soon and who is missing longest.
+ * Statistics page in cards: share of contacts in touch (HOT + WARM) with the status scale,
+ * interactions per week, channels of the last month, who is missing longest and, below it, who it
+ * would be nice to talk to (CHILLY, with days since the talk; no forecasts).
  */
 public class StatisticsFragment extends Fragment {
     private static final int DOT_PADDING_DP = 10;
@@ -53,29 +55,35 @@ public class StatisticsFragment extends Fragment {
                 .setText(
                         getString(
                                 R.string.stats_week_label,
-                                RuPlurals.word(requireContext(), R.array.talks_word, stats.interactionsLastWeek)));
+                                RuPlurals.word(
+                                        requireContext(),
+                                        R.array.talks_word,
+                                        stats.interactionsLastWeek)));
         ((TextView) view.findViewById(R.id.stats_month_count))
                 .setText(String.valueOf(stats.interactionsLastMonth));
         ((TextView) view.findViewById(R.id.stats_month_caption))
                 .setText(
                         getString(
                                 R.string.stats_month_label,
-                                RuPlurals.word(requireContext(), R.array.talks_word, stats.interactionsLastMonth)));
+                                RuPlurals.word(
+                                        requireContext(),
+                                        R.array.talks_word,
+                                        stats.interactionsLastMonth)));
         ((WeeklyBarsView) view.findViewById(R.id.stats_weekly)).setWeekly(stats.weekly);
         renderChannels(view.findViewById(R.id.stats_channels), stats);
 
-        LinearLayout cooling = view.findViewById(R.id.stats_cooling);
-        cooling.removeAllViews();
-        if (stats.coolingSoon.isEmpty())
-            cooling.addView(caption(getString(R.string.stats_nobody_cooling)));
-        for (Statistics.ContactDays item : stats.coolingSoon) {
-            cooling.addView(
+        LinearLayout niceToTalk = view.findViewById(R.id.stats_cooling);
+        niceToTalk.removeAllViews();
+        if (stats.niceToTalk.isEmpty())
+            niceToTalk.addView(caption(getString(R.string.stats_nobody_cooling)));
+        for (Statistics.ContactDays item : stats.niceToTalk) {
+            niceToTalk.addView(
                     openOnTap(
                             line(
                                     row(
                                             item.name,
-                                            StatusCopy.capitalizeFirst(RuPlurals.format(requireContext(), R.array.days_in, item.days)),
-                                            R.color.neon_pink)),
+                                            ContactTexts.daysAgo(requireContext(), item.days),
+                                            R.color.brand_violet_text)),
                             item));
         }
 
@@ -89,7 +97,10 @@ public class StatisticsFragment extends Fragment {
                             line(
                                     row(
                                             item.name,
-                                            RuPlurals.format(requireContext(), R.array.stats_missing_short, item.days),
+                                            RuPlurals.format(
+                                                    requireContext(),
+                                                    R.array.stats_missing_short,
+                                                    item.days),
                                             R.color.cold_blue)),
                             item));
         }
@@ -107,7 +118,7 @@ public class StatisticsFragment extends Fragment {
                                 ? getString(R.string.stats_empty)
                                 : getString(
                                         R.string.stats_in_touch_caption,
-                                        stats.total - stats.byStatus.get(ConnectionStatus.COLD),
+                                        stats.inTouch,
                                         stats.total));
         ((StatusBarView) view.findViewById(R.id.stats_status_bar)).setCounts(stats.byStatus);
         LinearLayout legend = view.findViewById(R.id.stats_status_legend);
@@ -166,7 +177,6 @@ public class StatisticsFragment extends Fragment {
                                     getString(R.string.stats_legend_row, counts[i], shares[i]),
                                     R.color.primary_text)));
         }
-        container.addView(caption(getString(R.string.stats_channels_caption)));
         if (stats.noChannelLastMonth > 0) {
             container.addView(
                     caption(getString(R.string.stats_channel_none_hint, stats.noChannelLastMonth)));
@@ -227,7 +237,6 @@ public class StatisticsFragment extends Fragment {
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
-
 
     private static int channelLabel(ChannelType channel) {
         switch (channel) {

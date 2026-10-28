@@ -18,7 +18,8 @@ import java.util.UUID;
 public final class Statistics {
 
     /**
-     * A contact with a number of days: overdue days for "missing", days left for "cooling soon".
+     * A contact with a number of days: overdue days for "missing", days since the last talk for
+     * "nice to talk". Only the past: the statistics never forecast (redesign W).
      */
     public static final class ContactDays {
         public final UUID id;
@@ -35,14 +36,16 @@ public final class Statistics {
     public static final int LIST_LIMIT = 5;
     public static final int WEEKS = 8;
 
-
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final long WEEK_MS = 7 * DAY_MS;
 
     public final int total;
     public final StatusCounts byStatus;
 
-    /** Share of contacts that are not COLD, 0..100; 0 when there are no contacts. */
+    /** Contacts "на связи": closed rings, HOT and WARM. */
+    public final int inTouch;
+
+    /** {@link #inTouch} of all contacts, 0..100; 0 when there are no contacts. */
     public final int inTouchPercent;
 
     public final int interactionsLastWeek;
@@ -57,22 +60,25 @@ public final class Statistics {
     /** Interactions of the last 30 days without a channel (contact created, logged by hand). */
     public final int noChannelLastMonth;
 
-    public final List<ContactDays> coolingSoon;
+    /**
+     * "Неплохо было бы пообщаться": CHILLY contacts (time to talk, limit not over yet), closest to
+     * the limit first; days = days since the last talk.
+     */
+    public final List<ContactDays> niceToTalk;
+
     public final List<ContactDays> missingLongest;
 
     private Statistics(Builder b) {
         total = b.total;
         byStatus = b.byStatus;
-        inTouchPercent =
-                b.total == 0
-                        ? 0
-                        : (b.total - b.byStatus.get(ConnectionStatus.COLD)) * 100 / b.total;
+        inTouch = b.byStatus.get(ConnectionStatus.HOT) + b.byStatus.get(ConnectionStatus.WARM);
+        inTouchPercent = b.total == 0 ? 0 : inTouch * 100 / b.total;
         interactionsLastWeek = b.week;
         interactionsLastMonth = b.month;
         weekly = Collections.unmodifiableList(b.weekly);
         byChannelLastMonth = Collections.unmodifiableMap(b.byChannel);
         noChannelLastMonth = b.noChannel;
-        coolingSoon = Collections.unmodifiableList(b.coolingSoon);
+        niceToTalk = Collections.unmodifiableList(b.niceToTalk);
         missingLongest = Collections.unmodifiableList(b.missing);
     }
 
@@ -87,23 +93,29 @@ public final class Statistics {
     }
 
     private static void collectContacts(Builder b, List<Contact> contacts, long now) {
+        List<Contact> chilly = new ArrayList<>();
         for (Contact contact : contacts) {
             long left = contact.getThresholdDays() * DAY_MS - (now - contact.getLastInteraction());
             if (left <= 0) {
                 b.missing.add(new ContactDays(contact.getId(), contact.getName(), -left / DAY_MS));
-            } else {
-                long toChange = untilStatusChange(contact, left);
-                if (toChange <= COOLING_HORIZON_DAYS * DAY_MS) {
-                    b.coolingSoon.add(
-                            new ContactDays(
-                                    contact.getId(), contact.getName(), (toChange + DAY_MS - 1) / DAY_MS));
-                }
+            } else if (contact.getConnectionStatus(now) == ConnectionStatus.CHILLY) {
+                chilly.add(contact);
             }
         }
         b.missing.sort(Comparator.comparingLong((ContactDays c) -> c.days).reversed());
-        b.coolingSoon.sort(Comparator.comparingLong(c -> c.days));
         b.missing = top(b.missing);
-        b.coolingSoon = top(b.coolingSoon);
+        chilly.sort(Comparator.comparingDouble((Contact c) -> -silence(c, now)));
+        for (Contact contact : chilly) {
+            long since = Math.max(0, (now - contact.getLastInteraction()) / DAY_MS);
+            b.niceToTalk.add(new ContactDays(contact.getId(), contact.getName(), since));
+        }
+        b.niceToTalk = top(b.niceToTalk);
+    }
+
+    /** Days without a talk divided by the limit: closer to 1 means closer to overdue. */
+    private static double silence(Contact contact, long now) {
+        return (now - contact.getLastInteraction())
+                / (double) (contact.getThresholdDays() * DAY_MS);
     }
 
     private static void collectInteractions(Builder b, List<Interaction> interactions, long now) {
@@ -151,20 +163,6 @@ public final class Statistics {
         return result;
     }
 
-    /** "Скоро остынут": the status changes within this many days. */
-    public static final int COOLING_HORIZON_DAYS = 3;
-
-    /**
-     * Milliseconds until the contact's status gets colder: HOT ends at 80% of the limit left, WARM
-     * at 40%, CHILLY at 0 (the same bounds as {@code Contact.getConnectionStatus}).
-     */
-    static long untilStatusChange(Contact contact, long left) {
-        long limit = contact.getThresholdDays() * DAY_MS;
-        if (left * 100 >= 80 * limit) return left - limit * 80 / 100;
-        if (left * 100 >= 40 * limit) return left - limit * 40 / 100;
-        return left;
-    }
-
     private static List<ContactDays> top(List<ContactDays> sorted) {
         return new ArrayList<>(sorted.subList(0, Math.min(LIST_LIMIT, sorted.size())));
     }
@@ -177,7 +175,7 @@ public final class Statistics {
         int noChannel;
         final List<Integer> weekly = new ArrayList<>(Collections.nCopies(WEEKS, 0));
         final Map<ChannelType, Integer> byChannel = new EnumMap<>(ChannelType.class);
-        List<ContactDays> coolingSoon = new ArrayList<>();
+        List<ContactDays> niceToTalk = new ArrayList<>();
         List<ContactDays> missing = new ArrayList<>();
     }
 }
