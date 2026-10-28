@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gear on the Settings page (redesign W): the outline of ic_settings stroked with the scale
+     gradient hot_orange → neon_pink → brand_violet → cold_blue, left to right. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M15,12A3,3 0,1 1,9 12A3,3 0,1 1,15 12Z"
+        android:strokeWidth="1.7">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="22"
+                android:endY="12"
+                android:startX="2"
+                android:startY="12"
+                android:type="linear">
+                <item android:color="@color/hot_orange" android:offset="0" />
+                <item android:color="@color/neon_pink" android:offset="0.33" />
+                <item android:color="@color/brand_violet" android:offset="0.66" />
+                <item android:color="@color/cold_blue" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,2v3M12,19v3M4.9,4.9l2.1,2.1M17,17l2.1,2.1M2,12h3M19,12h3M4.9,19.1L7,17M17,7l2.1,-2.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.7">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="22"
+                android:endY="12"
+                android:startX="2"
+                android:startY="12"
+                android:type="linear">
+                <item android:color="@color/hot_orange" android:offset="0" />
+                <item android:color="@color/neon_pink" android:offset="0.33" />
+                <item android:color="@color/brand_violet" android:offset="0.66" />
+                <item android:color="@color/cold_blue" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

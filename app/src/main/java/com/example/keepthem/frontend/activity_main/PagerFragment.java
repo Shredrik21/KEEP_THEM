@@ -153,21 +153,29 @@ public class PagerFragment extends Fragment {
                 });
     }
 
-    /** Settings has no tab: then no tab is selected and the gear turns white over the indicator. */
+    /**
+     * Settings has no tab: then no tab is selected and the gear is stroked with the scale gradient
+     * ({@code ic_settings_gradient}); elsewhere it is the plain outline in secondary_text.
+     */
     private void selectTab(int page) {
         for (int i = 0; i < TAB_COUNT; i++) {
             if (tabs[i] != null) tabs[i].setSelected(i == page);
         }
         if (gear == null) return;
-        gear.setSelected(page == PAGE_SETTINGS);
-        int tint = page == PAGE_SETTINGS ? R.color.primary_text : R.color.secondary_text;
+        boolean settings = page == PAGE_SETTINGS;
+        if (gear.isSelected() == settings && gear.getDrawable() != null) return;
+        gear.setSelected(settings);
+        gear.setImageResource(settings ? R.drawable.ic_settings_gradient : R.drawable.ic_settings);
         gear.setImageTintList(
-                ColorStateList.valueOf(ContextCompat.getColor(requireContext(), tint)));
+                settings
+                        ? null
+                        : ColorStateList.valueOf(
+                                ContextCompat.getColor(requireContext(), R.color.secondary_text)));
     }
 
     /**
-     * Indicator between {@code page} and the next one round the circle: as wide as a tab's text, or
-     * as the gear icon on Settings.
+     * Indicator between {@code page} and the next one round the circle: as wide as a tab's text; it
+     * slides toward the gear while fading out, since Settings is marked by the gradient gear.
      */
     private void moveIndicator(int page, float offset) {
         if (indicator == null || tabs[0] == null || gear == null) return;
@@ -183,6 +191,11 @@ public class PagerFragment extends Fragment {
             indicator.setLayoutParams(params);
         }
         indicator.setTranslationX(fromLeft + (toLeft - fromLeft) * offset);
+        // Settings has no line: it fades out on the way to the gear and back in on the way out.
+        float alpha = 1f;
+        if (page == PAGE_STATISTICS) alpha = 1f - offset;
+        if (page == PAGE_SETTINGS) alpha = offset;
+        indicator.setAlpha(alpha);
     }
 
     /** Left edge of a page's mark, in the coordinates of the tab texts (the indicator's start). */
