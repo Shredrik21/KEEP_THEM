@@ -17,7 +17,7 @@
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingBottom="112dp">
+        android:paddingBottom="128dp">
 
         <LinearLayout
             android:id="@+id/detail_content"
@@ -210,14 +210,25 @@
         </LinearLayout>
     </ScrollView>
 
+    <!-- Pinned bottom: a 24dp fade into the screen colour above the button, then the button on the
+         screen colour (Designer 2026-10-28). The scroll content ends 24dp above the fade. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:background="@drawable/w_bottom_fade" />
+
     <FrameLayout
         android:id="@+id/detail_bottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@drawable/w_bottom_fade"
+        android:background="@color/background"
         android:paddingHorizontal="20dp"
-        android:paddingTop="28dp"
         android:paddingBottom="24dp">
 
         <LinearLayout
@@ -275,4 +286,5 @@
                 android:textSize="14sp" />
         </LinearLayout>
     </FrameLayout>
+    </LinearLayout>
 </FrameLayout>
