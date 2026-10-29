@@ -24,6 +24,7 @@ import android.content.Context;
 
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.keepthem.backend.HomeQuotaPrefs;
 import com.example.keepthem.backend.KEEP_THEM_APP;
 import com.example.keepthem.backend.channel.ContactChannelRepository;
 import com.example.keepthem.backend.database.KEEP_THEM_DATABASE;
@@ -32,6 +33,7 @@ import com.example.keepthem.backend.note.NoteRepository;
 import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.backend.repository.WriteRunner;
 import com.example.keepthem.usecase.contact.CreateContactUseCase;
+import com.example.keepthem.usecase.home.DailyQuotaUseCase;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -66,7 +68,11 @@ public final class AppContainer {
                 new ContactChannelRepository(database.contactChannelDao(), writer);
         viewModelFactory =
                 new ViewModelFactory(
-                        contactRepository, interactionRepository, contactChannelRepository, clock);
+                        contactRepository,
+                        interactionRepository,
+                        contactChannelRepository,
+                        new DailyQuotaUseCase(HomeQuotaPrefs.of(appContext)),
+                        clock);
     }
 
     /** The container of the running app; {@code context} is any context of this app. */

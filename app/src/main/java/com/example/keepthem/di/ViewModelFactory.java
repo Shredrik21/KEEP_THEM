@@ -11,6 +11,7 @@ import com.example.keepthem.frontend.activity_contacts.ContactsViewModel;
 import com.example.keepthem.frontend.activity_main.MainViewModel;
 import com.example.keepthem.frontend.activity_statistics.Statistics;
 import com.example.keepthem.frontend.activity_statistics.StatisticsViewModel;
+import com.example.keepthem.usecase.home.DailyQuotaUseCase;
 
 import java.util.function.LongSupplier;
 
@@ -19,16 +20,19 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
     private final ContactRepository contactRepository;
     private final InteractionRepository interactionRepository;
     private final ContactChannelRepository channelRepository;
+    private final DailyQuotaUseCase dailyQuota;
     private final LongSupplier clock;
 
     ViewModelFactory(
             ContactRepository contactRepository,
             InteractionRepository interactionRepository,
             ContactChannelRepository channelRepository,
+            DailyQuotaUseCase dailyQuota,
             LongSupplier clock) {
         this.contactRepository = contactRepository;
         this.interactionRepository = interactionRepository;
         this.channelRepository = channelRepository;
+        this.dailyQuota = dailyQuota;
         this.clock = clock;
     }
 
@@ -42,6 +46,7 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
                             contactRepository.observeAll(),
                             interactionRepository.observeSince(0),
                             channelRepository.observeAll(),
+                            dailyQuota,
                             clock);
         }
         if (modelClass.isAssignableFrom(ContactsViewModel.class)) {
