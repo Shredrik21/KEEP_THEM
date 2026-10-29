@@ -3,7 +3,7 @@
 Android app (Java 21, Views, Room): contacts with a day limit and a connection status HOT/WARM/CHILLY/COLD. Goal: MVP through phases 0–10.
 
 ## Rules
-- **Claude never commits or pushes.** Only the developer does.
+- *Claude commits only to separate branches: each thread works in its own git worktree on its own branch off master, never commits directly to master. Claude pushes a branch only when the developer asks for it; merging into master is the developer’s call..
 - Talk to the developer in Russian. Commit messages are in Russian.
 - Document language: files read mostly by agents are in English (`CLAUDE.md`, `MODULES.md`, `modules/`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `LIBRARIES.md`, `DECISIONS.md`, `DESIGN_SKILLS.md`, `phases/phase-N.md`, `templates/`). Files the developer reads stay in Russian: `STATUS.md`, `CHANGELOG.md`, `VISION.md`, `docs/README.md`, `docs/design/`. A new document follows the same split.
 - Module descriptions live only in `docs/modules/<module>.md`. Do not create nested `CLAUDE.md` files in packages (ADR-8).

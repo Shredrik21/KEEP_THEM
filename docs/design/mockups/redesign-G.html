@@ -1,0 +1,808 @@
+<title>Редизайн G</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Contrail+One&family=Unbounded:wght@400;500&family=Roboto:wght@400;500;700&family=Onest:wght@400;500;600&display=swap">
+<style>
+/* Layout: a design-review bench. Each screen is one row: findings on the left, phone mockups in the middle, build notes on the right. Single dark look on purpose: the app is dark-only. */
+:root{
+  color-scheme: dark;
+  /* page */
+  --bg:#06080B; --panel:#0E1218; --line:#1C232E; --ink:#E6ECF2; --muted:#8C97A4;
+  /* app tokens (docs/design/tokens.md) */
+  --app-bg:#090C10; --surf:#151A22; --surf2:#1C222C; --t1:#FFFFFF; --t2:#9AA5B1; --t3:#6B7684;
+  --cyan:#00E5FF; --hot:#FF8A00; --warm:#FF4FD8; --chilly:#7B61FF; --cold:#4FACFE;
+  --warn:#FFC94D; --danger:#FF5C6C; --track:#252C38;
+  --f-display:"Unbounded","Roboto",system-ui,sans-serif; --f-brand:"Contrail One","Roboto",system-ui,sans-serif;
+  --f-app:"Roboto",system-ui,sans-serif;
+  --f-doc:"Onest","Roboto",system-ui,sans-serif;
+}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-doc);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{text-wrap:balance;margin:0;font-weight:600}
+h1{font:400 clamp(34px,6vw,56px)/1 var(--f-display);letter-spacing:.01em}
+h1 .g{background:linear-gradient(90deg,var(--hot),var(--warm),var(--chilly),var(--cold));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:400 28px/1.15 var(--f-display)}
+h3{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+p{margin:0;max-width:68ch}
+.lede{color:var(--muted);font-size:17px}
+.meta{font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+a{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* principles */
+.thesis{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.thesis div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.thesis b{font-weight:600}
+.thesis span{color:var(--muted);font-size:14px}
+
+/* screen rows */
+.screen{display:flex;flex-direction:column;gap:20px;border-top:1px solid var(--line);padding-top:28px}
+.screen-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.screen-head .tag{font-size:13px;color:var(--muted)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:1100px){.bench{grid-template-columns:1fr}}
+.notes{display:flex;flex-direction:column;gap:14px;min-width:0}
+.notes ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.notes li{font-size:14px;line-height:1.5;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.notes li.plain{display:block;padding-left:14px;border-left:2px solid var(--line)}
+.sev{font:600 11px/1 var(--f-doc);padding:4px 6px;border-radius:6px;margin-top:2px}
+.p0{background:rgba(255,92,108,.15);color:var(--danger)}
+.p1{background:rgba(255,201,77,.13);color:var(--warn)}
+.p2{background:rgba(140,151,164,.15);color:var(--muted)}
+code{font:13px/1.4 ui-monospace,Consolas,monospace;background:#151b24;padding:1px 5px;border-radius:5px;color:#cfe3ff}
+.phones{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.cap{font-size:13px;color:var(--muted);text-align:center;margin-top:10px;max-width:340px}
+
+/* ===== phone mockup ===== */
+.phone{width:340px;max-width:100%;height:736px;border-radius:34px;background:var(--app-bg);border:1px solid #232B37;
+  box-shadow:0 0 0 6px #0B0E13,0 30px 60px -30px #000;position:relative;overflow:hidden;font-family:var(--f-app);color:var(--t1);
+  display:flex;flex-direction:column}
+.sb{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;color:var(--t1)}
+.sb i{font-style:normal;letter-spacing:2px;font-size:10px;color:var(--t2)}
+.scr{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:0;position:relative}
+.pad{padding:0 18px}
+.ico{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.s{width:18px;height:18px}
+
+/* app bar */
+.appbar{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 10px 0 18px}
+.wordmark{font:400 22px/1 var(--f-brand);background:linear-gradient(90deg,var(--hot),var(--warm),var(--chilly),var(--cold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--t2)}
+.title{font:400 23px/1.2 var(--f-display);color:var(--t1)}
+.over{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);font-weight:500}
+.t2{color:var(--t2)} .t3{color:var(--t3)}
+
+/* avatar with remaining-share arc */
+.av{--c:var(--cold);--p:0;--s:44px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--c) calc(var(--p)*1%),var(--track) 0)}
+.av>span{width:calc(var(--s) - 6px);height:calc(var(--s) - 6px);border-radius:50%;background:var(--surf2);display:grid;place-items:center;
+  font:500 calc(var(--s)*.38)/1 var(--f-app);color:var(--t1)}
+.av.over0{background:none;border:2px dashed var(--c)}
+.av.over0>span{width:calc(var(--s) - 8px);height:calc(var(--s) - 8px)}
+.hot{--c:var(--hot)} .warm{--c:var(--warm)} .chilly{--c:var(--chilly)} .cold{--c:var(--cold)}
+
+/* spectrum (status distribution) */
+.spec{display:flex;gap:3px;height:10px;border-radius:6px;overflow:hidden}
+.spec b{display:block;height:100%}
+.spec-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--t2)}
+
+/* rows */
+.row{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 6px 8px 18px}
+.row .who{flex:1;min-width:0}
+.row .nm{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:13px;color:var(--t2);margin-top:2px}
+.check{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--cyan);flex:none}
+.check .ring{width:34px;height:34px;border-radius:50%;border:1.5px solid #2C3644;display:grid;place-items:center}
+.divider{height:1px;background:#161C25;margin-left:76px}
+
+/* focus card */
+.focus{background:var(--surf);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:16px;margin:0 12px}
+.focus .who{display:flex;gap:14px;align-items:center}
+.focus .nm{font-size:20px;font-weight:500}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{height:48px;border-radius:14px;background:var(--surf2);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;color:var(--t1)}
+.btn.primary{background:var(--cyan);color:#041014}
+.btn.ghost{background:none;border:1px solid #2A3341}
+.btn.full{grid-column:1/-1}
+.link{color:var(--cyan);font-size:14px;font-weight:500}
+
+/* bottom nav */
+.nav{height:72px;flex:none;border-top:1px solid #141A22;display:grid;grid-template-columns:repeat(3,1fr);background:var(--app-bg);padding-bottom:6px}
+.nav div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--t2)}
+.nav .pill{width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
+.nav .on{color:var(--t1);font-weight:500}
+.nav .on .pill{background:rgba(0,229,255,.14);color:var(--cyan)}
+.gesture{height:18px;flex:none;display:grid;place-items:center;background:var(--app-bg)}
+.gesture::after{content:"";width:110px;height:4px;border-radius:2px;background:#3A4250}
+
+/* snackbar */
+.snack{position:absolute;left:12px;right:12px;bottom:12px;background:#E9EEF3;color:#0B0F14;border-radius:12px;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px;font-size:14px}
+.snack b{color:#006874;font-weight:500;padding:12px 10px}
+
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:13px}
+.tbl{overflow-x:auto}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.4.2 4 1.7 4.5 4.3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-meet" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<main class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div class="meta"><span>KEEP THEM! · Android · Views/XML</span><span>2026-10-26</span><span>База: скриншоты итерации E</span></div>
+  <h1><span class="g">Редизайн G</span></h1>
+  <p class="lede">Независимый пересмотр всех экранов. Это HTML-шаблоны, а не правки кода: рядом с каждым макетом записано, что поменять в разметке, строках и токенах, когда решишь внедрять.</p>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+  <h3>Design Read: на чём держится вариант G</h3>
+  <p>Приложение про одно действие: вспомнить человека и связаться с ним. Сейчас экраны говорят об этом цифрами и цветными точками, а людей показывают одинаковыми строками «20 дней без связи». Вариант G переворачивает акцент: сначала человек и действие, цифры уходят на второй план.</p>
+  <div class="thesis">
+    <div><b>Один человек в фокусе</b><span>«Сегодня» начинается с одной большой карточки и прямых кнопок связи. Остальные ниже, компактно.</span></div>
+    <div><b>Тепло видно формой, не только цветом</b><span>Кольцо аватара убывает вместе с оставшимся сроком. Пустое пунктирное кольцо значит «срок прошёл». Цвет дублирует смысл, а не несёт его в одиночку.</span></div>
+    <div><b>Слов статуса нет</b><span>Вместо меток статуса человеческие факты: «20 дней без связи», «обычно раз в 5 дней», «напишешь через 2 дня».</span></div>
+    <div><b>Навигация под пальцем</b><span>Три пункта внизу: Сегодня, Люди, Итоги. Настройки уходят в шестерёнку. Свайп между страницами остаётся.</span></div>
+    <div><b>Тише фон, ярче действие</b><span>Градиент бренда только в логотипе. Единственная залитая кнопка на экране голубая, и это всегда «связаться» или «пообщались».</span></div>
+  </div>
+</section>
+
+<section class="screen" id="today">
+  <div class="screen-head"><h2>1. Сегодня</h2><span class="tag">fragment_home.xml · HomeFragment · PagerFragment</span></div>
+  <div class="bench">
+    <div class="notes">
+      <h3>Что не так сейчас (iter-E/01)</h3>
+      <ul>
+        <li><span class="sev p1">P1</span><span>Счётчики 9 · 3 · 0 · 27 это только цветные точки без подписи. Кто не выучил шкалу, их не прочтёт, а TalkBack читает «9».</span></li>
+        <li><span class="sev p1">P1</span><span>Плашка «Пора написать · 27» с градиентной обводкой выглядит как кнопка, но это число. И та же фраза подписывает фиолетовый статус, у которого рядом 0. Две разные «пора написать» на одном экране.</span></li>
+        <li><span class="sev p1">P1</span><span>Логотип 64sp, плашка и девиз съедают около 45% высоты. Сами люди начинаются ниже середины экрана.</span></li>
+        <li><span class="sev p1">P1</span><span>Кнопка ✓ это пустой круг без подписи. Главное действие приложения распознаётся только по contentDescription. Иконка звонка есть у одной строки из трёх, сетка прыгает.</span></li>
+        <li><span class="sev p1">P1</span><span>Четыре вкладки сверху: «Настройки» упирается в край 360dp, все пункты далеко от большого пальца.</span></li>
+        <li><span class="sev p2">P2</span><span>Все три строки одинаковые, «20 дней без связи». Непонятно, почему именно эти люди и насколько это много для каждого.</span></li>
+      </ul>
+    </div>
+
+    <div class="phones">
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:42</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar"><span class="wordmark">KEEP THEM!</span><span class="iconbtn"><svg class="ico"><use href="#i-gear"/></svg></span></div>
+            <div class="pad" style="display:flex;flex-direction:column;gap:4px;margin-top:6px">
+              <span class="t2" style="font-size:14px">Добрый вечер</span>
+              <span class="title">3 человека ждут весточки</span>
+            </div>
+            <div class="pad" style="display:flex;flex-direction:column;gap:8px;margin:18px 0 20px">
+              <div class="spec" role="img" aria-label="14 человек: 6 общались недавно, у 3 до срока далеко, у 2 срок скоро, у 3 срок прошёл">
+                <b style="flex:6;background:var(--hot)"></b><b style="flex:3;background:var(--warm)"></b><b style="flex:2;background:var(--chilly)"></b><b style="flex:3;background:var(--cold)"></b>
+              </div>
+              <div class="spec-ends"><span>Недавно общались</span><span>14 человек</span><span>Давно</span></div>
+            </div>
+            <div class="focus">
+              <div class="over">Сначала</div>
+              <div class="who">
+                <div class="av cold over0" style="--s:56px"><span>М</span></div>
+                <div style="min-width:0">
+                  <div class="nm">Мама</div>
+                  <div class="t2" style="font-size:14px;margin-top:2px">20 дней без связи · раз в 7 дней</div>
+                </div>
+              </div>
+              <div class="btns">
+                <div class="btn ghost"><svg class="ico s"><use href="#i-phone"/></svg>Позвонить</div>
+                <div class="btn ghost"><svg class="ico s"><use href="#i-send"/></svg>Telegram</div>
+                <div class="btn primary full"><svg class="ico s"><use href="#i-check"/></svg>Пообщались</div>
+              </div>
+            </div>
+            <div class="pad over" style="margin:22px 0 4px">Дальше</div>
+            <div class="row"><div class="av cold over0"><span>А</span></div><div class="who"><div class="nm">Андрей Ковалёв</div><div class="sub">12 дней без связи</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="divider"></div>
+            <div class="row"><div class="av cold over0"><span>Б</span></div><div class="who"><div class="nm">Бабушка</div><div class="sub">9 дней без связи</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="pad" style="margin-top:6px"><span class="link">Все люди ›</span></div>
+          </div>
+          <nav class="nav"><div class="on"><span class="pill"><svg class="ico"><use href="#i-sun"/></svg></span>Сегодня</div><div><span class="pill"><svg class="ico"><use href="#i-people"/></svg></span>Люди</div><div><span class="pill"><svg class="ico"><use href="#i-chart"/></svg></span>Итоги</div></nav>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Основное состояние. Кольцо пустое и пунктирное: срок прошёл. Голубая заливка только у «Пообщались».</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:43</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar"><span class="wordmark">KEEP THEM!</span><span class="iconbtn"><svg class="ico"><use href="#i-gear"/></svg></span></div>
+            <div class="pad" style="display:flex;flex-direction:column;gap:4px;margin-top:6px">
+              <span class="t2" style="font-size:14px">Добрый вечер</span>
+              <span class="title">2 человека ждут весточки</span>
+            </div>
+            <div class="pad" style="display:flex;flex-direction:column;gap:8px;margin:18px 0 20px">
+              <div class="spec"><b style="flex:7;background:var(--hot)"></b><b style="flex:3;background:var(--warm)"></b><b style="flex:2;background:var(--chilly)"></b><b style="flex:2;background:var(--cold)"></b></div>
+              <div class="spec-ends"><span>Недавно общались</span><span>14 человек</span><span>Давно</span></div>
+            </div>
+            <div class="focus">
+              <div class="over">Сначала</div>
+              <div class="who">
+                <div class="av cold over0" style="--s:56px"><span>А</span></div>
+                <div style="min-width:0"><div class="nm">Андрей Ковалёв</div><div class="t2" style="font-size:14px;margin-top:2px">12 дней без связи · раз в 10 дней</div></div>
+              </div>
+              <div class="btns">
+                <div class="btn ghost"><svg class="ico s"><use href="#i-phone"/></svg>Позвонить</div>
+                <div class="btn ghost"><svg class="ico s"><use href="#i-meet"/></svg>Встреча</div>
+                <div class="btn primary full"><svg class="ico s"><use href="#i-check"/></svg>Пообщались</div>
+              </div>
+            </div>
+            <div class="pad over" style="margin:22px 0 4px">Дальше</div>
+            <div class="row"><div class="av cold over0"><span>Б</span></div><div class="who"><div class="nm">Бабушка</div><div class="sub">9 дней без связи</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="snack">Отмечено: Мама<b>Отменить</b></div>
+          </div>
+          <nav class="nav"><div class="on"><span class="pill"><svg class="ico"><use href="#i-sun"/></svg></span>Сегодня</div><div><span class="pill"><svg class="ico"><use href="#i-people"/></svg></span>Люди</div><div><span class="pill"><svg class="ico"><use href="#i-chart"/></svg></span>Итоги</div></nav>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Сразу после «Пообщались»: карточка уезжает вверх, следующий человек поднимается в фокус, внизу «Отменить» на 5 секунд.</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>08:10</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar"><span class="wordmark">KEEP THEM!</span><span class="iconbtn"><svg class="ico"><use href="#i-gear"/></svg></span></div>
+            <div class="pad" style="display:flex;flex-direction:column;gap:4px;margin-top:6px">
+              <span class="t2" style="font-size:14px">Доброе утро</span>
+              <span class="title">Со всеми на связи</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 32px;text-align:center">
+              <div class="av hot" style="--s:120px;--p:100"><span style="font-size:15px;color:var(--t2);font-weight:400">14 из 14</span></div>
+              <p class="t2" style="font-size:15px">Сегодня писать некому. Ближайший срок: Лена, через 2 дня.</p>
+              <div class="btn ghost" style="padding:0 20px"><svg class="ico s"><use href="#i-plus"/></svg>Добавить человека</div>
+            </div>
+          </div>
+          <nav class="nav"><div class="on"><span class="pill"><svg class="ico"><use href="#i-sun"/></svg></span>Сегодня</div><div><span class="pill"><svg class="ico"><use href="#i-people"/></svg></span>Люди</div><div><span class="pill"><svg class="ico"><use href="#i-chart"/></svg></span>Итоги</div></nav>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Пустая очередь: не пустота, а итог дня и ближайший срок, чтобы было понятно, когда вернуться.</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <h3>Что сделать в коде</h3>
+      <ul>
+        <li class="plain"><b>Навигация.</b> <code>TabLayout</code> сверху заменить на <code>BottomNavigationView</code> (3 пункта, иконка + подпись, индикатор-пилюля 56×30dp, <code>brand_blue</code> 14%). <code>ViewPager2</code> и свайп остаются, «Настройки» открываются шестерёнкой из шапки «Сегодня» и «Итогов».</li>
+        <li class="plain"><b>Шапка.</b> Логотип 20sp Contrail One слева в строке 52dp, девиз «Ближе к тем, кто важен» убрать с главной (остаётся на сплэше и в «О приложении»). Приветствие 14sp <code>secondary_text</code>, заголовок 23sp Unbounded.</li>
+        <li class="plain"><b>Заголовок-итог</b> вместо плашки: <code>&lt;plurals name="today_waiting"&gt;</code> «%d человек ждёт весточки / %d человека ждут / %d человек ждут». При нуле «Со всеми на связи».</li>
+        <li class="plain"><b>Полоса распределения</b> вместо четырёх точек: один View высотой 10dp, сегменты пропорциональны счётчикам в порядке шкалы, нулевые не рисуются. Подписи по краям «Недавно общались» и «Давно», в центре общее число. Нажатие открывает «Люди». <code>contentDescription</code> перечисляет все четыре числа словами.</li>
+        <li class="plain"><b>Карточка фокуса</b>: первый в очереди. Кнопки способов связи берутся из его каналов (до двух, остальное в карточке человека), если каналов нет, ряд не показывается. «Пообщались» на всю ширину, 48dp, залитая <code>brand_blue</code>, текст #041014.</li>
+        <li class="plain"><b>Строки «Дальше»</b>: максимум 2, затем ссылка «Все люди». ✓ остаётся иконкой, но зона 48dp и <code>contentDescription</code> «Отметить: общались с %1$s». Свайп вправо по строке тоже отмечает.</li>
+        <li class="plain"><b>Движение</b>: после отметки карточка уходит вверх с затуханием 200 мс, следующая поднимается 250 мс <code>FastOutSlowIn</code>. С выключенными анимациями просто перерисовать.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="people">
+  <div class="screen-head"><h2>2. Люди</h2><span class="tag">fragment_contacts.xml · contact_item.xml · contacts_section_header.xml</span></div>
+  <div class="bench">
+    <div class="notes">
+      <h3>Что не так сейчас (iter-E/02)</h3>
+      <ul>
+        <li><span class="sev p1">P1</span><span>Фильтры «● 9», «● 3», «● 0», «● 27» различаются только цветом точки. Чип с нулём занимает место и ничего не фильтрует.</span></li>
+        <li><span class="sev p1">P1</span><span>Кнопка «+» перекрывает ✓ у строки «Ван»: последнюю строку нельзя отметить, пока не прокрутишь, а внизу списка нет запаса.</span></li>
+        <li><span class="sev p1">P1</span><span>Нет поиска. При 40 людях найти одного можно только прокруткой.</span></li>
+        <li><span class="sev p2">P2</span><span>Заголовок секции «Пора написать · 27» повторяет плашку с «Сегодня» и снова спорит с фиолетовой меткой.</span></li>
+        <li><span class="sev p2">P2</span><span>Строки по 88dp при одинаковом содержимом: на экране 7 человек, хотя данных в строке на 64dp.</span></li>
+      </ul>
+      <h3 style="margin-top:8px">Идея</h3>
+      <p style="font-size:14px">Вместо фильтров по цвету список становится расписанием: секции по времени, а не по статусу. «Срок прошёл», «На этой неделе», «Позже». Это факты, которые понятны без легенды, и они же задают порядок.</p>
+    </div>
+
+    <div class="phones">
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:44</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar"><span class="title" style="font-size:22px">Люди</span><span class="iconbtn"><svg class="ico"><use href="#i-search"/></svg></span></div>
+            <div class="pad over" style="margin:10px 0 2px">Срок прошёл · 3</div>
+            <div class="row"><div class="av cold over0"><span>М</span></div><div class="who"><div class="nm">Мама</div><div class="sub">20 дней без связи</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="divider"></div>
+            <div class="row"><div class="av cold over0"><span>А</span></div><div class="who"><div class="nm">Андрей Ковалёв</div><div class="sub">12 дней без связи</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="divider"></div>
+            <div class="row"><div class="av cold over0"><span>Б</span></div><div class="who"><div class="nm">Бабушка</div><div class="sub">9 дней без связи</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="pad over" style="margin:16px 0 2px">На этой неделе · 5</div>
+            <div class="row"><div class="av chilly" style="--p:22"><span>Л</span></div><div class="who"><div class="nm">Лена</div><div class="sub">Написать через 2 дня</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="divider"></div>
+            <div class="row"><div class="av chilly" style="--p:30"><span>Д</span></div><div class="who"><div class="nm">Дима Соколов</div><div class="sub">Написать через 4 дня</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="divider"></div>
+            <div class="row"><div class="av warm" style="--p:55"><span>К</span></div><div class="who"><div class="nm">Костя</div><div class="sub">Написать через 5 дней</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div style="position:absolute;right:16px;bottom:16px;height:52px;border-radius:16px;background:var(--surf2);border:1px solid #2C3644;display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;font-size:14px;font-weight:500;box-shadow:0 8px 20px -8px #000"><svg class="ico s" style="color:var(--cyan)"><use href="#i-plus"/></svg>Добавить</div>
+          </div>
+          <nav class="nav"><div><span class="pill"><svg class="ico"><use href="#i-sun"/></svg></span>Сегодня</div><div class="on"><span class="pill"><svg class="ico"><use href="#i-people"/></svg></span>Люди</div><div><span class="pill"><svg class="ico"><use href="#i-chart"/></svg></span>Итоги</div></nav>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Расписание вместо фильтров. Кольцо показывает, сколько осталось от срока: у Кости больше половины, у Лены пятая часть.</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:45</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div style="display:flex;align-items:center;gap:6px;height:52px;padding:0 10px 0 4px">
+              <span class="iconbtn" style="color:var(--t1)"><svg class="ico"><use href="#i-back"/></svg></span>
+              <div style="flex:1;height:44px;border-radius:22px;background:var(--surf);display:flex;align-items:center;padding:0 16px;font-size:16px">Ан<span class="pulse" style="width:2px;height:20px;background:var(--cyan);margin-left:1px"></span></div>
+            </div>
+            <div class="pad t2" style="font-size:13px;margin:12px 0 4px">Нашлось 3</div>
+            <div class="row"><div class="av cold over0"><span>А</span></div><div class="who"><div class="nm"><u style="text-decoration-color:var(--cyan)">Ан</u>дрей Ковалёв</div><div class="sub">12 дней без связи</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="divider"></div>
+            <div class="row"><div class="av hot" style="--p:90"><span>А</span></div><div class="who"><div class="nm"><u style="text-decoration-color:var(--cyan)">Ан</u>на Петровна, соседка по даче</div><div class="sub">Общались вчера</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div class="divider"></div>
+            <div class="row"><div class="av warm" style="--p:60"><span>Т</span></div><div class="who"><div class="nm">Тётя <u style="text-decoration-color:var(--cyan)">Ан</u>я</div><div class="sub">Написать через 6 дней</div></div><div class="check"><span class="ring"><svg class="ico s"><use href="#i-check"/></svg></span></div></div>
+            <div style="margin-top:auto;background:#1B212A;border-top:1px solid #232B36;height:150px;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:10px 6px">
+              <span style="grid-column:1/-1;font-size:11px;color:var(--t3);text-align:center">клавиатура</span>
+            </div>
+          </div>
+        </div>
+        <p class="cap">Поиск по имени: совпадение подчёркнуто, длинное имя обрезается многоточием в одну строку.</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>12:00</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar"><span class="title" style="font-size:22px">Люди</span><span></span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 28px;text-align:center">
+              <div style="display:flex">
+                <div class="av hot" style="--s:56px;--p:100"><span>?</span></div>
+                <div class="av warm" style="--s:56px;--p:60;margin-left:-12px"><span>?</span></div>
+                <div class="av cold over0" style="--s:56px;margin-left:-12px"><span>?</span></div>
+              </div>
+              <span style="font:400 19px/1.2 var(--f-display)">С кем не хочешь терять связь?</span>
+              <p class="t2" style="font-size:15px">Начни с троих самых близких. Остальных добавишь, когда вспомнишь.</p>
+              <div class="btn primary" style="width:100%">Выбрать из контактов телефона</div>
+              <div class="btn ghost" style="width:100%">Добавить вручную</div>
+            </div>
+          </div>
+          <nav class="nav"><div><span class="pill"><svg class="ico"><use href="#i-sun"/></svg></span>Сегодня</div><div class="on"><span class="pill"><svg class="ico"><use href="#i-people"/></svg></span>Люди</div><div><span class="pill"><svg class="ico"><use href="#i-chart"/></svg></span>Итоги</div></nav>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Первый запуск. Использует уже готовый выбор «Трое главных» вместо строки «Нажми +».</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <h3>Что сделать в коде</h3>
+      <ul>
+        <li class="plain"><b>Секции</b> считаются от <code>Contact.getDaysLeft</code>: &lt; 0 «Срок прошёл», 0–7 «На этой неделе», &gt; 7 «Позже». Пустые секции не показываются. Внутри секции сортировка по <code>daysLeft</code> по возрастанию. Чипы-фильтры удалить.</li>
+        <li class="plain"><b>Строка 64dp</b>: аватар 44dp, имя 16sp Medium в одну строку с многоточием, подстрока 13sp. Разделитель 1dp с отступом под аватар вместо отдельных карточек.</li>
+        <li class="plain"><b>Аватар-кольцо</b>: новый <code>StatusRingView</code> (или <code>Drawable</code>): дуга цвета статуса из <code>ConnectionStatusColorHelper.of</code>, длина = доля оставшегося срока, трек #252C38. Срок прошёл: пунктирная окружность 2dp, dash 4dp, gap 3dp. Это и есть «не только цветом».</li>
+        <li class="plain"><b>Подстрока</b>: срок прошёл «%d день/дня/дней без связи»; срок впереди «Написать через %s»; общались за последние 2 дня «Общались сегодня/вчера».</li>
+        <li class="plain"><b>Добавить</b>: <code>ExtendedFloatingActionButton</code> «Добавить», 52dp, сворачивается в «+» при прокрутке вниз. У <code>RecyclerView</code> <code>paddingBottom</code> 88dp и <code>clipToPadding=false</code>, чтобы последняя ✓ не пряталась.</li>
+        <li class="plain"><b>Поиск</b>: иконка в шапке открывает поле в той же строке, фильтр по подстроке без учёта регистра и «ё/е». Ничего не нашлось: «Никого с таким именем».</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="person">
+  <div class="screen-head"><h2>3. Карточка человека</h2><span class="tag">fragment_contact_detail.xml · ContactDetailFragment · sheet_add_channel.xml</span></div>
+  <div class="bench">
+    <div class="notes">
+      <h3>Что не так сейчас (iter-E/06)</h3>
+      <ul>
+        <li><span class="sev p1">P1</span><span>«Мы пообщались» на середине экрана: после прокрутки к заметкам и истории главное действие уезжает. Обводка оранжево-розовым градиентом читается как статус «тепло», а не как кнопка.</span></li>
+        <li><span class="sev p1">P1</span><span>Поле «Комментарий (необязательно)» стоит перед кнопкой и выглядит обязательным шагом. Каждая отметка начинается с вопроса, писать ли комментарий.</span></li>
+        <li><span class="sev p2">P2</span><span>Одно и то же три раза: кольцо «20 дней», «Общались 20 дней назад», «Давно не общались, самое время». При этом кольцо полное, хотя срок давно прошёл.</span></li>
+        <li><span class="sev p2">P2</span><span>«+ Способ связи» висит отдельной ссылкой под кнопками, а не в списке способов. В истории запись «Отметка» ничего не говорит.</span></li>
+        <li><span class="sev p2">P2</span><span>Карандаш в шапке и «Удалить» в листе: удаление спрятано в форму редактирования рядом с «Сохранить».</span></li>
+      </ul>
+    </div>
+
+    <div class="phones">
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:46</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar" style="padding:0 6px"><span class="iconbtn" style="color:var(--t1)"><svg class="ico"><use href="#i-back"/></svg></span><span class="iconbtn" style="color:var(--t1)"><svg class="ico"><use href="#i-more"/></svg></span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:4px;text-align:center">
+              <div class="av cold over0" style="--s:96px"><span>А</span></div>
+              <span style="font:400 23px/1.15 var(--f-display)">Андрей Ковалёв</span>
+              <span class="t2" style="font-size:15px">12 дней без связи · раз в 10 дней</span>
+            </div>
+            <div class="pad" style="margin-top:18px;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;font-size:12px" class="t2"><span>Последний раз 14 окт</span><span style="color:var(--cold)">Срок прошёл 2 дня назад</span></div>
+              <div style="height:6px;border-radius:3px;background:var(--track);position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:83%;border-radius:3px 0 0 3px;background:var(--cold);opacity:.45"></div><div style="position:absolute;left:83%;right:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--cold) 0 6px,transparent 6px 10px)"></div><div style="position:absolute;left:83%;top:-4px;width:2px;height:14px;background:var(--t1)"></div></div>
+            </div>
+            <div class="pad over" style="margin:22px 0 4px">Способы связи</div>
+            <div class="row" style="min-height:56px"><span class="iconbtn" style="background:var(--surf);color:var(--t1)"><svg class="ico s"><use href="#i-phone"/></svg></span><div class="who"><div class="nm" style="font-size:15px">Позвонить</div><div class="sub">+7 912 345-67-89</div></div><svg class="ico s t3" style="margin-right:14px"><use href="#i-chev"/></svg></div>
+            <div class="row" style="min-height:56px"><span class="iconbtn" style="background:var(--surf);color:var(--t1)"><svg class="ico s"><use href="#i-send"/></svg></span><div class="who"><div class="nm" style="font-size:15px">Telegram</div><div class="sub">@kovalev_a</div></div><svg class="ico s t3" style="margin-right:14px"><use href="#i-chev"/></svg></div>
+            <div class="row" style="min-height:52px"><span class="iconbtn" style="color:var(--cyan)"><svg class="ico s"><use href="#i-plus"/></svg></span><div class="who"><div class="link">Добавить способ связи</div></div></div>
+            <div style="margin-top:auto;padding:12px 16px 14px;border-top:1px solid #141A22;background:var(--app-bg)">
+              <div class="btn primary"><svg class="ico s"><use href="#i-check"/></svg>Пообщались</div>
+            </div>
+          </div>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">«Пообщались» закреплена внизу и не уезжает. Шкала срока: белая метка это граница «раз в 10 дней», пунктир после неё показывает дни сверх срока.</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:46</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar" style="padding:0 6px"><span class="iconbtn" style="color:var(--t1)"><svg class="ico"><use href="#i-back"/></svg></span><span style="font-size:16px;font-weight:500;flex:1;margin-left:4px">Андрей Ковалёв</span><span class="iconbtn" style="color:var(--t1)"><svg class="ico"><use href="#i-more"/></svg></span></div>
+            <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px"><span class="over">Заметки</span><span class="link">Добавить</span></div>
+            <div style="margin:0 12px;background:var(--surf);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:15px;line-height:1.4">Переезжает в Казань в ноябре, спросить, нужна ли помощь с вещами</span>
+              <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cyan)"><svg class="ico s" style="width:15px;height:15px"><use href="#i-bell"/></svg>Напомню 1 ноября</span>
+            </div>
+            <div style="margin:8px 12px 0;background:var(--surf);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.4">День рождения 3 декабря</div>
+            <div class="pad over" style="margin:22px 0 8px">История</div>
+            <div class="pad" style="display:flex;flex-direction:column">
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:10px 0"><span style="width:8px;height:8px;border-radius:50%;background:var(--t2);margin:7px 0 0 4px"></span><div><div style="font-size:15px">Звонок</div><div class="t2" style="font-size:13px">Поздравил с новой работой</div></div><span class="t2" style="font-size:13px">14 окт</span></div>
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:10px 0"><span style="width:8px;height:8px;border-radius:50%;background:var(--t2);margin:7px 0 0 4px"></span><div><div style="font-size:15px">Встреча</div><div class="t2" style="font-size:13px">Кофе на Ленина</div></div><span class="t2" style="font-size:13px">2 окт</span></div>
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:10px 0"><span style="width:8px;height:8px;border-radius:50%;background:var(--t2);margin:7px 0 0 4px"></span><div><div style="font-size:15px">Пообщались</div><div class="t2" style="font-size:13px">Без способа связи</div></div><span class="t2" style="font-size:13px">21 сен</span></div>
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:10px 0"><span style="width:8px;height:8px;border-radius:50%;border:1.5px solid var(--t3);margin:7px 0 0 4px"></span><div><div style="font-size:15px" class="t2">Добавлен в KEEP THEM</div></div><span class="t2" style="font-size:13px">10 сен</span></div>
+            </div>
+            <div style="margin-top:auto;padding:12px 16px 14px;border-top:1px solid #141A22;background:var(--app-bg)">
+              <div class="btn primary"><svg class="ico s"><use href="#i-check"/></svg>Пообщались</div>
+            </div>
+          </div>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Прокручено вниз: имя переехало в шапку, кнопка на месте. Заметка с напоминанием показывает дату, история называет способ связи.</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:47</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar" style="padding:0 6px"><span class="iconbtn" style="color:var(--t1)"><svg class="ico"><use href="#i-back"/></svg></span><span class="iconbtn" style="color:var(--t1)"><svg class="ico"><use href="#i-more"/></svg></span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:4px;text-align:center">
+              <div class="av hot" style="--s:96px;--p:100"><span>А</span></div>
+              <span style="font:400 23px/1.15 var(--f-display)">Андрей Ковалёв</span>
+              <span class="t2" style="font-size:15px">Общались сегодня · раз в 10 дней</span>
+            </div>
+            <div class="pad over" style="margin:26px 0 8px">История</div>
+            <div class="pad">
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:10px 12px;margin:0 -12px;border-radius:14px;background:rgba(0,229,255,.06)"><span style="width:8px;height:8px;border-radius:50%;background:var(--cyan);margin:7px 0 0 4px"></span><div><div style="font-size:15px">Пообщались</div><div class="link" style="font-size:13px;font-weight:400;margin-top:2px">+ Комментарий</div></div><span class="t2" style="font-size:13px">Сейчас</span></div>
+              <div style="display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:10px 0"><span style="width:8px;height:8px;border-radius:50%;background:var(--t2);margin:7px 0 0 4px"></span><div><div style="font-size:15px">Звонок</div><div class="t2" style="font-size:13px">Поздравил с новой работой</div></div><span class="t2" style="font-size:13px">14 окт</span></div>
+            </div>
+            <div class="snack" style="bottom:86px">Отмечено<b>Отменить</b></div>
+            <div style="margin-top:auto;padding:12px 16px 14px;border-top:1px solid #141A22;background:var(--app-bg)">
+              <div class="btn ghost" style="color:var(--t2)"><svg class="ico s"><use href="#i-check"/></svg>Отмечено сегодня</div>
+            </div>
+          </div>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">После отметки: кольцо заполняется до конца за 400 мс, запись появляется сверху истории с «+ Комментарий». Комментарий необязателен и не мешает отметке.</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <h3>Что сделать в коде</h3>
+      <ul>
+        <li class="plain"><b>Нижняя панель</b>: <code>CoordinatorLayout</code>, панель 72dp прибита к низу поверх <code>NestedScrollView</code> (у прокрутки <code>paddingBottom</code> 88dp). Кнопка залитая <code>brand_blue</code>, после отметки становится контурной «Отмечено сегодня» и всё ещё нажимается: повторная отметка за день добавляет запись.</li>
+        <li class="plain"><b>Поле комментария убрать</b> из разметки. Комментарий добавляется к записи истории: ссылка «+ Комментарий» открывает однострочное поле прямо в строке, «Готово» на клавиатуре сохраняет.</li>
+        <li class="plain"><b>Шапка</b>: аватар 96dp с тем же кольцом, имя 23sp Unbounded, строка фактов 15sp. Плашку настроения <code>detail_mood_*</code> удалить. Шкала срока: трек 6dp, заливка = прошедшие дни, метка 2dp на границе лимита, дни сверх лимита пунктиром цвета статуса. Пока срок не вышел, метка стоит справа, заливка до неё не доходит.</li>
+        <li class="plain"><b>Способы связи</b> списком строк 56dp: иконка в круге 44dp, название, номер или ник вторым рядом. «Добавить способ связи» последней строкой списка. Долгое нажатие: «Изменить», «Удалить».</li>
+        <li class="plain"><b>Меню ⋮</b>: «Изменить» открывает лист, «Удалить» спрашивает подтверждение. Карандаш убрать.</li>
+        <li class="plain"><b>История</b>: <code>history_manual</code> «Отметка» → «Пообщались», подстрока «Без способа связи». Самая ранняя запись «Добавлен в KEEP THEM» вместо «Начало отсчёта».</li>
+        <li class="plain"><b>Возврат из звонка</b>: вместо диалога <code>channel_did_talk</code> показать snackbar «Записать звонок?» с кнопкой «Записать» на 8 секунд. Диалог блокирует экран, snackbar нет.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.dim{position:absolute;inset:0;background:rgba(3,5,8,.62)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#10141B;border-radius:26px 26px 0 0;padding:10px 18px 16px;display:flex;flex-direction:column;gap:14px;border-top:1px solid #222A35}
+.handle{width:36px;height:4px;border-radius:2px;background:#3A4250;margin:0 auto 4px}
+.field{height:52px;border-radius:14px;background:var(--surf);display:flex;align-items:center;padding:0 6px 0 16px;font-size:16px;gap:8px}
+.field.focus{box-shadow:inset 0 0 0 2px var(--cyan)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;border-radius:18px;border:1px solid #2C3644;display:flex;align-items:center;padding:0 14px;font-size:14px;color:var(--t1)}
+.chip.on{background:rgba(0,229,255,.14);border-color:var(--cyan);color:var(--cyan);font-weight:500}
+.lbl{font-size:13px;color:var(--t2);font-weight:500}
+</style>
+<section class="screen" id="sheet">
+  <div class="screen-head"><h2>4. Добавить и изменить</h2><span class="tag">fragment_add_contact.xml · sheet_edit_contact.xml · AddContactSheet · EditContactSheet</span></div>
+  <div class="bench">
+    <div class="notes">
+      <h3>Что не так сейчас (iter-E/07 и код)</h3>
+      <ul>
+        <li><span class="sev p1">P1</span><span>«Удалить» красным текстом стоит в одном ряду с «Сохранить», в 8dp от главной кнопки. Промах пальцем ведёт к диалогу удаления человека со всей историей.</span></li>
+        <li><span class="sev p1">P1</span><span>Лист добавления и лист редактирования спрашивают частоту по-разному: в одном чипы «Неделя / 2 недели», в другом поле «Раз в [5] дней». Один и тот же смысл, два способа ввода.</span></li>
+        <li><span class="sev p2">P2</span><span>Не видно последствий выбора. Человек выбирает «Неделя», но не понимает, когда приложение о нём напомнит.</span></li>
+        <li><span class="sev p2">P2</span><span>Кнопка «Сохранить» с градиентной обводкой hot→warm спорит с цветами статусов. Отдельная «Отмена» дублирует свайп вниз.</span></li>
+        <li><span class="sev p2">P2</span><span>Имя набирается вручную, хотя человек почти всегда уже есть в телефонной книге.</span></li>
+      </ul>
+    </div>
+
+    <div class="phones">
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:50</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar"><span class="title" style="font-size:22px">Люди</span></div>
+            <div class="row"><div class="av cold over0"><span>М</span></div><div class="who"><div class="nm">Мама</div><div class="sub">20 дней без связи</div></div></div>
+            <div class="dim"></div>
+            <div class="sheet">
+              <div class="handle"></div>
+              <span style="font:400 19px/1.2 var(--f-display)">Новый человек</span>
+              <div class="field focus">Оля<span class="pulse" style="width:2px;height:20px;background:var(--cyan)"></span><span style="flex:1"></span><span class="iconbtn" style="color:var(--cyan)"><svg class="ico"><use href="#i-people"/></svg></span></div>
+              <span class="lbl">Как часто общаться</span>
+              <div class="chips"><span class="chip">Раз в 3 дня</span><span class="chip on">Раз в неделю</span><span class="chip">Раз в 2 недели</span><span class="chip">Раз в месяц</span><span class="chip">Своё</span></div>
+              <span class="lbl">Когда общались последний раз</span>
+              <div class="chips"><span class="chip on">Сегодня</span><span class="chip">На этой неделе</span><span class="chip">Давно</span></div>
+              <div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--surf)"><svg class="ico s" style="color:var(--cyan)"><use href="#i-bell"/></svg><span style="font-size:14px">Напомню 2 ноября, если не пообщаетесь раньше</span></div>
+              <div class="btn primary">Добавить</div>
+            </div>
+          </div>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Добавление. Иконка в поле имени открывает телефонную книгу. Строка с колокольчиком сразу показывает, к чему ведёт выбор.</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:51</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar"><span class="title" style="font-size:22px">Люди</span></div>
+            <div class="dim"></div>
+            <div class="sheet">
+              <div class="handle"></div>
+              <span style="font:400 19px/1.2 var(--f-display)">Новый человек</span>
+              <div class="field">Дедушка Коля</div>
+              <span class="lbl">Как часто общаться</span>
+              <div class="chips"><span class="chip">Раз в 3 дня</span><span class="chip">Раз в неделю</span><span class="chip">Раз в 2 недели</span><span class="chip">Раз в месяц</span><span class="chip on">Своё</span></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surf);border-radius:14px;padding:6px">
+                <span class="iconbtn" style="background:var(--surf2);color:var(--t1);font-size:22px">−</span>
+                <span style="font-size:17px">Раз в <b style="font-weight:500">21</b> день</span>
+                <span class="iconbtn" style="background:var(--surf2);color:var(--t1)"><svg class="ico s"><use href="#i-plus"/></svg></span>
+              </div>
+              <span class="lbl">Когда общались последний раз</span>
+              <div class="chips"><span class="chip">Сегодня</span><span class="chip">На этой неделе</span><span class="chip on">Давно</span></div>
+              <div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--surf)"><svg class="ico s" style="color:var(--cold)"><use href="#i-bell"/></svg><span style="font-size:14px">Сразу попадёт в «Сегодня»</span></div>
+              <div class="btn primary">Добавить</div>
+            </div>
+          </div>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">«Своё»: степпер вместо голого поля, единица склоняется (1 день, 3 дня, 21 день). «Давно» честно говорит, что человек сразу окажется в очереди.</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>19:52</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar" style="padding:0 6px"><span class="iconbtn"><svg class="ico"><use href="#i-back"/></svg></span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="av cold over0" style="--s:96px"><span>А</span></div></div>
+            <div class="dim"></div>
+            <div class="sheet">
+              <div class="handle"></div>
+              <span style="font:400 19px/1.2 var(--f-display)">Изменить</span>
+              <span class="lbl">Имя</span>
+              <div class="field">Андрей Ковалёв</div>
+              <span class="lbl">Как часто общаться</span>
+              <div class="chips"><span class="chip">Раз в 3 дня</span><span class="chip">Раз в неделю</span><span class="chip">Раз в 2 недели</span><span class="chip">Раз в месяц</span><span class="chip on">Раз в 10 дней</span></div>
+              <div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--surf)"><svg class="ico s" style="color:var(--cyan)"><use href="#i-bell"/></svg><span style="font-size:14px">Срок прошёл 2 дня назад. Если поставить «Раз в 2 недели», останется 2 дня.</span></div>
+              <div class="btn primary">Сохранить</div>
+            </div>
+          </div>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Редактирование тем же листом. Своё значение показано выбранным чипом. Удаления здесь нет: оно в меню ⋮ карточки, подальше от «Сохранить».</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <h3>Что сделать в коде</h3>
+      <ul>
+        <li class="plain"><b>Один лист на оба режима</b>: <code>ContactSheet</code> с параметром «новый / изменить». <code>sheet_edit_contact.xml</code> и секция формы в <code>fragment_add_contact.xml</code> сливаются в одну разметку, блок «Когда общались» виден только при добавлении.</li>
+        <li class="plain"><b>Частота</b>: <code>ChipGroup</code> singleSelection, чипы 36dp (зона 48dp через <code>chipMinTouchTargetSize</code>). «Своё» раскрывает степпер −/+ (1–365), подпись через <code>&lt;plurals name="limit_every"&gt;</code> «Раз в %d день / дня / дней». Нестандартное значение в режиме «Изменить» показывается чипом с этим значением.</li>
+        <li class="plain"><b>Строка-последствие</b> под полями пересчитывается при каждом изменении: «Напомню %1$s, если не пообщаетесь раньше» (дата «2 ноября»), при «Давно» «Сразу попадёт в «Сегодня»», в режиме «Изменить» сравнение со старым сроком.</li>
+        <li class="plain"><b>Из телефонной книги</b>: иконка в конце поля имени, <code>ActivityResultContracts.PickContact</code> (тот же путь, что у «Трое главных»). Подставляет имя, номер предлагает добавить способом связи.</li>
+        <li class="plain"><b>Кнопка</b> одна, залитая <code>brand_blue</code>, неактивна при пустом имени (alpha 0.38). «Отмена» и «Удалить» убрать из листа, закрытие свайпом вниз или «Назад». Градиентную обводку <code>button_save_gradient</code> больше нигде не использовать.</li>
+        <li class="plain"><b>Клавиатура</b>: лист <code>adjustResize</code>, при фокусе в имени кнопка остаётся видимой над клавиатурой; «Готово» на клавиатуре = «Добавить», если имя не пустое.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.bars{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;height:110px}
+.bars i{display:block;border-radius:5px 5px 2px 2px;background:#2A3442;min-height:3px}
+.bars i.now{background:var(--cyan)}
+.hbar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.hbar b{display:block;height:100%;background:var(--t2)}
+.set-row{display:flex;align-items:center;gap:14px;min-height:60px;padding:6px 18px}
+.set-row .who{flex:1;min-width:0}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--cyan);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#041014}
+.sw.off{background:none;border:2px solid #3A4553}
+.sw.off::after{left:6px;right:auto;top:6px;width:16px;height:16px;background:#6B7684}
+</style>
+<section class="screen" id="results">
+  <div class="screen-head"><h2>5. Итоги и Настройки</h2><span class="tag">fragment_statistics.xml · WeeklyBarsView · fragment_settings.xml</span></div>
+  <div class="bench">
+    <div class="notes">
+      <h3>Что не так сейчас (iter-E/03, 05)</h3>
+      <ul>
+        <li><span class="sev p1">P1</span><span>«30%» крупно оранжевым, цветом самого тёплого статуса. Цифра плохая, а цвет говорит «всё горячо». Цвета шкалы используются как цвета графика: столбик 34 фиолетовый, 14 оранжевый, хотя это просто недели.</span></li>
+        <li><span class="sev p1">P1</span><span>«Разговоров за 7 дней»: считаются отметки, а не разговоры, и единица не склоняется по числу.</span></li>
+        <li><span class="sev p2">P2</span><span>Процент без опоры: «30%» от чего и хорошо ли это, непонятно, пока не прочтёшь мелкую подпись.</span></li>
+        <li><span class="sev p1">P1</span><span>В Настройках поле «Раз в [14] дней» с отдельной ссылкой «Сохранить», а переключатель сохраняется сам. Два правила сохранения на одном экране.</span></li>
+        <li><span class="sev p2">P2</span><span>Заголовок «Напоминания» и переключатель «Напоминания» подряд. «Напоминать в 19:00» покрашено как ссылка, хотя это настройка. Заголовок карточки переносится на две строки капсом.</span></li>
+      </ul>
+    </div>
+
+    <div class="phones">
+      <div>
+        <div class="phone">
+          <div class="sb"><span>20:02</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar"><span class="title" style="font-size:22px">Итоги</span><span class="iconbtn"><svg class="ico"><use href="#i-gear"/></svg></span></div>
+            <div class="pad" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+              <div style="display:flex;align-items:baseline;gap:10px"><span style="font:500 52px/1 var(--f-display)">11</span><span style="font:400 22px/1 var(--f-display)" class="t2">из 14</span></div>
+              <span style="font-size:15px">вовремя на связи</span>
+              <div class="spec" style="margin-top:6px"><b style="flex:6;background:var(--hot)"></b><b style="flex:3;background:var(--warm)"></b><b style="flex:2;background:var(--chilly)"></b><b style="flex:3;background:var(--cold)"></b></div>
+              <div style="display:grid;grid-template-columns:1fr auto;row-gap:6px;font-size:13px;margin-top:4px">
+                <span class="t2">Общались недавно</span><span>6</span>
+                <span class="t2">До срока далеко</span><span>3</span>
+                <span class="t2">Срок скоро</span><span>2</span>
+                <span class="t2">Срок прошёл</span><span>3</span>
+              </div>
+            </div>
+            <div style="height:1px;background:#161C25;margin:20px 18px"></div>
+            <div class="pad" style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="over">Отметки по неделям</span><span class="t2" style="font-size:13px">48 за 8 недель</span></div>
+              <div class="bars"><i style="height:20%"></i><i style="height:35%"></i><i style="height:10%"></i><i style="height:45%"></i><i style="height:30%"></i><i style="height:100%"></i><i style="height:55%"></i><i class="now" style="height:62%"></i></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px" class="t2"><span>8 недель назад</span><span style="color:var(--cyan)">Эта неделя · 9</span></div>
+            </div>
+            <div style="height:1px;background:#161C25;margin:20px 18px"></div>
+            <div class="pad over" style="margin-bottom:4px">Дольше всех без связи</div>
+            <div class="row" style="min-height:56px"><div class="av cold over0" style="--s:36px"><span>М</span></div><div class="who"><div class="nm" style="font-size:15px">Мама</div></div><span class="t2" style="font-size:14px;margin-right:12px">20 дней</span></div>
+          </div>
+          <nav class="nav"><div><span class="pill"><svg class="ico"><use href="#i-sun"/></svg></span>Сегодня</div><div><span class="pill"><svg class="ico"><use href="#i-people"/></svg></span>Люди</div><div class="on"><span class="pill"><svg class="ico"><use href="#i-chart"/></svg></span>Итоги</div></nav>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Главная цифра в людях, а не в процентах, и белым. Столбики нейтральные, голубым выделена только текущая неделя.</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>20:02</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar"><span class="title" style="font-size:22px">Итоги</span><span class="iconbtn"><svg class="ico"><use href="#i-gear"/></svg></span></div>
+            <div class="pad over" style="margin:8px 0 4px">Дольше всех без связи</div>
+            <div class="row" style="min-height:56px"><div class="av cold over0" style="--s:36px"><span>М</span></div><div class="who"><div class="nm" style="font-size:15px">Мама</div><div class="sub">на 13 дней дольше обычного</div></div><span class="t2" style="font-size:14px;margin-right:12px">20 дней</span></div>
+            <div class="row" style="min-height:56px"><div class="av cold over0" style="--s:36px"><span>А</span></div><div class="who"><div class="nm" style="font-size:15px">Андрей Ковалёв</div><div class="sub">на 2 дня дольше обычного</div></div><span class="t2" style="font-size:14px;margin-right:12px">12 дней</span></div>
+            <div class="row" style="min-height:56px"><div class="av cold over0" style="--s:36px"><span>Б</span></div><div class="who"><div class="nm" style="font-size:15px">Бабушка</div><div class="sub">на 2 дня дольше обычного</div></div><span class="t2" style="font-size:14px;margin-right:12px">9 дней</span></div>
+            <div style="height:1px;background:#161C25;margin:18px 18px"></div>
+            <div class="pad" style="display:flex;flex-direction:column;gap:14px">
+              <span class="over">Способы связи за 30 дней</span>
+              <div style="display:grid;grid-template-columns:80px 1fr 40px;gap:10px;align-items:center;font-size:14px"><span>Звонок</span><div class="hbar"><b style="width:52%"></b></div><span class="t2" style="text-align:right">52%</span></div>
+              <div style="display:grid;grid-template-columns:80px 1fr 40px;gap:10px;align-items:center;font-size:14px"><span>Telegram</span><div class="hbar"><b style="width:30%"></b></div><span class="t2" style="text-align:right">30%</span></div>
+              <div style="display:grid;grid-template-columns:80px 1fr 40px;gap:10px;align-items:center;font-size:14px"><span>Встреча</span><div class="hbar"><b style="width:18%"></b></div><span class="t2" style="text-align:right">18%</span></div>
+              <p class="t2" style="font-size:13px">Ещё 7 отметок без способа связи. Звони и пиши из карточки человека, и способ запишется сам.</p>
+            </div>
+          </div>
+          <nav class="nav"><div><span class="pill"><svg class="ico"><use href="#i-sun"/></svg></span>Сегодня</div><div><span class="pill"><svg class="ico"><use href="#i-people"/></svg></span>Люди</div><div class="on"><span class="pill"><svg class="ico"><use href="#i-chart"/></svg></span>Итоги</div></nav>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Ниже по прокрутке: «дольше обычного» сравнивает с его собственным сроком, а не с абстрактной нормой.</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="sb"><span>20:03</span><i>●●● ▮</i></div>
+          <div class="scr">
+            <div class="appbar" style="padding:0 6px;justify-content:flex-start;gap:4px"><span class="iconbtn" style="color:var(--t1)"><svg class="ico"><use href="#i-back"/></svg></span><span style="font:400 20px/1 var(--f-display)">Настройки</span></div>
+            <div class="pad over" style="margin:12px 0 2px">Новые люди</div>
+            <div class="set-row"><div class="who"><div style="font-size:16px">Как часто общаться</div><div class="t2" style="font-size:13px;margin-top:2px">Раз в 2 недели</div></div><svg class="ico s t3"><use href="#i-chev"/></svg></div>
+            <div class="pad over" style="margin:16px 0 2px">Напоминания</div>
+            <div style="margin:4px 12px 4px;padding:12px 14px;border-radius:14px;background:rgba(255,201,77,.1);display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:14px">Android сейчас не даёт показывать уведомления.</span>
+              <span style="font-size:14px;color:var(--warn);font-weight:500">Разрешить в настройках Android</span>
+            </div>
+            <div class="set-row"><div class="who"><div style="font-size:16px">Напоминать, кому пора написать</div><div class="t2" style="font-size:13px;margin-top:2px">Раз в день, только если кто-то ждёт</div></div><span class="sw"></span></div>
+            <div class="set-row"><div class="who"><div style="font-size:16px">Во сколько</div></div><span style="font-size:16px" class="t2">19:00</span><svg class="ico s t3"><use href="#i-chev"/></svg></div>
+            <div class="set-row"><div class="who"><div style="font-size:16px">Напоминания из заметок</div><div class="t2" style="font-size:13px;margin-top:2px">В день, который указан в заметке</div></div><span class="sw off"></span></div>
+            <div class="pad over" style="margin:16px 0 2px">О приложении</div>
+            <div class="set-row"><div class="who"><div style="font-size:16px">KEEP THEM!</div><div class="t2" style="font-size:13px;margin-top:2px">Ближе к тем, кто важен · версия 1.0</div></div></div>
+          </div>
+          <div class="gesture"></div>
+        </div>
+        <p class="cap">Настройки открываются шестерёнкой. Всё сохраняется сразу, без кнопки. Предупреждение о запрете уведомлений стоит над тем, что оно ломает.</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <h3>Что сделать в коде</h3>
+      <ul>
+        <li class="plain"><b>Главная цифра</b>: «%1$d из %2$d» Unbounded Medium 52sp, <code>primary_text</code>, под ней «вовремя на связи». Процент убрать. Под цифрой та же полоса распределения, что на «Сегодня», и легенда фактами по тем же границам 80/40/0%: «Общались недавно», «До срока далеко», «Срок скоро», «Срок прошёл».</li>
+        <li class="plain"><b><code>WeeklyBarsView</code></b>: все столбики #2A3442, текущая неделя <code>brand_blue</code>. Числа над столбиками убрать, подпись справа «Эта неделя · N», в заголовке «N за 8 недель». Цвета статусов в графиках не использовать.</li>
+        <li class="plain"><b>Единица</b> везде «отметка», <code>&lt;plurals name="marks"&gt;</code>: 1 отметка, 3 отметки, 48 отметок.</li>
+        <li class="plain"><b>«Дольше всех без связи»</b>: топ-3 строками 56dp, справа дни, вторая строка «на %s дольше обычного» (разница с лимитом).</li>
+        <li class="plain"><b>Способы связи</b>: горизонтальные полосы 8dp нейтрального цвета, доли с одной точностью, подсказка про отметки без способа ниже.</li>
+        <li class="plain"><b>Настройки</b>: отдельный экран из шестерёнки (не страница пейджера). Строки 60dp, значения справа или вторым рядом. «Как часто общаться» открывает тот же выбор чипами, что в листе добавления, и сохраняет сразу, тост «Сохранено» не нужен. Время через <code>MaterialTimePicker</code>. Переключатель <code>MaterialSwitch</code>.</li>
+        <li class="plain"><b>Запрет уведомлений</b>: плашка <code>warm_yellow</code> 10% с текстом и действием, открывает <code>Settings.ACTION_APP_NOTIFICATION_SETTINGS</code>. Пока плашка видна, переключатель ниже показывает реальное состояние.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="system">
+  <div class="screen-head"><h2>6. Слова и токены</h2><span class="tag">strings.xml · colors.xml · dimens.xml · для Библиотекаря</span></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px">
+    <div class="notes">
+      <h3>Словарь: было и стало</h3>
+      <div class="tbl"><table>
+        <tr><th>Было</th><th>Стало</th><th>Где</th></tr>
+        <tr><td>Контакты</td><td>Люди</td><td>навигация, заголовок</td></tr>
+        <tr><td>Статистика</td><td>Итоги</td><td>навигация, заголовок</td></tr>
+        <tr><td>Пора написать · 27</td><td>3 человека ждут весточки</td><td>«Сегодня»</td></tr>
+        <tr><td>Кому написать сегодня</td><td>Сначала / Дальше</td><td>«Сегодня»</td></tr>
+        <tr><td>Мы пообщались</td><td>Пообщались</td><td>кнопка везде</td></tr>
+        <tr><td>Отметка</td><td>Пообщались</td><td>история</td></tr>
+        <tr><td>Начало отсчёта</td><td>Добавлен в KEEP THEM</td><td>история</td></tr>
+        <tr><td>Давно не общались, самое время</td><td>удалить, есть «12 дней без связи»</td><td>карточка человека</td></tr>
+        <tr><td>Новый контакт / Изменить контакт</td><td>Новый человек / Изменить</td><td>лист</td></tr>
+        <tr><td>Разговоров за 7 дней</td><td>9 отметок · Эта неделя</td><td>«Итоги»</td></tr>
+        <tr><td>30% · Вовремя на связи · 12 из 39</td><td>11 из 14 вовремя на связи</td><td>«Итоги»</td></tr>
+        <tr><td>Пока никого нет. Нажми «+»…</td><td>С кем не хочешь терять связь?</td><td>«Люди», пусто</td></tr>
+        <tr><td>Записать общение (Звонок)? (диалог)</td><td>Записать звонок? (snackbar)</td><td>возврат из звонка</td></tr>
+      </table></div>
+      <p style="font-size:14px" class="t2">Метки статусов «На связи», «Почти пора», «Пора написать», «Давно не общались» из интерфейса уходят: статус остаётся цветом и формой кольца, а словами говорят факты в днях. В <code>strings.xml</code> их можно оставить только для <code>contentDescription</code>.</p>
+    </div>
+    <div class="notes">
+      <h3>Токены: что добавить</h3>
+      <div class="tbl"><table>
+        <tr><th>Токен</th><th>Значение</th><th>Зачем</th></tr>
+        <tr><td><code>surface_2</code></td><td>#1C222C</td><td>кнопки на карточке, аватар внутри кольца</td></tr>
+        <tr><td><code>ring_track</code></td><td>#252C38</td><td>пустая часть кольца и шкалы срока</td></tr>
+        <tr><td><code>on_brand_blue</code></td><td>#041014</td><td>текст на залитой голубой кнопке, контраст 14:1</td></tr>
+        <tr><td><code>chart_neutral</code></td><td>#2A3442</td><td>столбики и полосы графиков</td></tr>
+        <tr><td><code>sheet_bg</code></td><td>#10141B</td><td>фон нижних листов, отличим от фона экрана</td></tr>
+        <tr><td><code>radius_card</code> / <code>radius_btn</code> / <code>radius_sheet</code></td><td>22 / 14 / 26dp</td><td>три радиуса вместо случайных</td></tr>
+        <tr><td><code>space</code></td><td>4 · 8 · 12 · 18 · 24dp</td><td>боковой отступ экранов 18dp</td></tr>
+      </table></div>
+      <h3 style="margin-top:6px">Шрифты</h3>
+      <ul><li><span class="sev p1">P1</span><span>В Contrail One нет кириллицы. Все русские заголовки, где он указан (<code>fragment_contact_detail.xml:68</code>, <code>sheet_edit_contact.xml:19</code>, <code>fragment_add_contact.xml:43</code>, <code>sheet_three_closest.xml:23</code>), на телефоне рисуются запасным системным шрифтом, это видно на iter-E/06 и 07. Фирменный шрифт живёт только в латинском логотипе.</span></li></ul>
+      <p style="font-size:14px">Предложение: Contrail One оставить только для логотипа KEEP THEM!, для русских заголовков взять <b>Unbounded</b> (Google Fonts, OFL, есть кириллица, 400 и 500). В макетах выше все заголовки уже набраны им.</p>
+      <h3 style="margin-top:6px">Шрифтовая шкала</h3>
+      <div class="tbl"><table>
+        <tr><th>Роль</th><th>Шрифт</th><th>Размер</th></tr>
+        <tr><td>Логотип</td><td>Contrail One</td><td>22sp</td></tr><tr><td>Цифра-итог</td><td>Unbounded Medium</td><td>52sp</td></tr>
+        <tr><td>Имя в карточке, заголовок «Сегодня»</td><td>Unbounded</td><td>23sp</td></tr>
+        <tr><td>Заголовок экрана, листа</td><td>Unbounded</td><td>22 / 19sp</td></tr>
+        <tr><td>Имя в строке</td><td>Roboto Medium</td><td>16sp</td></tr>
+        <tr><td>Текст, строки настроек</td><td>Roboto</td><td>15–16sp</td></tr>
+        <tr><td>Подстрока, подписи</td><td>Roboto</td><td>13sp</td></tr>
+        <tr><td>Надзаголовок секции</td><td>Roboto Medium, капс, +0.08em</td><td>12sp</td></tr>
+      </table></div>
+    </div>
+  </div>
+  <div class="notes">
+    <h3>Решения, которые нужны от разработчика</h3>
+    <ul>
+      <li class="plain"><b>Нижняя навигация вместо вкладок сверху.</b> Самая крупная перемена: три пункта и шестерёнка. Если вкладки сверху принципиальны, остальные макеты работают и с ними, но «Настройки» всё равно стоит увести из ряда.</li>
+      <li class="plain"><b>«Люди» вместо «Контакты».</b> Отличает людей в приложении от телефонной книги. Можно оставить «Контакты» без потерь для остального.</li>
+      <li class="plain"><b>Метки статусов только для TalkBack.</b> Следует из правила «статус только цветом»: в макетах их нет совсем, смысл несут дни и форма кольца.</li>
+    </ul>
+  </div>
+</section>
+
+</main>

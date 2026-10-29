@@ -1,0 +1,535 @@
+<title>KEEP THEM! Редизайн F</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Contrail+One&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: long review page; each screen = "было" screenshot · "стало" phone mock · notes. Single dark look on purpose: the app itself is dark-only. */
+:root{
+  color-scheme:dark;
+  --bg:#090C10; --surface:#151A22; --line:#232B36;
+  --fg:#FFFFFF; --fg-2:#9AA5B1; --fg-3:#6B7684;
+  --cyan:#00E5FF; --hot:#FF8A00; --warm:#FF4FD8; --chilly:#7B61FF; --cold:#4FACFE;
+  --page:#0D1117; --paper:#121821;
+  --f-display:"Contrail One","Roboto",system-ui,sans-serif;
+  --f-body:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Roboto Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--fg);font:15px/1.55 var(--f-body);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;padding-block:40px 80px}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font:400 44px/1.1 var(--f-display);background:linear-gradient(90deg,var(--hot),var(--warm),var(--chilly),var(--cold));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+h2{font:400 30px/1.2 var(--f-display)}
+h3{font:500 13px/1.3 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2)}
+p{margin:0}
+a{color:var(--cyan)}
+.lead{color:var(--fg-2);max-width:68ch;margin-top:12px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.toc a{padding:8px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--fg);font-size:14px}
+.toc a:hover,.toc a:focus-visible{border-color:var(--cyan);outline:none}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:24px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.box ul{margin:10px 0 0;padding-left:18px;color:var(--fg-2)} .box li{margin:4px 0} .box li b{color:var(--fg);font-weight:500}
+section.screen{margin-top:72px;scroll-margin-top:16px}
+.screen-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.screen-head .tag{font:500 12px var(--f-mono);color:var(--fg-3)}
+.row{display:grid;grid-template-columns:auto auto minmax(280px,1fr);gap:28px;margin-top:24px;align-items:start}
+@media (max-width:1060px){.row{grid-template-columns:auto auto}.notes{grid-column:1/-1}}
+@media (max-width:720px){.row{grid-template-columns:1fr;justify-items:center}.notes{justify-self:stretch}}
+.col-label{font:500 12px var(--f-mono);color:var(--fg-3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.shot{width:250px;max-width:100%;border-radius:22px;border:1px solid var(--line);display:block}
+.notes{min-width:0}
+.notes table{width:100%;border-collapse:collapse;font-size:14px}
+.notes th{text-align:left;font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);padding:0 8px 8px 0}
+.notes td{vertical-align:top;padding:10px 8px 10px 0;border-top:1px solid var(--line);color:var(--fg-2)}
+.notes td:nth-child(2){color:var(--fg)}
+.tbl{overflow-x:auto}
+.extra{display:flex;flex-wrap:wrap;gap:28px;margin-top:28px}
+.cap{font-size:13px;color:var(--fg-2);max-width:300px;margin-top:10px}
+.decide{border-left:3px solid var(--cyan);padding:2px 0 2px 14px;margin-top:16px;color:var(--fg-2);font-size:14px}
+.decide b{color:var(--fg);font-weight:500}
+/* ---------- phone ---------- */
+.ph{width:300px;max-width:100%;height:640px;background:var(--bg);border:1px solid #2A3340;border-radius:30px;overflow:hidden;position:relative;display:flex;flex-direction:column;font-family:var(--f-body);font-size:13px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.ph.short{height:560px}
+.sb{height:26px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font:500 11px var(--f-body)}
+.tabs{display:flex;flex:none;padding:6px 10px 0;gap:2px}
+.tabs span{flex:1;text-align:center;font:500 12.5px var(--f-body);color:var(--fg-2);padding:8px 0 9px;position:relative}
+.tabs span.on{color:var(--fg)}
+.tabs span.on::after{content:"";position:absolute;left:22%;right:22%;bottom:0;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--hot),var(--warm),var(--chilly),var(--cold))}
+.body{flex:1;overflow:hidden;padding:12px 16px;display:flex;flex-direction:column;gap:12px;position:relative}
+.navbar{height:30px;flex:none;display:flex;justify-content:center;align-items:center}
+.navbar i{width:90px;height:4px;border-radius:2px;background:#3A4350}
+.t-xl{font:400 24px/1.2 var(--f-display)}
+.t-l{font:500 16px/1.3 var(--f-body)}
+.t-m{font:400 13.5px/1.35 var(--f-body)}
+.t-s{font:400 12px/1.35 var(--f-body);color:var(--fg-2)}
+.over{font:500 10.5px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2)}
+.link{color:var(--cyan);font:500 12.5px var(--f-body)}
+.card{background:var(--surface);border-radius:16px;padding:14px}
+.sp{flex:1}
+.hstack{display:flex;align-items:center;gap:10px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+/* avatar ring: arc = how much of the "how often" interval has passed; full ring = time to write */
+.av{--c:var(--cold);--p:100;--s:40px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--c) calc(var(--p)*1%),#26303C 0)}
+.av>span{width:calc(100% - 6px);height:calc(100% - 6px);border-radius:50%;background:var(--bg);display:grid;place-items:center;font:500 calc(var(--s)*.38) var(--f-body)}
+.card .av>span{background:var(--surface)}
+.hot{--c:var(--hot)}.warm{--c:var(--warm)}.chilly{--c:var(--chilly)}.cold{--c:var(--cold)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.btn{height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 13.5px var(--f-body);color:var(--fg);flex:1}
+.btn.primary{background:linear-gradient(90deg,var(--hot),var(--warm));color:#fff}
+.btn.outline{background:var(--surface);box-shadow:inset 0 0 0 1px #2E3846}
+.btn.grad{background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(90deg,var(--hot),var(--warm)) border-box;border:2px solid transparent}
+.btn.ghost{background:none;color:var(--cyan)}
+.ico{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chev{margin-left:auto;color:var(--fg-3)}
+.chip{height:30px;border-radius:15px;padding:0 11px;display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-body);background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px #2A3340;flex:none}
+.chip.on{box-shadow:inset 0 0 0 1.5px var(--cyan);color:var(--cyan);background:rgba(0,229,255,.08)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.statusbar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
+.statusbar i{display:block;background:var(--c)}
+.li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #18202A}
+.li:last-child{border-bottom:0}
+.li .nm{font:500 14px var(--f-body)}
+.li .days{margin-left:auto;text-align:right;font:500 13px var(--f-body);font-variant-numeric:tabular-nums}
+.field{height:44px;border-radius:12px;background:var(--surface);display:flex;align-items:center;padding:0 14px;gap:8px}
+.field.hint{color:var(--fg-3)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#0E131A;border-radius:24px 24px 0 0;padding:10px 18px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -10px 40px rgba(0,0,0,.6)}
+.handle{width:36px;height:4px;border-radius:2px;background:#3A4350;margin:0 auto 4px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.snack{position:absolute;left:12px;right:12px;bottom:12px;background:#222A35;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:12.5px}
+.switch{width:38px;height:22px;border-radius:11px;background:var(--cyan);position:relative;flex:none}
+.switch::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.switch.off{background:#2A3340}.switch.off::after{right:auto;left:3px;background:#9AA5B1}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px}
+.bars i{flex:1;border-radius:4px 4px 2px 2px;background:#2A3340;display:block}
+.bars i.now{background:var(--cyan)}
+.example{font:500 10px var(--f-mono);color:var(--fg-3);text-align:center;margin-top:8px}
+.logo{font:400 15px var(--f-display);background:linear-gradient(90deg,var(--hot),var(--warm),var(--chilly),var(--cold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.center{justify-content:center;align-items:center;text-align:center}
+@media (prefers-reduced-motion:no-preference){.toc a{transition:border-color .15s}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>KEEP THEM! · редизайн F</h1>
+  <p class="lead">Полный пересмотр всех экранов поверх итерации E (коммит 82b611a). Слева скриншот того, что есть сейчас, в центре макет, справа «было → стало → почему». Код не трогали. Имена и числа в макетах — примеры.</p>
+  <nav class="toc" aria-label="Экраны">
+    <a href="#rules">Общие правила</a><a href="#today">Сегодня</a><a href="#contacts">Контакты</a><a href="#detail">Карточка</a><a href="#sheet">Добавить и изменить</a><a href="#stats">Статистика</a><a href="#settings">Настройки</a><a href="#onboarding">Первый запуск</a><a href="#plan">План и решения</a>
+  </nav>
+</header>
+
+<section id="rules" class="screen">
+  <div class="screen-head"><h2>Общие правила</h2><span class="tag">на все экраны</span></div>
+  <div class="grid2">
+    <div class="box"><h3>Оставляем, как решено</h3>
+      <ul>
+        <li><b>Статус только цветом</b>: кольцо вокруг аватара и шкала оранжевый → розовый → фиолетовый → голубой. Слов-меток нет нигде, включая статистику и плашку в карточке.</li>
+        <li><b>4 вкладки со свайпом</b>, поэтому в списках нет свайп-жестов.</li>
+        <li>Только тёмная тема, тон на «ты», из мессенджеров берём только дату последнего сообщения.</li>
+      </ul></div>
+    <div class="box"><h3>Меняем везде</h3>
+      <ul>
+        <li><b>Одно главное действие на экран</b>, и оно ближе к большому пальцу. Сейчас на «Сегодня» верх занят логотипом, а работа начинается с середины экрана.</li>
+        <li><b>Цвета статусов только для статусов.</b> Циан для действий и ссылок. Поэтому «30%» и столбики графика больше не оранжевые и не фиолетовые: оранжевый значит «общались недавно».</li>
+        <li><b>Кольцо говорит больше</b>: одно тонкое кольцо, дуга показывает, какая часть промежутка «раз в N дней» прошла. Полное кольцо значит «пора». Двойное кольцо уходит.</li>
+        <li><b>Списки без карточки на каждой строке</b>: строка 56dp с разделителем. Влезает больше людей, и пропадает шум из одинаковых плашек.</li>
+        <li><b>Опасное отдельно от главного</b>: «Удалить» уходит из листа редактирования в меню ⋮.</li>
+        <li><b>Разговор отмечается почти сам</b>: после звонка или сообщения из приложения при возврате появляется «Поговорили?». Ручная отметка остаётся запасным путём.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="today" class="screen">
+  <div class="screen-head"><h2>Сегодня</h2><span class="tag">HomeFragment · fragment_home.xml</span></div>
+  <div class="row">
+    <div><div class="col-label">Было</div><img class="shot" src="shots/01-today.png" alt="Экран Сегодня, итерация E"></div>
+    <div><div class="col-label">Стало</div>
+      <div class="ph">
+        <div class="sb"><span>20:04</span><span>49%</span></div>
+        <div class="tabs"><span class="on">Сегодня</span><span>Контакты</span><span>Статистика</span><span>Настройки</span></div>
+        <div class="body">
+          <div class="between"><span class="logo">KEEP THEM!</span><span class="t-s">Пн, 26 октября</span></div>
+          <div class="t-xl">Добрый вечер.<br>Сегодня трое ждут весточки</div>
+          <div class="card" style="padding:16px">
+            <div class="hstack">
+              <div class="av cold" style="--s:52px"><span>К</span></div>
+              <div><div class="t-l">Костя</div><div class="t-s">20 дней без связи · раз в 5 дней</div></div>
+            </div>
+            <div class="hstack" style="margin-top:14px;gap:8px">
+              <div class="btn primary"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Позвонить</div>
+              <div class="btn outline">Telegram</div>
+            </div>
+            <div class="t-s" style="margin-top:10px;text-align:center">Последнее сообщение в Telegram 18 дней назад</div>
+          </div>
+          <div class="between"><span class="over">Потом</span><span class="link">Все контакты</span></div>
+          <div>
+            <div class="li"><div class="av cold"><span>А</span></div><div><div class="nm">Аня Петрова</div><div class="t-s">16 дней без связи</div></div><svg class="ico chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+            <div class="li"><div class="av cold"><span>Б</span></div><div><div class="nm">Бабушка</div><div class="t-s">9 дней без связи</div></div><svg class="ico chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+          </div>
+          <div class="sp"></div>
+          <div>
+            <div class="statusbar"><i class="hot" style="flex:9"></i><i class="warm" style="flex:3"></i><i class="cold" style="flex:27"></i></div>
+            <div class="between t-s" style="margin-top:6px"><span class="hstack" style="gap:5px"><i class="dot hot"></i>9 <i class="dot warm" style="margin-left:6px"></i>3 <i class="dot cold" style="margin-left:6px"></i>27</span><span>из 39</span></div>
+          </div>
+        </div>
+        <div class="navbar"><i></i></div>
+      </div>
+      <div class="example">пример данных</div>
+    </div>
+    <div class="notes"><div class="tbl"><table>
+      <tr><th>Было</th><th>Стало</th><th>Почему</th></tr>
+      <tr><td>Логотип 60sp и плашка «Пора написать · 27» занимают верхнюю половину</td><td>Логотип строкой в шапке, дальше крупная фраза дня</td><td>Экран открывают каждый день, и первым должно читаться «кому сегодня», а не бренд. Плашка повторяла счётчики</td></tr>
+      <tr><td>Три одинаковые строки</td><td>Один человек крупно с готовыми кнопками связи, двое ниже строкой</td><td>Начать с одного проще, чем выбирать из трёх. Кнопка сразу открывает звонок или чат</td></tr>
+      <tr><td>Галочка ✓ в каждой строке</td><td>Отметка через вопрос «Поговорили?» после возврата (см. карточку), ручная — в карточке человека</td><td>Галочку легко нажать случайно, а настоящий сигнал — сам звонок</td></tr>
+      <tr><td>Кружки 9 · 3 · 0 · 27 посреди экрана</td><td>Тонкая полоса статусов внизу, нули не рисуем, касание ведёт в «Контакты»</td><td>Это фон, а не действие. Полоса показывает пропорцию, которой у кружков не было</td></tr>
+      <tr><td>Девиз «Ближе к тем, кто важен» всегда внизу</td><td>Девиз только в пустом состоянии</td><td>Когда писать некому, девиз уместен; рядом со списком он отнимает место</td></tr>
+    </table></div>
+      <div class="decide"><b>Фраза дня</b> зависит от числа: «Сегодня один человек ждёт весточки» / «трое» / «пятеро»; склонение через RuPlurals.</div>
+    </div>
+  </div>
+  <div class="extra">
+    <div><div class="col-label">Со всеми на связи</div>
+      <div class="ph short">
+        <div class="sb"><span>20:04</span><span>49%</span></div>
+        <div class="tabs"><span class="on">Сегодня</span><span>Контакты</span><span>Статистика</span><span>Настройки</span></div>
+        <div class="body center" style="gap:14px">
+          <div class="hstack" style="gap:0"><div class="av hot" style="--p:20;--s:44px"><span>М</span></div><div class="av hot" style="--p:35;--s:44px;margin-left:-8px"><span>Л</span></div><div class="av warm" style="--p:70;--s:44px;margin-left:-8px"><span>А</span></div></div>
+          <div class="t-xl">Сегодня со всеми на связи</div>
+          <div class="t-s" style="max-width:220px">Следующий — Лёша, через 2 дня. Напомню вечером.</div>
+          <div class="t-s" style="margin-top:30px;color:var(--fg-3)">Ближе к тем, кто важен</div>
+        </div>
+        <div class="navbar"><i></i></div>
+      </div>
+    </div>
+    <div><div class="col-label">Ни одного контакта</div>
+      <div class="ph short">
+        <div class="sb"><span>20:04</span><span>49%</span></div>
+        <div class="tabs"><span class="on">Сегодня</span><span>Контакты</span><span>Статистика</span><span>Настройки</span></div>
+        <div class="body center" style="gap:14px">
+          <div class="t-xl">Добавь первого человека</div>
+          <div class="t-s" style="max-width:230px">Того, с кем хочешь говорить чаще. Я подскажу, когда пора написать.</div>
+          <div class="btn primary" style="flex:none;width:200px">Выбрать из контактов</div>
+          <div class="btn ghost" style="flex:none">Ввести вручную</div>
+        </div>
+        <div class="navbar"><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contacts" class="screen">
+  <div class="screen-head"><h2>Контакты</h2><span class="tag">ContactsFragment · item_contact.xml</span></div>
+  <div class="row">
+    <div><div class="col-label">Было</div><img class="shot" src="shots/02-contacts.png" alt="Экран Контакты, итерация E"></div>
+    <div><div class="col-label">Стало</div>
+      <div class="ph">
+        <div class="sb"><span>20:02</span><span>50%</span></div>
+        <div class="tabs"><span>Сегодня</span><span class="on">Контакты</span><span>Статистика</span><span>Настройки</span></div>
+        <div class="body" style="gap:10px">
+          <div class="hstack" style="gap:8px">
+            <div class="field hint" style="flex:1;height:40px;border-radius:20px"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg>Найти среди 39</div>
+            <div class="av" style="--s:40px;background:linear-gradient(90deg,var(--hot),var(--warm))"><span style="font-size:20px">+</span></div>
+          </div>
+          <div class="chips" style="flex-wrap:nowrap;overflow:hidden">
+            <span class="chip on">Все</span><span class="chip"><i class="dot cold"></i>27</span><span class="chip"><i class="dot warm"></i>3</span><span class="chip"><i class="dot hot"></i>9</span>
+          </div>
+          <div>
+            <div class="li"><div class="av cold"><span>К</span></div><div><div class="nm">Костя</div><div class="t-s">Раз в 5 дней</div></div><div class="days" style="color:var(--cold)">20 дней</div></div>
+            <div class="li"><div class="av cold"><span>А</span></div><div><div class="nm">Аня Петрова</div><div class="t-s">Раз в 2 недели</div></div><div class="days" style="color:var(--cold)">16 дней</div></div>
+            <div class="li"><div class="av cold"><span>Б</span></div><div><div class="nm">Бабушка</div><div class="t-s">Раз в 3 дня</div></div><div class="days" style="color:var(--cold)">9 дней</div></div>
+            <div class="li"><div class="av warm" style="--p:85"><span>Л</span></div><div><div class="nm">Лёша</div><div class="t-s">Раз в 2 недели</div></div><div class="days t-s">Через 2 дня</div></div>
+            <div class="li"><div class="av warm" style="--p:80"><span>Д</span></div><div><div class="nm">Дима Соколов</div><div class="t-s">Раз в месяц</div></div><div class="days t-s">Через 5 дней</div></div>
+            <div class="li"><div class="av hot" style="--p:20"><span>М</span></div><div><div class="nm">Мама</div><div class="t-s">Раз в 2 дня</div></div><div class="days t-s">Сегодня</div></div>
+            <div class="li"><div class="av hot" style="--p:30"><span>К</span></div><div><div class="nm">Катя</div><div class="t-s">Раз в неделю</div></div><div class="days t-s">Вчера</div></div>
+            <div class="li"><div class="av hot" style="--p:35"><span>С</span></div><div><div class="nm">Серёжа</div><div class="t-s">Раз в неделю</div></div><div class="days t-s">2 дня назад</div></div>
+          </div>
+        </div>
+        <div class="navbar"><i></i></div>
+      </div>
+      <div class="example">пример данных</div>
+    </div>
+    <div class="notes"><div class="tbl"><table>
+      <tr><th>Было</th><th>Стало</th><th>Почему</th></tr>
+      <tr><td>Нет поиска</td><td>Поиск первым элементом</td><td>При 40 людях листать долго, а в списке чаще всего ищут конкретного человека</td></tr>
+      <tr><td>Круглая кнопка «+» перекрывает галочку последней строки</td><td>«+» рядом с поиском</td><td>Ничего не перекрывает, и «добавить» стоит там, где ищут</td></tr>
+      <tr><td>Карточка 88dp с заливкой и ✓ на каждого</td><td>Строка 56dp с разделителем, срок справа; касание открывает карточку, долгое нажатие — меню «Позвонить / Мы пообщались»</td><td>Видно 8 человек и без шума. Список нужен, чтобы найти; отмечать удобнее там, где человек виден целиком</td></tr>
+      <tr><td>Заголовок секции «ПОРА НАПИСАТЬ · 27»</td><td>Без слов: порядок от самых давних, цвет кольца и срока</td><td>Слова-метки статуса убраны по правилу, а срок в цвете статуса говорит то же самое</td></tr>
+      <tr><td>Фильтр с нулём «● 0»</td><td>Фильтры только для непустых групп, по срочности</td><td>Кнопка, которая ведёт в пустой список, только мешает</td></tr>
+      <tr><td>«20 дней без связи» под именем у всех</td><td>Под именем «Раз в N дней», срок справа столбцом</td><td>Ритм человека и сколько прошло — разные вещи. Сроки удобнее сравнивать столбцом</td></tr>
+    </table></div></div>
+  </div>
+</section>
+
+<section id="detail" class="screen">
+  <div class="screen-head"><h2>Карточка контакта</h2><span class="tag">ContactDetailFragment</span></div>
+  <div class="row">
+    <div><div class="col-label">Было</div><img class="shot" src="shots/06-contact-detail.png" alt="Карточка контакта, итерация E"></div>
+    <div><div class="col-label">Стало</div>
+      <div class="ph">
+        <div class="sb"><span>20:04</span><span>49%</span></div>
+        <div class="between" style="padding:6px 12px 0;flex:none"><svg class="ico" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="m15 6-6 6 6 6"/></svg><svg class="ico" viewBox="0 0 24 24" style="width:22px;height:22px"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+        <div class="body" style="gap:14px;padding-top:4px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+            <div class="av cold" style="--s:84px"><span style="font-family:var(--f-display);font-size:34px">К</span></div>
+            <div class="t-xl">Костя</div>
+            <div class="t-s">Общались 20 дней назад · раз в 5 дней</div>
+          </div>
+          <div class="over">Связаться</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="card" style="padding:10px 12px"><div class="t-m" style="font-weight:500">Позвонить</div><div class="t-s">Звонок 6 октября</div></div>
+            <div class="card" style="padding:10px 12px"><div class="t-m" style="font-weight:500">Telegram</div><div class="t-s">18 дней назад</div></div>
+            <div class="card" style="padding:10px 12px"><div class="t-m" style="font-weight:500">Встреча</div><div class="t-s">Ещё не было</div></div>
+            <div class="card" style="padding:10px 12px;box-shadow:inset 0 0 0 1px #2A3340;background:none"><div class="link" style="font-size:13.5px">+ Способ связи</div></div>
+          </div>
+          <div class="between"><span class="over">История</span><span class="link">+ Заметка</span></div>
+          <div>
+            <div class="li"><i class="dot" style="--c:var(--fg-3)"></i><div><div class="t-m">«Переезжает в Казань в декабре»</div><div class="t-s">Заметка · 2 октября</div></div></div>
+            <div class="li"><i class="dot" style="--c:var(--fg-3)"></i><div class="t-m">Звонок</div><div class="days t-s">6 октября</div></div>
+          </div>
+          <div class="sp"></div>
+          <div class="btn grad" style="flex:none;height:50px;border-radius:25px;font-size:14.5px">Мы пообщались</div>
+        </div>
+        <div class="navbar"><i></i></div>
+      </div>
+      <div class="example">пример данных</div>
+    </div>
+    <div class="notes"><div class="tbl"><table>
+      <tr><th>Было</th><th>Стало</th><th>Почему</th></tr>
+      <tr><td>Кольцо «20 дней» сверху, имя под ним</td><td>Аватар с инициалом в кольце, имя крупно, одна строка «Общались 20 дней назад · раз в 5 дней»</td><td>Одно и то же «20» было показано трижды. Человек важнее числа</td></tr>
+      <tr><td>Плашка «Давно не общались, самое время»</td><td>Убрана</td><td>Это метка статуса словами, по правилу их нет. Цвет кольца и строка сроков уже всё сказали</td></tr>
+      <tr><td>Кнопки «Встреча», «Позвонить» и отдельная ссылка «+ Способ связи»</td><td>Сетка способов связи, под каждым дата последнего раза; для мессенджеров — дата последнего сообщения</td><td>Видно, где шёл последний разговор, туда проще вернуться. «+» встаёт в ту же сетку</td></tr>
+      <tr><td>Поле «Комментарий (необязательно)» над кнопкой</td><td>Поле убрано; после отметки снекбар «Отмечено · Заметка · Отменить»</td><td>Необязательное поле на пути главного действия тормозит всех ради редкого случая</td></tr>
+      <tr><td>«Мы пообщались» посреди экрана, уезжает при прокрутке</td><td>Кнопка прибита к низу экрана</td><td>Главное действие всегда под пальцем</td></tr>
+      <tr><td>Отдельно «Заметки» и «История» с записью «Отметка»</td><td>Одна лента «История»: разговоры по способу («Звонок», «Telegram») и заметки</td><td>Заметка привязана ко времени так же, как разговор. «Отметка» — слово из кода, а не из жизни</td></tr>
+      <tr><td>Карандаш справа сверху</td><td>Меню ⋮: «Изменить», «Удалить»</td><td>Удаление уходит из листа, где стояло рядом с «Сохранить»</td></tr>
+    </table></div></div>
+  </div>
+  <div class="extra">
+    <div><div class="col-label">Возврат после звонка</div>
+      <div class="ph short">
+        <div class="sb"><span>20:11</span><span>48%</span></div>
+        <div class="body" style="opacity:.35;gap:10px;align-items:center;padding-top:40px">
+          <div class="av cold" style="--s:84px"><span style="font-size:34px">К</span></div><div class="t-xl">Костя</div>
+        </div>
+        <div class="dim" style="background:rgba(0,0,0,.35)"></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="t-l" style="font-size:18px">Поговорили с Костей?</div>
+          <div class="t-s">Ты звонил 4 минуты назад</div>
+          <div class="btn primary" style="flex:none">Да, отметить</div>
+          <div class="hstack"><div class="btn outline">Не дозвонился</div><div class="btn outline">Позже</div></div>
+        </div>
+      </div>
+      <p class="cap">Появляется, когда человек вернулся в приложение после звонка или мессенджера, открытого из KEEP THEM!. «Не дозвонился» ничего не пишет в историю. Способ связи записывается сам.</p>
+    </div>
+    <div><div class="col-label">После отметки</div>
+      <div class="ph short">
+        <div class="sb"><span>20:11</span><span>48%</span></div>
+        <div class="body" style="gap:8px;align-items:center;padding-top:40px">
+          <div class="av hot" style="--s:84px;--p:4"><span style="font-size:34px">К</span></div><div class="t-xl">Костя</div><div class="t-s">Общались сегодня · раз в 5 дней</div>
+        </div>
+        <div class="snack"><span>Отмечено</span><span class="sp"></span><span class="link">Заметка</span><span class="link">Отменить</span></div>
+      </div>
+      <p class="cap">Кольцо за 300 мс перетекает в оранжевый и почти пустеет: отсчёт пошёл заново. Других анимаций нет. При «убрать анимации» цвет меняется сразу.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sheet" class="screen">
+  <div class="screen-head"><h2>Добавить и изменить</h2><span class="tag">AddContactFragment · EditContactSheet</span></div>
+  <div class="row">
+    <div><div class="col-label">Было</div><img class="shot" src="shots/07-edit-contact-sheet.png" alt="Лист редактирования, итерация E"></div>
+    <div><div class="col-label">Стало</div>
+      <div class="ph">
+        <div class="sb"><span>20:04</span><span>49%</span></div>
+        <div class="body" style="opacity:.3"><div class="t-xl" style="text-align:center;margin-top:40px">Контакты</div></div>
+        <div class="dim"></div>
+        <div class="sheet" style="top:70px">
+          <div class="handle"></div>
+          <div style="font:400 20px var(--f-display)">Новый человек</div>
+          <div class="field" style="box-shadow:inset 0 0 0 1.5px var(--cyan)">Аня Петрова<span class="sp"></span><svg class="ico" viewBox="0 0 24 24" style="color:var(--cyan)"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+          <div class="t-s" style="margin-top:-6px">Значок справа — выбрать из телефонной книги, номер подтянется сам</div>
+          <div class="over" style="margin-top:4px">Как часто общаться</div>
+          <div class="chips"><span class="chip">Раз в 3 дня</span><span class="chip">Раз в неделю</span><span class="chip on">Раз в 2 недели</span><span class="chip">Раз в месяц</span><span class="chip">Своё</span></div>
+          <div class="over" style="margin-top:4px">Когда общались последний раз</div>
+          <div class="chips"><span class="chip">Сегодня</span><span class="chip on">На этой неделе</span><span class="chip">Месяц назад</span><span class="chip">Давно</span></div>
+          <div class="t-s">Напомню через 10 дней, если не поговорите</div>
+          <div class="sp"></div>
+          <div class="btn primary" style="flex:none;height:48px">Добавить</div>
+        </div>
+      </div>
+      <div class="example">пример данных</div>
+    </div>
+    <div class="notes"><div class="tbl"><table>
+      <tr><th>Было</th><th>Стало</th><th>Почему</th></tr>
+      <tr><td>Добавление и изменение сделаны по-разному</td><td>Один лист: «Новый человек» / «Изменить», кнопка «Добавить» / «Сохранить»</td><td>Одну форму выучить проще, и правки дизайна делаются один раз</td></tr>
+      <tr><td>Имя и номер только вручную</td><td>Выбор из телефонной книги прямо в поле имени</td><td>Ручной ввод — главная причина бросить добавление. Разрешение на контакты спрашиваем в момент нажатия</td></tr>
+      <tr><td>Поле «Раз в [5] дней» с клавиатурой</td><td>Чипы «Раз в 3 дня / неделю / 2 недели / месяц / Своё»</td><td>Одно касание вместо клавиатуры; «Своё» открывает прежнее поле с числом</td></tr>
+      <tr><td>Новый контакт считается «общались сегодня»</td><td>Вопрос «Когда общались последний раз»</td><td>Иначе статус первую неделю врёт, а напоминание приходит слишком поздно</td></tr>
+      <tr><td>Красное «Удалить» рядом с «Сохранить»</td><td>Удаление в меню ⋮ карточки, с подтверждением</td><td>Разрушительное действие не стоит в одном касании от главного</td></tr>
+      <tr><td>Градиентная полоса сверху листа</td><td>Обычная ручка листа</td><td>Полоса похожа на индикатор загрузки; ручка подсказывает, что лист можно смахнуть</td></tr>
+    </table></div></div>
+  </div>
+</section>
+
+<section id="stats" class="screen">
+  <div class="screen-head"><h2>Статистика</h2><span class="tag">StatisticsFragment · WeeklyBarsView</span></div>
+  <div class="row">
+    <div><div class="col-label">Было</div><img class="shot" src="shots/03-statistics.png" alt="Статистика, итерация E"><img class="shot" style="margin-top:12px" src="shots/04-statistics-scrolled.png" alt="Статистика, прокрутка вниз"></div>
+    <div><div class="col-label">Стало</div>
+      <div class="ph">
+        <div class="sb"><span>20:02</span><span>50%</span></div>
+        <div class="tabs"><span>Сегодня</span><span>Контакты</span><span class="on">Статистика</span><span>Настройки</span></div>
+        <div class="body">
+          <div class="card hstack" style="gap:16px">
+            <div style="width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--hot) 0 23%,var(--warm) 0 31%,var(--cold) 0 100%)"><span style="width:70px;height:70px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font:700 22px var(--f-body)">12</span></div>
+            <div><div class="t-l">12 из 39 вовремя</div><div class="t-s" style="margin-top:4px">Неделю назад было 8. Ещё семеро — и будет половина</div></div>
+          </div>
+          <div class="card">
+            <div class="between"><span class="over">Разговоры</span><span class="t-s">8 недель</span></div>
+            <div class="hstack" style="margin-top:8px;align-items:baseline;gap:6px"><span style="font:700 26px var(--f-body)">14</span><span class="t-s">на этой неделе · обычно 6</span></div>
+            <div class="bars" style="margin-top:10px"><i style="height:8%"></i><i style="height:14%"></i><i style="height:22%"></i><i style="height:10%"></i><i style="height:30%"></i><i style="height:100%"></i><i style="height:6%"></i><i class="now" style="height:41%"></i></div>
+            <div class="between t-s" style="margin-top:6px"><span>8 недель назад</span><span>Эта</span></div>
+          </div>
+          <div class="card">
+            <div class="between"><span class="over">Следующие</span><span class="link">Все</span></div>
+            <div class="li"><div class="av cold" style="--s:32px"><span>К</span></div><div class="nm">Костя</div><div class="days" style="color:var(--cold)">+15 дней</div></div>
+            <div class="li"><div class="av cold" style="--s:32px"><span>А</span></div><div class="nm">Аня Петрова</div><div class="days" style="color:var(--cold)">+2 дня</div></div>
+            <div class="li"><div class="av warm" style="--s:32px;--p:85"><span>Л</span></div><div class="nm">Лёша</div><div class="days t-s">Через 2 дня</div></div>
+          </div>
+          <div class="card">
+            <div class="over">Как общаетесь · 30 дней</div>
+            <div class="statusbar" style="margin-top:10px;height:10px"><i style="flex:52;--c:var(--cyan)"></i><i style="flex:30;--c:#5FB3C9"></i><i style="flex:18;--c:#3D6C7B"></i></div>
+            <div class="t-s" style="margin-top:6px">Звонки 52% · Telegram 30% · Встречи 18%</div>
+          </div>
+        </div>
+        <div class="navbar"><i></i></div>
+      </div>
+      <div class="example">пример данных</div>
+    </div>
+    <div class="notes"><div class="tbl"><table>
+      <tr><th>Было</th><th>Стало</th><th>Почему</th></tr>
+      <tr><td>«30%» оранжевым</td><td>Кольцо из цветов статусов с числом 12, рядом «12 из 39 вовремя» и сравнение с прошлой неделей</td><td>Оранжевый — цвет статуса, им не красим общий показатель. «12 из 39» понятнее процента, а сравнение подсказывает, к чему идти</td></tr>
+      <tr><td>Легенда «На связи / Почти пора / Пора написать / Давно не общались»</td><td>Легенды нет, кольцо говорит цветом</td><td>Слова-метки статуса убраны по правилу; цвета пользователь уже выучил на «Сегодня» и в «Контактах»</td></tr>
+      <tr><td>Столбики фиолетовый и оранжевый, пустые недели чёрточками</td><td>Все недели серые, текущая циан; «14 на этой неделе · обычно 6»</td><td>Цвета статусов в графике читались как статусы. Сравнение с обычным даёт смысл без чувства вины</td></tr>
+      <tr><td>Два списка «Почти пора написать» и «Не общались дольше, чем хотели»</td><td>Один список «Следующие» с аватарами, касание открывает карточку</td><td>Это одна очередь, разрезанная надвое. С аватарами и касанием она полезна, а не просто отчёт</td></tr>
+      <tr><td>«Способы связи за 30 дней» с длинным пояснением</td><td>Одна полоса и одна строка долей в оттенках циана</td><td>Способы связи не статус и не берут цвета шкалы. Пояснение про отметки без способа уходит: «Поговорили?» сам пишет способ</td></tr>
+    </table></div></div>
+  </div>
+</section>
+
+<section id="settings" class="screen">
+  <div class="screen-head"><h2>Настройки</h2><span class="tag">SettingsFragment</span></div>
+  <div class="row">
+    <div><div class="col-label">Было</div><img class="shot" src="shots/05-settings.png" alt="Настройки, итерация E"></div>
+    <div><div class="col-label">Стало</div>
+      <div class="ph">
+        <div class="sb"><span>20:02</span><span>49%</span></div>
+        <div class="tabs"><span>Сегодня</span><span>Контакты</span><span>Статистика</span><span class="on">Настройки</span></div>
+        <div class="body" style="gap:18px">
+          <div>
+            <div class="over">Напоминания</div>
+            <div class="li" style="padding:12px 0"><div><div class="t-m">Напоминать каждый день</div><div class="t-s">Скажу, кому пора написать</div></div><span class="sp"></span><div class="switch"></div></div>
+            <div class="li" style="padding:12px 0"><div class="t-m">Время</div><span class="sp"></span><span class="link" style="font-size:14px">19:00</span></div>
+            <div class="li" style="padding:12px 0"><div><div class="t-m">Не беспокоить в выходные</div><div class="t-s">Напоминание придёт в понедельник</div></div><span class="sp"></span><div class="switch off"></div></div>
+          </div>
+          <div>
+            <div class="over">Новые люди</div>
+            <div class="t-s" style="margin:8px 0">Как часто общаться по умолчанию</div>
+            <div class="chips"><span class="chip">Раз в неделю</span><span class="chip on">Раз в 2 недели</span><span class="chip">Раз в месяц</span><span class="chip">Своё</span></div>
+          </div>
+          <div>
+            <div class="over">Данные</div>
+            <div class="li" style="padding:12px 0"><div><div class="t-m">Резервная копия</div><div class="t-s">Сохранить людей и историю в файл</div></div><svg class="ico chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+            <div class="li" style="padding:12px 0"><div class="t-m">О приложении</div><span class="sp"></span><span class="t-s">1.0-mvp</span></div>
+          </div>
+        </div>
+        <div class="navbar"><i></i></div>
+      </div>
+    </div>
+    <div class="notes"><div class="tbl"><table>
+      <tr><th>Было</th><th>Стало</th><th>Почему</th></tr>
+      <tr><td>Поле «Раз в [14] дней» и кнопка «Сохранить» в строке</td><td>Чипы, сохраняются сразу</td><td>Настройки в Android сохраняются без кнопки; забытое «Сохранить» теряло значение</td></tr>
+      <tr><td>Заголовок «Напоминания» и под ним строка «Напоминания»</td><td>«Напоминать каждый день» с пояснением</td><td>Одно слово дважды подряд; новый текст говорит, что произойдёт</td></tr>
+      <tr><td>Ссылка «Напоминать в 19:00» и пояснение с тем же временем</td><td>Строка «Время» со значением справа</td><td>Время было написано дважды</td></tr>
+      <tr><td>Крупные карточки с обводкой</td><td>Группы с заголовками, строки с разделителями</td><td>Привычный вид настроек Android, меньше рамок</td></tr>
+      <tr><td>—</td><td>«Не беспокоить в выходные», «Резервная копия»</td><td>Новые функции, ждут решения ниже. Копия важна: все данные лежат только на телефоне</td></tr>
+    </table></div></div>
+  </div>
+</section>
+
+<section id="onboarding" class="screen">
+  <div class="screen-head"><h2>Первый запуск</h2><span class="tag">сейчас открывается пустая «Сегодня»</span></div>
+  <div class="extra" style="margin-top:24px">
+    <div><div class="col-label">1 · Зачем</div>
+      <div class="ph short"><div class="sb"><span>12:00</span><span>90%</span></div>
+        <div class="body" style="justify-content:center;gap:16px;padding:24px">
+          <div style="font:400 36px/1.1 var(--f-display);background:linear-gradient(90deg,var(--hot),var(--warm),var(--chilly),var(--cold));-webkit-background-clip:text;background-clip:text;color:transparent">KEEP THEM!</div>
+          <div class="t-l" style="font-size:18px">Ближе к тем, кто важен</div>
+          <div class="t-s" style="font-size:13px">Выбери людей и реши, как часто хочешь с ними говорить. Я напомню, когда пора написать.</div>
+          <div class="hstack" style="margin-top:6px"><div class="av hot" style="--p:15"><span>М</span></div><div class="av warm" style="--p:80"><span>Л</span></div><div class="av cold"><span>К</span></div><span class="t-s">Цвет кольца показывает, давно ли вы говорили</span></div>
+          <div class="sp"></div>
+          <div class="btn primary" style="flex:none">Начать</div>
+        </div></div>
+    </div>
+    <div><div class="col-label">2 · Кто важен</div>
+      <div class="ph short"><div class="sb"><span>12:00</span><span>90%</span></div>
+        <div class="body" style="gap:10px">
+          <div class="t-xl">Отметь 3–5 человек</div>
+          <div class="field hint" style="height:38px;border-radius:19px">Поиск в контактах</div>
+          <div>
+            <div class="li"><div class="av" style="--c:var(--cyan);--s:34px"><span>М</span></div><div class="nm">Мама</div><span class="sp"></span><span class="chip on" style="height:26px">Раз в 2 дня</span></div>
+            <div class="li"><div class="av" style="--c:var(--cyan);--s:34px"><span>К</span></div><div class="nm">Костя</div><span class="sp"></span><span class="chip on" style="height:26px">Раз в неделю</span></div>
+            <div class="li"><div class="av" style="--p:0;--s:34px"><span>А</span></div><div class="nm" style="color:var(--fg-2)">Аня Петрова</div><span class="sp"></span><span class="chip" style="height:26px">+</span></div>
+            <div class="li"><div class="av" style="--p:0;--s:34px"><span>Б</span></div><div class="nm" style="color:var(--fg-2)">Бабушка</div><span class="sp"></span><span class="chip" style="height:26px">+</span></div>
+          </div>
+          <div class="sp"></div>
+          <div class="btn primary" style="flex:none">Дальше · выбрано 2</div>
+          <div class="btn ghost" style="flex:none;height:30px">Добавлю вручную позже</div>
+        </div></div>
+    </div>
+    <div><div class="col-label">3 · Напоминания</div>
+      <div class="ph short"><div class="sb"><span>12:00</span><span>90%</span></div>
+        <div class="body" style="gap:14px;padding:24px">
+          <div class="t-xl">Когда напоминать?</div>
+          <div class="t-s" style="font-size:13px">Раз в день скажу, кому пора написать. Вечером обычно удобнее.</div>
+          <div class="chips"><span class="chip">9:00</span><span class="chip">13:00</span><span class="chip on">19:00</span><span class="chip">Своё</span></div>
+          <div class="sp"></div>
+          <div class="btn primary" style="flex:none">Разрешить уведомления</div>
+          <div class="btn ghost" style="flex:none;height:30px">Без напоминаний</div>
+        </div></div>
+    </div>
+  </div>
+  <div class="notes" style="margin-top:20px;max-width:760px"><div class="tbl"><table>
+    <tr><th>Было</th><th>Стало</th><th>Почему</th></tr>
+    <tr><td>Пустая «Сегодня», системный запрос уведомлений без объяснения</td><td>Три шага: зачем → кто важен → когда напоминать</td><td>Приложение полезно только с людьми внутри. Разрешение, спрошенное после объяснения, дают заметно чаще</td></tr>
+    <tr><td>—</td><td>Ритм ставится чипом прямо в строке выбора</td><td>Пять человек настраиваются за минуту, без пяти отдельных форм</td></tr>
+  </table></div></div>
+</section>
+
+<section id="plan" class="screen">
+  <div class="screen-head"><h2>План и решения</h2><span class="tag">после утверждения уходит Дизайнеру</span></div>
+  <div class="grid2">
+    <div class="box"><h3>Порядок внедрения</h3>
+      <ul>
+        <li><b>1. Основа:</b> кольцо-прогресс в одном View, строка списка 56dp, правило «цвета статусов только для статусов, циан для действий».</li>
+        <li><b>2. Сегодня и Контакты:</b> шапка и фраза дня, крупная карточка первого человека, полоса статусов; поиск, «+» в шапке, фильтры без нулей.</li>
+        <li><b>3. Карточка:</b> сетка способов связи с датами, «Мы пообщались» внизу, одна лента истории, меню ⋮, снекбар после отметки.</li>
+        <li><b>4. Лист «Новый человек / Изменить»:</b> чипы ритма, «Когда общались», один лист на оба случая.</li>
+        <li><b>5. Статистика и Настройки:</b> кольцо «12 из 39», серый график, «Следующие», автосохранение.</li>
+        <li><b>6. Новые функции</b> — только после решения справа.</li>
+      </ul></div>
+    <div class="box"><h3>Нужно твоё решение</h3>
+      <ul>
+        <li><b>«Поговорили?» после возврата</b> из звонка или мессенджера. Рекомендую: убирает ручные галочки.</li>
+        <li><b>Выбор из телефонной книги</b> (разрешение на контакты). Рекомендую.</li>
+        <li><b>«Когда общались последний раз»</b> при добавлении. Рекомендую.</li>
+        <li><b>Первый запуск</b> из трёх шагов. Рекомендую.</li>
+        <li><b>Резервная копия</b> и <b>«Не беспокоить в выходные»</b>. Можно отложить.</li>
+        <li><b>Галочки ✓ в «Контактах»</b>: убрать совсем или оставить в долгом нажатии (в макете второе).</li>
+      </ul></div>
+  </div>
+</section>
+</div>
