@@ -85,12 +85,12 @@ public class HomeFragment extends Fragment {
                                         .navigate(R.id.action_pager_to_addContact));
         view.findViewById(R.id.today_pick)
                 .setOnClickListener(v -> ThreeClosestSheet.show(getChildFragmentManager()));
-        render(view, HomeState.empty());
+        render(view, HomeState.loading());
         model.getState()
                 .observe(
                         getViewLifecycleOwner(),
                         state -> {
-                            if (!state.hasContacts()) {
+                            if (state.isFirstRun()) {
                                 ThreeClosestSheet.showOnce(
                                         requireContext(), getChildFragmentManager());
                             }
@@ -104,11 +104,14 @@ public class HomeFragment extends Fragment {
                     root.findViewById(R.id.home_content), new AutoTransition());
         }
         shown = state;
+        // Until Room answers, the page stays an empty background: no first-run flash.
+        root.findViewById(R.id.home_content)
+                .setVisibility(state.loaded() ? View.VISIBLE : View.INVISIBLE);
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         ((TextView) root.findViewById(R.id.welcome_card)).setText(HomeTexts.greeting(hour));
 
         boolean allGood = state.isAllGood();
-        root.findViewById(R.id.today_start).setVisibility(visible(!state.hasContacts()));
+        root.findViewById(R.id.today_start).setVisibility(visible(state.isFirstRun()));
         renderTitle(root.findViewById(R.id.home_title), state);
         renderProgress(root, state);
         renderPraise(root.findViewById(R.id.home_praise), state, hour, allGood);

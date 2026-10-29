@@ -202,6 +202,19 @@ public class HomeStateTest {
         assertEquals(0, state.goal());
     }
 
+    @Test
+    public void loading_isNotTheFirstRun_untilRoomAnswersWithNoContacts() {
+        HomeState loading = HomeState.loading();
+        HomeState beforeRoom = HomeState.of(null, null, null, NOW, START);
+        HomeState noContacts = HomeState.of(List.of(), List.of(), List.of(), NOW, START);
+
+        assertFalse(loading.loaded());
+        assertFalse(loading.isFirstRun());
+        assertFalse(beforeRoom.loaded());
+        assertTrue(noContacts.loaded());
+        assertTrue(noContacts.isFirstRun());
+    }
+
     private static Contact contact(String name, int limit, long lastTalk) {
         return Contact.create(name, limit, lastTalk);
     }

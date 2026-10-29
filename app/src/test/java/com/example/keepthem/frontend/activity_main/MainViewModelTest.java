@@ -106,6 +106,14 @@ public class MainViewModelTest {
         assertTrue(last().open().stream().noneMatch(item -> item.name().equals("C0")));
     }
 
+    @Test
+    public void roomWithNoContacts_isTheFirstRun() {
+        contacts.setValue(List.of());
+
+        assertTrue(last().loaded());
+        assertTrue(last().isFirstRun());
+    }
+
     private HomeState last() {
         return emitted.get(emitted.size() - 1);
     }

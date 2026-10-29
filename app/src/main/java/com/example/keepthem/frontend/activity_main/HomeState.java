@@ -32,6 +32,8 @@ import java.util.UUID;
  *   <li>goal M = quota size = |open| + |today|, done N = |today|.
  *   <li>{@link #othersOpen}: someone outside the quota is not in touch now (picks the title of a
  *       closed quota, docs/design/texts.md 3.1).
+ *   <li>{@link #loaded}: false until Room has answered; then nothing is drawn, so the first-run
+ *       block never flashes before the contacts arrive.
  * </ul>
  */
 public record HomeState(
@@ -40,7 +42,8 @@ public record HomeState(
         List<Item> talkedToday,
         int talksToday,
         boolean hasContacts,
-        boolean othersOpen) {
+        boolean othersOpen,
+        boolean loaded) {
 
     static final long DAY_MS = 24L * 60L * 60L * 1000L;
 
@@ -66,8 +69,14 @@ public record HomeState(
         }
     }
 
+    /** Before the first answer from Room: Home draws nothing. */
+    public static HomeState loading() {
+        return new HomeState(List.of(), List.of(), List.of(), 0, false, false, false);
+    }
+
+    /** Room answered with no contacts: the first-run screen. */
     public static HomeState empty() {
-        return new HomeState(List.of(), List.of(), List.of(), 0, false, false);
+        return new HomeState(List.of(), List.of(), List.of(), 0, false, false, true);
     }
 
     /** Segments of the day bar. */
@@ -83,6 +92,11 @@ public record HomeState(
     /** Nobody left in today's quota: screen 2 (quota closed, or nobody to talk to). */
     public boolean isAllGood() {
         return hasContacts && open.isEmpty();
+    }
+
+    /** Room answered and there are no contacts yet: the first-run block. */
+    public boolean isFirstRun() {
+        return loaded && !hasContacts;
     }
 
     /** Everyone of a non-empty quota was talked to today. */
@@ -117,7 +131,8 @@ public record HomeState(
             List<UUID> quota,
             long now,
             long startOfDay) {
-        if (contacts == null || contacts.isEmpty()) return empty();
+        if (contacts == null) return loading();
+        if (contacts.isEmpty()) return empty();
         List<Interaction> history = interactions == null ? List.of() : interactions;
         Map<UUID, List<ContactChannel>> saved = byContact(channels);
         Map<UUID, Interaction> firstToday = new HashMap<>();
@@ -163,7 +178,8 @@ public record HomeState(
                 items(talked, saved, lastToday, now),
                 talksToday,
                 true,
-                othersOpen);
+                othersOpen,
+                true);
     }
 
     private static Map<UUID, List<ContactChannel>> byContact(
