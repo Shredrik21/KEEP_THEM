@@ -10,9 +10,14 @@
         <action
             android:id="@+id/action_pager_to_addContact"
             app:destination="@id/addContact" />
+        <!-- Opening a contact: the card rises in while the pager sinks back (anim/screen_*). -->
         <action
             android:id="@+id/action_pager_to_contactDetail"
-            app:destination="@id/contactDetail" />
+            app:destination="@id/contactDetail"
+            app:enterAnim="@anim/screen_open_enter"
+            app:exitAnim="@anim/screen_open_exit"
+            app:popEnterAnim="@anim/screen_close_enter"
+            app:popExitAnim="@anim/screen_close_exit" />
     </fragment>
 
     <!-- Redesign W: Settings is the fourth page of the pager circle (swipe or the gear). -->

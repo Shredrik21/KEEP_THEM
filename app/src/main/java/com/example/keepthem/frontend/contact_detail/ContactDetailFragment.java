@@ -338,7 +338,7 @@ public class ContactDetailFragment extends Fragment {
         flowTo(view, ConnectionStatus.HOT);
         updateBottom(view);
         lastBeforeLog = contact.getLastInteraction();
-        view.postDelayed(() -> save(view, channel), FLOW_MS);
+        view.postDelayed(() -> save(view, channel), StatusRingView.CLOSE_MS);
     }
 
     private void save(View view, @Nullable ChannelType channel) {

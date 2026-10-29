@@ -10,6 +10,7 @@ import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.PathInterpolator;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -47,16 +48,27 @@ import java.util.UUID;
  * bar "N из M". Screen 2 when nobody is left: a closed quota shows "3 из 3. Отличный вечер." under
  * "На сегодня всё" (others still out of touch) or "Все на связи" (texts.md 3.1); with nobody to
  * talk to, "Все на связи" and praise by hour; today's talks and the logo. "Мы пообщались" closes
- * the ring (450 ms), then logs the talk with "Отменить" in the Snackbar; the lists move with a
- * quiet transition.
+ * the ring ({@link StatusRingView#CLOSE_MS}), then logs the talk with "Отменить" in the Snackbar;
+ * the lists move with a quiet transition. When that talk closes the day, screen 2 ("Победная")
+ * comes in as a sequence: the title lights up, then the praise, the rows and the logo rise in turn,
+ * while MainActivity's warm light flares.
  */
 public class HomeFragment extends Fragment {
 
-    /** Matches the ring closing in {@link StatusRingView#animateClose()}. */
-    private static final long CLOSE_MS = 450L;
-
     private static final float TITLE_GLOW_DP = 18f;
     private static final float TITLE_GLOW_ALPHA = 0.55f;
+
+    /** Victory entrance: the title first, then each block below it, one beat apart. */
+    private static final long TITLE_IN_MS = 700L;
+
+    private static final long BLOCK_IN_MS = 520L;
+    private static final long BLOCK_STEP_MS = 90L;
+    private static final long FIRST_BLOCK_DELAY_MS = 260L;
+    private static final float TITLE_FROM_SCALE = 0.9f;
+    private static final float RISE_DP = 18f;
+
+    /** Room for the title's glow around its text, from fragment_home.xml. */
+    private static final float TITLE_PAD_DP = 32f;
 
     private MainViewModel model;
     @Nullable private HomeState shown;
@@ -76,7 +88,8 @@ public class HomeFragment extends Fragment {
         shown = null;
         ViewModelProvider.Factory factory =
                 AppContainer.from(requireContext()).getViewModelFactory();
-        model = new ViewModelProvider(this, factory).get(MainViewModel.class);
+        // Shared with MainActivity, which lights the whole app while the day is closed.
+        model = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
         GradientTextHelper.doGradientTextForLogo(view.findViewById(R.id.logo));
         view.findViewById(R.id.today_add)
                 .setOnClickListener(
@@ -99,7 +112,11 @@ public class HomeFragment extends Fragment {
     }
 
     private void render(View root, HomeState state) {
-        if (shown != null && shown.hasContacts() && ValueAnimator.areAnimatorsEnabled()) {
+        boolean animate =
+                shown != null && shown.hasContacts() && ValueAnimator.areAnimatorsEnabled();
+        boolean victory =
+                animate && !shown.isAllGood() && state.isAllGood() && TalkLogger.justLogged();
+        if (animate && !victory) {
             TransitionManager.beginDelayedTransition(
                     root.findViewById(R.id.home_content), new AutoTransition());
         }
@@ -116,6 +133,69 @@ public class HomeFragment extends Fragment {
         renderAlso(root, state);
         renderToday(root, state, allGood);
         root.findViewById(R.id.home_footer).setVisibility(visible(allGood));
+        if (victory) enterVictory(root);
+    }
+
+    /**
+     * Screen 2 after the closing talk: the title grows in from 90% while its glow lights up, then
+     * every visible block under it rises 18dp and fades in, one after another, the logo last.
+     */
+    private void enterVictory(View root) {
+        PathInterpolator ease = new PathInterpolator(0.2f, 0f, 0f, 1f);
+        TextView title = root.findViewById(R.id.home_title);
+        int glow =
+                StatusTheme.withAlpha(
+                        ContextCompat.getColor(requireContext(), R.color.hot_orange),
+                        TITLE_GLOW_ALPHA);
+        title.setAlpha(0f);
+        title.setScaleX(TITLE_FROM_SCALE);
+        title.setScaleY(TITLE_FROM_SCALE);
+        // Grows from the start of the text, which sits behind the title's glow padding.
+        title.setPivotX(dp(TITLE_PAD_DP));
+        title.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(TITLE_IN_MS)
+                .setInterpolator(ease)
+                .setUpdateListener(
+                        a ->
+                                title.setShadowLayer(
+                                        Math.max(1f, dp(TITLE_GLOW_DP) * a.getAnimatedFraction()),
+                                        0f,
+                                        0f,
+                                        glow))
+                .withEndAction(() -> title.setShadowLayer(dp(TITLE_GLOW_DP), 0f, 0f, glow))
+                .start();
+        ViewGroup content = root.findViewById(R.id.home_content);
+        ViewGroup doneRows = root.findViewById(R.id.home_done_list);
+        long delay = FIRST_BLOCK_DELAY_MS;
+        for (int i = content.indexOfChild(title) + 1; i < content.getChildCount(); i++) {
+            View block = content.getChildAt(i);
+            // The spacer has no id and nothing to show.
+            if (block.getVisibility() != View.VISIBLE || block.getId() == View.NO_ID) continue;
+            if (block == doneRows) {
+                for (int row = 0; row < doneRows.getChildCount(); row++) {
+                    rise(doneRows.getChildAt(row), delay, ease);
+                    delay += BLOCK_STEP_MS;
+                }
+                continue;
+            }
+            rise(block, delay, ease);
+            delay += BLOCK_STEP_MS;
+        }
+    }
+
+    private void rise(View view, long delay, PathInterpolator ease) {
+        view.setAlpha(0f);
+        view.setTranslationY(dp(RISE_DP));
+        view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(delay)
+                .setDuration(BLOCK_IN_MS)
+                .setInterpolator(ease)
+                .start();
     }
 
     private void renderTitle(TextView title, HomeState state) {
@@ -272,7 +352,7 @@ public class HomeFragment extends Fragment {
     private void talk(HomeState.Item item, StatusRingView ring, View button) {
         button.setEnabled(false);
         ring.animateClose();
-        long delay = ValueAnimator.areAnimatorsEnabled() ? CLOSE_MS : 0L;
+        long delay = ValueAnimator.areAnimatorsEnabled() ? StatusRingView.CLOSE_MS : 0L;
         button.postDelayed(
                 () -> {
                     if (getView() == null) return;

@@ -43,7 +43,7 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
             };
 
     /** Ring closing time of StatusRingView; the talk is logged after it, so the row moves last. */
-    private static final long CLOSE_MS = 450L;
+    private static final long CLOSE_MS = StatusRingView.CLOSE_MS;
 
     interface OnRowAction {
         void onAction(ContactListItem contact);
