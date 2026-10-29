@@ -5,6 +5,7 @@ import android.animation.ValueAnimator;
 import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.animation.PathInterpolator;
@@ -74,6 +75,7 @@ public class ContactDetailFragment extends Fragment {
     private static final int MENU_DELETE = 2;
     private static final int EMPTY_NOTES_SP = 15;
     private static final float TOP_SCRIM_SCROLL_DP = 24f;
+    private static final int ALPHA_MAX = 255;
 
     private AppContainer container;
     private UUID contactId;
@@ -190,15 +192,17 @@ public class ContactDetailFragment extends Fragment {
     private void followRing(View root) {
         ScrollView scroll = root.findViewById(R.id.detail_scroll);
         View ring = root.findViewById(R.id.detail_avatar);
-        View scrim = root.findViewById(R.id.detail_top_scrim);
+        Drawable scrim = root.findViewById(R.id.detail_top_bar).getBackground().mutate();
         float scrimSpan = TOP_SCRIM_SCROLL_DP * getResources().getDisplayMetrics().density;
         Runnable place =
                 () -> {
                     haze.setCenter(
                             root.getWidth() / 2f,
                             ring.getY() + ring.getHeight() / 2f - scroll.getScrollY());
-                    scrim.setAlpha(Math.min(1f, scroll.getScrollY() / scrimSpan));
+                    float shown = Math.min(1f, scroll.getScrollY() / scrimSpan);
+                    scrim.setAlpha(Math.round(shown * ALPHA_MAX));
                 };
+        scrim.setAlpha(0);
         scroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> place.run());
         ring.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> place.run());
     }

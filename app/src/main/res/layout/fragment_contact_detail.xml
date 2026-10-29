@@ -180,24 +180,15 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Pinned top: back and ⋮ stay put while the card scrolls (bug 29.10 #5). The scrim behind
-         them fades in with the scroll so content passes under the buttons, not through them. -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top">
-
-        <View
-            android:id="@+id/detail_top_scrim"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:alpha="0"
-            android:background="@drawable/w_top_fade" />
-
+    <!-- Pinned top: back and ⋮ stay put while the card scrolls (bug 29.10 #5). Its background, the
+         scrim w_top_fade, fades in with the scroll (alpha set in code, 0 at the top) so content
+         passes under the buttons, not through them. -->
         <LinearLayout
             android:id="@+id/detail_top_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:background="@drawable/w_top_fade"
             android:orientation="horizontal"
             android:paddingHorizontal="8dp"
             android:paddingTop="10dp"
@@ -230,7 +221,6 @@
                 android:src="@drawable/ic_more"
                 app:tint="@color/icon_secondary" />
         </LinearLayout>
-    </FrameLayout>
 
     <!-- Pinned bottom: a 24dp fade into the screen colour above the button, then the button on the
          screen colour (Designer 2026-10-28). The scroll content ends 24dp above the fade. -->

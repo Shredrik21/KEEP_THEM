@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Redesign W, thread 3: room around a contact row card for its halo. Two rows 4dp + 4dp apart give
-     the spec's 8dp gap; the list's 10dp side padding + 6dp puts the card 16dp from the screen edge. -->
+     the spec's 8dp gap. The list has no side padding: the 16dp here put the card 16dp from the screen
+     edge and give the 22dp halo room, so it is not cut by a straight edge (bug 29.10 #2). -->
 <resources>
-    <dimen name="w_row_halo_x">6dp</dimen>
+    <dimen name="w_row_halo_x">16dp</dimen>
     <dimen name="w_row_halo_y">4dp</dimen>
 </resources>
