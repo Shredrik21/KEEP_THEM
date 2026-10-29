@@ -7,6 +7,7 @@ import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.interaction.domain.Interaction;
+import com.example.keepthem.usecase.home.DailyQuotaUseCase;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,15 +18,16 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * What Home shows (redesign W, screens 1 and 2), computed from the database only.
+ * What Home shows (redesign W, screens 1 and 2, day quota of ADR-22), computed from the database
+ * and today's quota only.
  *
  * <ul>
- *   <li>{@link #open}: contacts whose ring is open now (CHILLY/COLD), longest silence relative to
- *       the limit first; the first one is the large card.
- *   <li>{@link #today}: contacts talked to today that were open at the start of the day; they light
- *       the segments of the day bar.
+ *   <li>{@link #open}: people of today's quota not talked to yet, most urgent first; the first one
+ *       is the large card.
+ *   <li>{@link #today}: people of today's quota talked to today, first talk first; they light the
+ *       segments of the day bar.
  *   <li>{@link #talkedToday}: everyone talked to today, newest talk first (screen 2).
- *   <li>goal M = |open| + |today|, done N = |today|.
+ *   <li>goal M = quota size = |open| + |today|, done N = |today|.
  * </ul>
  */
 public record HomeState(
@@ -73,53 +75,74 @@ public record HomeState(
         return today.size();
     }
 
-    /** No open rings: screen 2 "Все на связи". */
+    /** Nobody left in today's quota: screen 2 (quota closed, or nobody to talk to). */
     public boolean isAllGood() {
         return hasContacts && open.isEmpty();
     }
 
-    /**
-     * @param startOfDay local midnight of {@code now}; a talk at or after it is "today"
-     */
+    /** Everyone of a non-empty quota was talked to today. */
+    public boolean isQuotaClosed() {
+        return isAllGood() && !today.isEmpty();
+    }
+
+    /** With a quota picked afresh instead of the kept one (previews, tests). */
     public static HomeState of(
             @Nullable List<Contact> contacts,
             @Nullable List<Interaction> interactions,
             @Nullable List<ContactChannel> channels,
             long now,
             long startOfDay) {
+        List<UUID> quota =
+                DailyQuotaUseCase.pick(
+                        contacts == null ? List.of() : contacts,
+                        interactions == null ? List.of() : interactions,
+                        now,
+                        startOfDay);
+        return of(contacts, interactions, channels, quota, now, startOfDay);
+    }
+
+    /**
+     * @param quota ids of today's quota, most urgent first ({@link DailyQuotaUseCase})
+     * @param startOfDay local midnight of {@code now}; a talk at or after it is "today"
+     */
+    public static HomeState of(
+            @Nullable List<Contact> contacts,
+            @Nullable List<Interaction> interactions,
+            @Nullable List<ContactChannel> channels,
+            List<UUID> quota,
+            long now,
+            long startOfDay) {
         if (contacts == null || contacts.isEmpty()) return empty();
         List<Interaction> history = interactions == null ? List.of() : interactions;
         Map<UUID, List<ContactChannel>> saved = byContact(channels);
-        Map<UUID, Long> lastBeforeToday = new HashMap<>();
         Map<UUID, Interaction> firstToday = new HashMap<>();
         Map<UUID, Interaction> lastToday = new HashMap<>();
         int talksToday = 0;
         for (Interaction talk : history) {
-            UUID id = talk.getContactId();
             long time = talk.getTimestamp();
-            if (time < startOfDay) {
-                lastBeforeToday.merge(id, time, Math::max);
-                continue;
-            }
-            if (time > now) continue;
+            if (time < startOfDay || time > now) continue;
             talksToday++;
+            UUID id = talk.getContactId();
             Interaction first = firstToday.get(id);
             if (first == null || time < first.getTimestamp()) firstToday.put(id, talk);
             Interaction last = lastToday.get(id);
             if (last == null || time > last.getTimestamp()) lastToday.put(id, talk);
         }
 
-        List<Contact> open = new ArrayList<>();
-        List<Contact> today = new ArrayList<>();
+        Map<UUID, Contact> byId = new HashMap<>();
         List<Contact> talked = new ArrayList<>();
         for (Contact contact : contacts) {
-            if (isOpen(contact.getConnectionStatus(now))) open.add(contact);
-            if (!lastToday.containsKey(contact.getId())) continue;
-            talked.add(contact);
-            Long before = lastBeforeToday.get(contact.getId());
-            if (before != null && wasOpenAt(contact, before, startOfDay)) today.add(contact);
+            byId.put(contact.getId(), contact);
+            if (lastToday.containsKey(contact.getId())) talked.add(contact);
         }
-        open.sort(mostUrgentFirst(now));
+        List<Contact> open = new ArrayList<>();
+        List<Contact> today = new ArrayList<>();
+        for (UUID id : quota) {
+            Contact contact = byId.get(id);
+            if (contact == null) continue;
+            if (lastToday.containsKey(id)) today.add(contact);
+            else open.add(contact);
+        }
         today.sort(Comparator.comparingLong(c -> firstToday.get(c.getId()).getTimestamp()));
         talked.sort(
                 Comparator.comparingLong((Contact c) -> -lastToday.get(c.getId()).getTimestamp()));
@@ -129,30 +152,6 @@ public record HomeState(
                 items(talked, saved, lastToday, now),
                 talksToday,
                 true);
-    }
-
-    static boolean isOpen(ConnectionStatus status) {
-        return status == ConnectionStatus.CHILLY || status == ConnectionStatus.COLD;
-    }
-
-    /** The contact's status at the start of the day, judged by its last talk before it. */
-    private static boolean wasOpenAt(Contact contact, long lastTalk, long startOfDay) {
-        Contact morning =
-                new Contact(
-                        contact.getId(), contact.getName(), contact.getThresholdDays(), lastTalk);
-        return isOpen(morning.getConnectionStatus(startOfDay));
-    }
-
-    /** Silence relative to the limit, not cut at the limit; ties go by name. */
-    static Comparator<Contact> mostUrgentFirst(long now) {
-        return Comparator.comparingDouble((Contact c) -> -silence(c, now))
-                .thenComparing(Contact::getName, String.CASE_INSENSITIVE_ORDER);
-    }
-
-    static double silence(Contact contact, long now) {
-        if (contact.getThresholdDays() <= 0) return 0;
-        return (now - contact.getLastInteraction())
-                / (double) (contact.getThresholdDays() * DAY_MS);
     }
 
     private static Map<UUID, List<ContactChannel>> byContact(

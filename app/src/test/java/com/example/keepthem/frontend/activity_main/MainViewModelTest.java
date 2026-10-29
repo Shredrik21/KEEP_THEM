@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.interaction.domain.Interaction;
+import com.example.keepthem.usecase.home.DailyQuotaUseCase;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -36,7 +37,9 @@ public class MainViewModelTest {
         contacts = new MutableLiveData<>();
         interactions = new MutableLiveData<>();
         MutableLiveData<List<ContactChannel>> channels = new MutableLiveData<>();
-        viewModel = new MainViewModel(contacts, interactions, channels, () -> NOW, now -> START);
+        DailyQuotaUseCase quota = new DailyQuotaUseCase(new MemoryStore());
+        viewModel =
+                new MainViewModel(contacts, interactions, channels, quota, () -> NOW, now -> START);
         viewModel.getState().observeForever(emitted::add);
     }
 
@@ -81,7 +84,43 @@ public class MainViewModelTest {
         assertEquals(midnight, MainViewModel.localMidnight(midnight + DAY / 3));
     }
 
+    @Test
+    public void quota_holdsAtMostThree_andATalkClosesASegmentWithoutBringingInTheFourth() {
+        List<Contact> cold = new ArrayList<>();
+        for (int i = 0; i < 4; i++) cold.add(Contact.create("C" + i, 7, NOW - (8 + i) * DAY));
+        contacts.setValue(cold);
+        interactions.setValue(List.of());
+        assertEquals(3, last().goal());
+        HomeState.Item first = last().open().get(0);
+        assertEquals("C3", first.name());
+
+        List<Contact> after = new ArrayList<>(cold);
+        after.replaceAll(
+                c -> c.getId().equals(first.id()) ? new Contact(c.getId(), "C3", 7, NOW) : c);
+        contacts.setValue(after);
+        interactions.setValue(List.of(Interaction.create(first.id(), NOW, null, null)));
+
+        assertEquals(3, last().goal());
+        assertEquals(1, last().done());
+        assertEquals(2, last().open().size());
+        assertTrue(last().open().stream().noneMatch(item -> item.name().equals("C0")));
+    }
+
     private HomeState last() {
         return emitted.get(emitted.size() - 1);
+    }
+
+    private static final class MemoryStore implements DailyQuotaUseCase.Store {
+        private DailyQuotaUseCase.Saved saved;
+
+        @Override
+        public DailyQuotaUseCase.Saved load() {
+            return saved;
+        }
+
+        @Override
+        public void save(DailyQuotaUseCase.Saved saved) {
+            this.saved = saved;
+        }
     }
 }

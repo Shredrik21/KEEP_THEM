@@ -7,19 +7,23 @@ import androidx.lifecycle.ViewModel;
 import com.example.keepthem.backend.channel.domain.ContactChannel;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.interaction.domain.Interaction;
+import com.example.keepthem.usecase.home.DailyQuotaUseCase;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.LongSupplier;
 import java.util.function.LongUnaryOperator;
 
 /**
- * Home state (redesign W): open rings, today's talks and the day goal, recomputed whenever
- * contacts, interactions or channels change, and on {@link #refresh} (e.g. after midnight).
+ * Home state (redesign W): today's quota (ADR-22), today's talks and the day goal, recomputed
+ * whenever contacts, interactions or channels change, and on {@link #refresh} (e.g. after midnight,
+ * when a new quota is picked).
  */
 public class MainViewModel extends ViewModel {
     private final MediatorLiveData<HomeState> state = new MediatorLiveData<>();
     private final LongUnaryOperator startOfDay;
+    private final DailyQuotaUseCase quota;
     private List<Contact> lastContacts;
     private List<Interaction> lastInteractions;
     private List<ContactChannel> lastChannels;
@@ -28,17 +32,20 @@ public class MainViewModel extends ViewModel {
             LiveData<List<Contact>> contacts,
             LiveData<List<Interaction>> interactions,
             LiveData<List<ContactChannel>> channels,
+            DailyQuotaUseCase quota,
             LongSupplier clock) {
-        this(contacts, interactions, channels, clock, MainViewModel::localMidnight);
+        this(contacts, interactions, channels, quota, clock, MainViewModel::localMidnight);
     }
 
     MainViewModel(
             LiveData<List<Contact>> contacts,
             LiveData<List<Interaction>> interactions,
             LiveData<List<ContactChannel>> channels,
+            DailyQuotaUseCase quota,
             LongSupplier clock,
             LongUnaryOperator startOfDay) {
         this.startOfDay = startOfDay;
+        this.quota = quota;
         state.addSource(
                 contacts,
                 list -> {
@@ -69,13 +76,10 @@ public class MainViewModel extends ViewModel {
     }
 
     private void publish(long now) {
+        long midnight = startOfDay.applyAsLong(now);
+        List<UUID> today = quota.quotaFor(lastContacts, lastInteractions, now, midnight);
         state.setValue(
-                HomeState.of(
-                        lastContacts,
-                        lastInteractions,
-                        lastChannels,
-                        now,
-                        startOfDay.applyAsLong(now)));
+                HomeState.of(lastContacts, lastInteractions, lastChannels, today, now, midnight));
     }
 
     /** Local midnight of {@code now} in the device time zone. */

@@ -151,6 +151,55 @@ public class HomeStateTest {
         assertTrue(state.talkedToday().isEmpty());
     }
 
+    @Test
+    public void quota_limitsOpenToItsPeople_inItsOrder_andSkipsDeletedOnes() {
+        Contact a = contact("A", 7, NOW - 20 * DAY);
+        Contact b = contact("B", 7, NOW - 30 * DAY);
+        Contact notInQuota = contact("Not in quota", 7, NOW - 40 * DAY);
+        List<UUID> quota = List.of(a.getId(), UUID.randomUUID(), b.getId());
+
+        HomeState state =
+                HomeState.of(List.of(a, b, notInQuota), List.of(), List.of(), quota, NOW, START);
+
+        assertEquals(2, state.open().size());
+        assertEquals("A", state.open().get(0).name());
+        assertEquals("B", state.open().get(1).name());
+        assertEquals(2, state.goal());
+        assertFalse(state.isQuotaClosed());
+    }
+
+    @Test
+    public void quota_isClosedWhenEveryoneOfItWasTalkedToToday() {
+        UUID id = UUID.randomUUID();
+        Contact talked = new Contact(id, "Kostya", 7, NOW - HOUR);
+        Contact other = contact("Other", 7, NOW - 20 * DAY);
+
+        HomeState state =
+                HomeState.of(
+                        List.of(talked, other),
+                        List.of(talk(id, NOW - HOUR, null)),
+                        List.of(),
+                        List.of(id),
+                        NOW,
+                        START);
+
+        assertTrue(state.isAllGood());
+        assertTrue(state.isQuotaClosed());
+        assertEquals(1, state.done());
+        assertEquals(1, state.goal());
+    }
+
+    @Test
+    public void emptyQuota_isAllGoodButNotClosed() {
+        Contact hot = contact("Hot", 10, NOW - DAY);
+
+        HomeState state = HomeState.of(List.of(hot), List.of(), List.of(), List.of(), NOW, START);
+
+        assertTrue(state.isAllGood());
+        assertFalse(state.isQuotaClosed());
+        assertEquals(0, state.goal());
+    }
+
     private static Contact contact(String name, int limit, long lastTalk) {
         return Contact.create(name, limit, lastTalk);
     }

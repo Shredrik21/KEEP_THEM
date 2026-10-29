@@ -21,6 +21,7 @@
 | [ADR-14](#adr-14) | Interaction history in its own table; `last_interaction` is a cache updated in the same transaction | accepted | 2026-10-24 |
 | [ADR-15](#adr-15) | Instrumented tests via `adb shell am instrument`, not `connectedAndroidTest` | accepted | 2026-10-24 |
 | [ADR-16](#adr-16) | Hybrid navigation: Navigation component + `ViewPager2` pages (refines ADR-7) | accepted | 2026-10-24 |
+| [ADR-22](#adr-22) | Home day quota of at most 3 people, kept for the day in SharedPreferences | accepted | 2026-10-29 |
 
 ---
 
@@ -159,3 +160,11 @@
 **Decision:** done now — R8 for release with explicit keep rules, `versionName` `1.0-mvp`, all user-visible text in Russian (validator messages translated; use-case messages stay Java constants because use cases have no `Context`), monochrome notification icon. Postponed to "Отложено": `applicationId` (changing it makes a new app on the phone without the current data), signing config, app icon, publishing and languages.
 **Alternatives:** move use-case errors to `strings.xml` through error codes (more code for one language); change `applicationId` now (the developer's installed data would stay in the old app).
 **Consequences:** `assembleRelease` builds an unsigned, shrunk APK; publishing needs the postponed items.
+
+### ADR-22
+**Status:** accepted · **Date:** 2026-10-29 · **Phase:** after MVP (Home day quota)
+
+**Context:** Home listed every contact that is not in touch (CHILLY/COLD), so with many cold contacts the day goal was too big and grew during the day. The developer asked for a fixed day quota of at most three people.
+**Decision:** `usecase/home/DailyQuotaUseCase` picks min(3, not in touch) once a day — not in touch this morning (by the last talk before local midnight) or now, longest silence relative to the limit first, ties by name — and keeps it in SharedPreferences `home_quota` (`day` = local midnight in ms, `ids` = UUIDs joined by commas) through `backend/HomeQuotaPrefs`. The same day reuses the kept ids: a talk does not bring in a new person, a deleted contact drops out without replacement; a new midnight picks again. An empty pick is not kept, so someone who cools down later the same day still gets a quota. Until interactions are loaded the pick is shown but not kept.
+**Alternatives:** a Room table `daily_quota` (migration v3→v4 for two values that only matter today); recompute the quota on every change without keeping it (a talk would pull in the next cold contact, the goal never closes).
+**Consequences:** no DB migration; the quota is lost if app data is cleared (a new pick that day); a time-zone change moves midnight and picks again.

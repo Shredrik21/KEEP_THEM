@@ -47,6 +47,13 @@ public final class HomeTexts {
                 + context.getString(praiseTail(hourOfDay));
     }
 
+    /** "Список дня закрыт. 3 разговора за день." (temporary text until docs/design/texts.md). */
+    public static String quotaClosed(Context context, int talksToday) {
+        return context.getString(R.string.w_quota_closed)
+                + " "
+                + RuPlurals.format(context, R.array.w_talks_today, talksToday);
+    }
+
     /** "Давно не общались · 20 дней" (COLD) or "Общались 8 дней назад" (CHILLY). */
     public static String openLine(Context context, ConnectionStatus status, long daysSilent) {
         int forms = status == ConnectionStatus.COLD ? R.array.w_open_long : R.array.w_open_ago;

@@ -228,6 +228,9 @@
     <string name="settings_open">Настройки</string>
     <string name="w_home_title_open">Пора пообщаться</string>
     <string name="w_home_title_all_good">Все на связи</string>
+    <!-- Day quota closed (ADR-22); temporary, final text in docs/design/texts.md -->
+    <string name="w_home_title_quota_closed">На сегодня всё</string>
+    <string name="w_quota_closed">Список дня закрыт.</string>
     <string name="w_day_progress">%1$d из %2$d</string>
     <string name="w_section_also">Также стоит пообщаться</string>
     <string name="w_section_today">Сегодня пообщались с</string>
