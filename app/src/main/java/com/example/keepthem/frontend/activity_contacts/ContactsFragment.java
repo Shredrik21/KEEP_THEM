@@ -64,6 +64,7 @@ public class ContactsFragment extends Fragment {
         RecyclerView recyclerView = view.findViewById(R.id.contacts_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerView.setAdapter(new ConcatAdapter(openHeader, open, closedHeader, closed));
+        recyclerView.addItemDecoration(new HaloDecoration());
 
         view.findViewById(R.id.contacts_add_contact_button)
                 .setOnClickListener(
