@@ -15,8 +15,4 @@
 **Insets:** `PagerFragment#keepTabsBelowSystemBars` pads the floating tab row by `systemBars|displayCutout` and pads every page, Home included, by the tabs' height and the navigation bar (original top padding kept in tag `R.id.pager`).
 **Settings page:** `SettingsFragment` is page 3 of the circle (no nav destination any more); PagerFragment pads it like every page; no back arrow, only the title «Настройки»; system Back returns to Home.
 **Fixed 2026-10-28 (phone):** after Back from a contact screen the pager view was rebuilt without saved state and jumped to Home while Contacts stayed shown with «Главная» lit; at start the indicator under «Главная» was missing (resized inside a layout pass).
-<<<<<<< HEAD
-**Verified against code:** 2026-10-29, item 1.2 (toothed cog, 45° gradient, quarter turn on Settings); 2026-10-28, redesign W thread 2 (circle with Settings, `PagerLoop`, indicator under the gear, tab sync after Back); 2026-10-27 (Home screens 1 and 2, text tabs, outline gear)
-=======
-**Verified against code:** 2026-10-29, Home day quota (ADR-22); 2026-10-28, redesign W thread 2 (circle with Settings, `PagerLoop`, indicator under the gear, tab sync after Back); 2026-10-27 (Home screens 1 and 2, text tabs, outline gear)
->>>>>>> feature/home-quota
+**Verified against code:** 2026-10-29, Home day quota (ADR-22); 2026-10-29, item 1.2 (toothed cog, 45° gradient, quarter turn on Settings); 2026-10-28, redesign W thread 2 (circle with Settings, `PagerLoop`, indicator under the gear, tab sync after Back); 2026-10-27 (Home screens 1 and 2, text tabs, outline gear)
