@@ -7,6 +7,7 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -48,6 +49,8 @@ public class PagerFragment extends Fragment {
     private static final String KEY_SWIPE_HINT_SHOWN = "swipe_hint_shown";
     private static final int SWIPE_HINT_DP = 24;
     private static final long SWIPE_HINT_MS = 600L;
+    private static final float GEAR_TURN_DEGREES = 90f;
+    private static final long GEAR_TURN_MS = 450L;
 
     private ViewPager2 pager;
     private final TextView[] tabs = new TextView[TAB_COUNT];
@@ -163,8 +166,17 @@ public class PagerFragment extends Fragment {
         }
         if (gear == null) return;
         boolean settings = page == PAGE_SETTINGS;
-        if (gear.isSelected() == settings && gear.getDrawable() != null) return;
+        boolean shown = gear.getDrawable() != null;
+        if (gear.isSelected() == settings && shown) return;
         gear.setSelected(settings);
+        if (settings && shown) {
+            // Arriving at Settings turns the cog a quarter, like a gear catching (item 1.2).
+            gear.animate()
+                    .rotationBy(GEAR_TURN_DEGREES)
+                    .setDuration(GEAR_TURN_MS)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+        }
         gear.setImageResource(settings ? R.drawable.ic_settings_gradient : R.drawable.ic_settings);
         gear.setImageTintList(
                 settings

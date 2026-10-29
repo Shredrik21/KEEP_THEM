@@ -10,7 +10,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
-import android.graphics.DashPathEffect;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -18,6 +17,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.util.LruCache;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.animation.PathInterpolator;
 
@@ -37,7 +37,8 @@ import com.example.keepthem.backend.contact.domain.ConnectionStatus;
  *
  * <p>The glow needs room around the ring: the ring is inset by {@code app:glowRoom} (8dp by
  * default), so a 44dp ring lives in a 60dp view. The blurred glow is drawn once into a bitmap and
- * cached by colour and size, so list rows never blur in {@code onDraw}.
+ * cached by colour and size, so list rows never blur in {@code onDraw}. The glow never grows past
+ * the view's edge: with little room it gets narrower instead of being cut square by the bounds.
  */
 public class StatusRingView extends View {
     public static final float DEFAULT_GLOW_ROOM_DP = 8f;
@@ -52,23 +53,33 @@ public class StatusRingView extends View {
     private static final float COLD_TRACK_ALPHA = 0.5f;
 
     /**
-     * Cold track: round dots, one every 5.2 units per 100 units of circumference (2 dash + 3.2
-     * gap). The dash is almost zero and the round cap makes it a dot of the track's width, so the
-     * 128dp card ring shows dots like the 44dp list ring, not dashes.
+     * Cold track: 19 round dots (one per ~5.2% of the circumference) at equal angles from 12
+     * o'clock, so the gaps never drift; dots under the arc and next to its caps are skipped.
      */
-    private static final float DOT_STEP_SHARE = 0.052f;
+    private static final int TRACK_DOTS = 19;
 
-    private static final float DOT_DASH_PX = 0.01f;
     private static final int NUMBER_WEIGHT = 600;
     private static final int DAYS_WEIGHT = 700;
 
-    private static final long CLOSE_MS = 450L;
-    private static final float GLOW_FLASH = 0.35f;
-    private static final float GLOW_FLASH_GROWTH = 0.1f;
-    private static final float SPARK_START = 0.6f;
-    private static final float SPARK_TRAVEL_DP = 7f;
-    private static final float SPARK_RADIUS_DP = 2f;
-    private static final double SPARK_SPREAD = Math.toRadians(40);
+    /** Whole closing: the arc runs to the joint, then the ring blooms. Callers wait this long. */
+    public static final long CLOSE_MS = 800L;
+
+    /** Share of {@link #CLOSE_MS} the arc takes to reach the joint. */
+    private static final float ARC_SHARE = 0.55f;
+
+    /** The bloom starts a little before the arc lands, so the two read as one gesture. */
+    private static final float BLOOM_START = 0.47f;
+
+    private static final float GLOW_FLASH = 0.45f;
+    private static final float GLOW_FLASH_GROWTH = 0.12f;
+    private static final float RING_PULSE = 0.06f;
+    private static final float WAVE_ALPHA = 0.6f;
+    private static final float WAVE_THINNING = 0.75f;
+    private static final float HEAD_HALO_ALPHA = 0.35f;
+    private static final float HEAD_HALO_SCALE = 1.6f;
+    private static final float HEAD_CORE_SCALE = 0.55f;
+    private static final float HEAD_FADE_IN = 3f;
+    private static final float EDGE_DP = 1f;
     private static final int GLOW_CACHE_SIZE = 24;
     private static final int ALPHA_MAX = 255;
 
@@ -84,7 +95,8 @@ public class StatusRingView extends View {
     private final Paint discPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint photoPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glowPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
-    private final Paint sparkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint headPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint captionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final ArgbEvaluator argb = new ArgbEvaluator();
@@ -106,10 +118,10 @@ public class StatusRingView extends View {
     private boolean showDays;
     @Nullable private ValueAnimator closing;
 
-    /** 0..1 while closing; drives the glow flash and the sparks. */
+    /** 0..1 while closing; drives the arc, the glow flash and the bloom. */
     private float closeProgress = -1f;
 
-    private float trackDashCircumference = -1f;
+    private boolean landed;
 
     public StatusRingView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -122,9 +134,11 @@ public class StatusRingView extends View {
 
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeCap(Paint.Cap.ROUND);
-        trackPaint.setStyle(Paint.Style.STROKE);
+        trackPaint.setStyle(Paint.Style.FILL);
         discPaint.setColor(ContextCompat.getColor(context, R.color.surface_field));
-        sparkPaint.setColor(ContextCompat.getColor(context, R.color.hot_orange_text));
+        headPaint.setColor(ContextCompat.getColor(context, R.color.hot_orange_text));
+        wavePaint.setStyle(Paint.Style.STROKE);
+        wavePaint.setColor(ContextCompat.getColor(context, R.color.hot_orange));
         textPaint.setTypeface(numberTypeface(context));
         daysTypeface =
                 Typeface.create(ResourcesCompat.getFont(context, R.font.exo2), DAYS_WEIGHT, true);
@@ -177,9 +191,10 @@ public class StatusRingView extends View {
     }
 
     /**
-     * After "Мы пообщались": the arc closes to 100% in 450 ms, its colour walks the scale to
-     * hot_orange, two sparks fly from the joint and the glow flashes, then settles to HOT. With
-     * system animations off the ring jumps to the end state.
+     * After "Мы пообщались" ({@link #CLOSE_MS}): a light leads the arc to the joint while its
+     * colour walks the scale to hot_orange; on landing the phone ticks, the ring pulses once, a
+     * thin wave rolls out from it and the glow flares, then settles to HOT. With system animations
+     * off the ring jumps to the end state.
      */
     public void animateClose() {
         cancelClosing();
@@ -189,15 +204,22 @@ public class StatusRingView extends View {
         }
         float fromFraction = fraction;
         int fromIndex = scaleIndex(status);
+        PathInterpolator arcEase = new PathInterpolator(0.45f, 0f, 0.2f, 1f);
+        landed = false;
         ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
         animator.setDuration(CLOSE_MS);
-        animator.setInterpolator(new PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
+        animator.setInterpolator(null);
         animator.addUpdateListener(
                 v -> {
-                    float t = (float) v.getAnimatedValue();
+                    float t = v.getAnimatedFraction();
                     closeProgress = t;
-                    fraction = fromFraction + (1f - fromFraction) * t;
-                    setRingColor(scaleColor(fromIndex, t));
+                    float arc = arcEase.getInterpolation(Math.min(1f, t / ARC_SHARE));
+                    fraction = fromFraction + (1f - fromFraction) * arc;
+                    setRingColor(scaleColor(fromIndex, arc));
+                    if (!landed && t >= ARC_SHARE) {
+                        landed = true;
+                        performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+                    }
                     invalidate();
                 });
         animator.addListener(
@@ -234,11 +256,16 @@ public class StatusRingView extends View {
         float cy = getHeight() / 2f;
         float stroke = RingArc.strokeDp(size / density) * density;
         float radius = size / 2f - stroke / 2f;
-        drawGlow(canvas, cx, cy, radius, stroke);
+        float bloom = bloom();
+        drawGlow(canvas, cx, cy, radius, stroke, bloom);
+        drawWave(canvas, cx, cy, radius, stroke, bloom);
+        float pulse = 1f + RING_PULSE * (float) Math.sin(Math.PI * bloom);
+        canvas.save();
+        canvas.scale(pulse, pulse, cx, cy);
         oval.set(cx - radius, cy - radius, cx + radius, cy + radius);
         arcPaint.setStrokeWidth(stroke);
         if (status == ConnectionStatus.COLD && closeProgress < 0f) {
-            drawColdTrack(canvas, radius, stroke);
+            drawColdTrack(canvas, cx, cy, radius, stroke);
         }
         if (fraction >= 1f) {
             canvas.drawCircle(cx, cy, radius, arcPaint);
@@ -247,24 +274,42 @@ public class StatusRingView extends View {
         }
         float inner = radius - stroke / 2f - PHOTO_GAP_DP * density;
         drawInside(canvas, cx, cy, inner);
-        drawSparks(canvas, cx, cy - radius);
+        drawHead(canvas, cx, cy, radius, stroke);
+        canvas.restore();
     }
 
-    private void drawGlow(Canvas canvas, float cx, float cy, float radius, float stroke) {
+    /** 0 until the arc is about to land, then 0..1 over the rest of closing; 0 when idle. */
+    private float bloom() {
+        if (closeProgress < BLOOM_START) return 0f;
+        return (closeProgress - BLOOM_START) / (1f - BLOOM_START);
+    }
+
+    /** Distance from the ring's centre to the nearest edge of the view, less a hair. */
+    private float reach() {
+        return Math.min(getWidth(), getHeight()) / 2f - EDGE_DP * density;
+    }
+
+    private void drawGlow(
+            Canvas canvas, float cx, float cy, float radius, float stroke, float bloom) {
         RingArc.Glow shown = glow;
         float alpha = glow.alpha;
         float scale = 1f;
         int color = ringColor;
         if (closeProgress >= 0f) {
-            // The flash: the HOT-today glow grows in, overshoots and settles.
+            // The glow follows the arc in, flares on landing and settles to HOT today.
             shown = RingArc.glow(ConnectionStatus.HOT, 0);
-            float flash = (float) Math.sin(Math.PI * closeProgress);
-            alpha = Math.min(1f, closeProgress + GLOW_FLASH * flash);
+            float flash = (float) Math.sin(Math.PI * bloom);
+            float arc = Math.min(1f, closeProgress / ARC_SHARE);
+            alpha = Math.min(1f, arc + GLOW_FLASH * flash);
             scale = 1f + GLOW_FLASH_GROWTH * flash;
             color = ContextCompat.getColor(getContext(), R.color.hot_orange);
         }
         if (!shown.isVisible()) return;
-        Bitmap bitmap = glowBitmap(color, radius, stroke, shown.radiusDp * density);
+        // A blur cut by the view's bounds shows a square: narrow it to the room there is.
+        float room = reach() / scale - radius - stroke / 2f;
+        float blur = Math.min(shown.radiusDp * density, room);
+        if (blur < EDGE_DP * density) return;
+        Bitmap bitmap = glowBitmap(color, radius, stroke, Math.round(blur));
         glowPaint.setAlpha(Math.round(alpha * ALPHA_MAX));
         canvas.save();
         canvas.scale(scale, scale, cx, cy);
@@ -290,19 +335,23 @@ public class StatusRingView extends View {
         return bitmap;
     }
 
-    private void drawColdTrack(Canvas canvas, float radius, float stroke) {
-        float circumference = (float) (2 * Math.PI * radius);
-        if (circumference != trackDashCircumference) {
-            trackDashCircumference = circumference;
-            trackPaint.setPathEffect(
-                    new DashPathEffect(
-                            new float[] {DOT_DASH_PX, circumference * DOT_STEP_SHARE - DOT_DASH_PX},
-                            0f));
-        }
-        trackPaint.setStrokeCap(Paint.Cap.ROUND);
-        trackPaint.setStrokeWidth(stroke / 2f);
+    private void drawColdTrack(Canvas canvas, float cx, float cy, float radius, float stroke) {
+        float dotRadius = stroke / 4f;
+        float sweep = FULL_CIRCLE * fraction;
+        float step = FULL_CIRCLE / TRACK_DOTS;
+        // A dot keeps a track width of air from the arc's round caps.
+        float clear = (float) Math.toDegrees((stroke + dotRadius) / radius);
         trackPaint.setColor(StatusTheme.withAlpha(ringColor, COLD_TRACK_ALPHA));
-        canvas.drawOval(oval, trackPaint);
+        for (int i = 0; i < TRACK_DOTS; i++) {
+            float offset = i * step;
+            if (offset < sweep + clear || offset > FULL_CIRCLE - clear) continue;
+            double angle = Math.toRadians(START_ANGLE + offset);
+            canvas.drawCircle(
+                    cx + (float) Math.cos(angle) * radius,
+                    cy + (float) Math.sin(angle) * radius,
+                    dotRadius,
+                    trackPaint);
+        }
     }
 
     private void drawInside(Canvas canvas, float cx, float cy, float inner) {
@@ -351,21 +400,31 @@ public class StatusRingView extends View {
         textPaint.setTypeface(initials);
     }
 
-    /** Two sparks fly out from the joint at 12 o'clock during the last part of closing. */
-    private void drawSparks(Canvas canvas, float jointX, float jointY) {
-        if (closeProgress < SPARK_START) return;
-        float s = (closeProgress - SPARK_START) / (1f - SPARK_START);
-        float travel = SPARK_TRAVEL_DP * density * s;
-        sparkPaint.setAlpha(Math.round((1f - s) * ALPHA_MAX));
-        float r = SPARK_RADIUS_DP * density * (1f - s / 2f);
-        for (int side = -1; side <= 1; side += 2) {
-            double angle = -Math.PI / 2 + side * SPARK_SPREAD;
-            canvas.drawCircle(
-                    jointX + (float) Math.cos(angle) * travel,
-                    jointY + (float) Math.sin(angle) * travel,
-                    r,
-                    sparkPaint);
-        }
+    /** While the arc runs: a light at its leading end, a soft halo around a bright core. */
+    private void drawHead(Canvas canvas, float cx, float cy, float radius, float stroke) {
+        if (closeProgress < 0f || closeProgress >= ARC_SHARE) return;
+        double angle = Math.toRadians(START_ANGLE + FULL_CIRCLE * fraction);
+        float x = cx + (float) Math.cos(angle) * radius;
+        float y = cy + (float) Math.sin(angle) * radius;
+        // Fades in at once and out as it reaches the joint, so the landing belongs to the bloom.
+        float shown = Math.min(1f, HEAD_FADE_IN * (1f - closeProgress / ARC_SHARE));
+        headPaint.setAlpha(Math.round(HEAD_HALO_ALPHA * shown * ALPHA_MAX));
+        canvas.drawCircle(x, y, stroke * HEAD_HALO_SCALE, headPaint);
+        headPaint.setAlpha(Math.round(shown * ALPHA_MAX));
+        canvas.drawCircle(x, y, stroke * HEAD_CORE_SCALE, headPaint);
+    }
+
+    /** On landing: a thin ring rolls out to the edge of the view and fades. */
+    private void drawWave(
+            Canvas canvas, float cx, float cy, float radius, float stroke, float bloom) {
+        if (bloom <= 0f || bloom >= 1f) return;
+        float eased = 1f - (1f - bloom) * (1f - bloom);
+        float width = stroke * (1f - WAVE_THINNING * eased);
+        float end = reach() - width / 2f;
+        if (end <= radius) return;
+        wavePaint.setStrokeWidth(width);
+        wavePaint.setAlpha(Math.round(WAVE_ALPHA * (1f - bloom) * ALPHA_MAX));
+        canvas.drawCircle(cx, cy, radius + (end - radius) * eased, wavePaint);
     }
 
     private void cancelClosing() {

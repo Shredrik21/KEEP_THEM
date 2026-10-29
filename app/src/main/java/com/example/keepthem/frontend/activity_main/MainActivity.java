@@ -15,12 +15,19 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.keepthem.R;
+import com.example.keepthem.di.AppContainer;
+import com.example.keepthem.frontend.helpers.TalkLogger;
 import com.example.keepthem.reminders.ReminderScheduler;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-/** Single activity: hosts the NavHostFragment; pages and screens live in nav_graph.xml. */
+/**
+ * Single activity: hosts the NavHostFragment; pages and screens live in nav_graph.xml. Shares the
+ * Home {@link MainViewModel} with HomeFragment and lights {@link VictoryGlowLayout} while the
+ * day's quota is closed.
+ */
 public class MainActivity extends AppCompatActivity {
     private static final String PREFS_FILE = "main";
     private static final String KEY_NOTIFICATIONS_ASKED = "notifications_asked";
@@ -40,6 +47,24 @@ public class MainActivity extends AppCompatActivity {
                 SystemBarStyle.dark(Color.TRANSPARENT));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        followVictory();
+    }
+
+    /** Warm light while nobody of the day is left; it flares when the user's own talk did it. */
+    private void followVictory() {
+        VictoryGlowLayout glow = findViewById(R.id.victory_glow);
+        MainViewModel model =
+                new ViewModelProvider(this, AppContainer.from(this).getViewModelFactory())
+                        .get(MainViewModel.class);
+        boolean[] shown = {false};
+        model.getState()
+                .observe(
+                        this,
+                        state -> {
+                            boolean victory = state.isAllGood();
+                            glow.setVictory(victory, victory && !shown[0] && TalkLogger.justLogged());
+                            shown[0] = victory;
+                        });
     }
 
     /**

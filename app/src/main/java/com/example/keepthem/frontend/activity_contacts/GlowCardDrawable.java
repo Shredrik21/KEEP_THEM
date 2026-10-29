@@ -27,9 +27,9 @@ import com.example.keepthem.frontend.helpers.StatusTheme;
 /**
  * Card of a contact row in the status colour (spec "Свечение закрытых"): HOT has a 45% border, an
  * 8% warm sheen from the left and a 22dp halo; WARM 35%, 6%, 18dp; CHILLY only a 35% border; COLD
- * sits on a surface darker than the others. The card is inset inside the drawable's bounds so the
- * halo has room; the blurred halo is drawn once per colour and size into an ALPHA_8 mask and reused
- * by every row.
+ * sits on a surface darker than the others. The card is inset inside the drawable's bounds; the
+ * blurred halo is drawn once per colour and size into an ALPHA_8 mask, reused by every row, and
+ * painted by {@link HaloDecoration} under the list rather than in {@link #draw}.
  */
 final class GlowCardDrawable extends Drawable {
     private static final float RADIUS_DP = 18f;
@@ -38,6 +38,7 @@ final class GlowCardDrawable extends Drawable {
     private static final float HALO_ALPHA = 0.8f;
     private static final float SHEEN_END = 0.6f;
     private static final int HALO_CACHE_SIZE = 6;
+    private static final int ALPHA_MAX = 255;
 
     private static final LruCache<String, Bitmap> HALO_CACHE = new LruCache<>(HALO_CACHE_SIZE);
 
@@ -95,16 +96,23 @@ final class GlowCardDrawable extends Drawable {
         haloMask = look.haloDp > 0f ? haloMask(card.width(), card.height()) : null;
     }
 
+    /**
+     * The halo, in the drawable's coordinates. {@link HaloDecoration} calls it under all rows, so a
+     * halo is neither cut by its row's bounds nor laid over the next card (bug 29.10 #2).
+     */
+    void drawHalo(@NonNull Canvas canvas, float alpha) {
+        if (haloMask == null) return;
+        halo.setAlpha(Math.round(HALO_ALPHA * alpha * ALPHA_MAX));
+        canvas.drawBitmap(
+                haloMask,
+                card.centerX() - haloMask.getWidth() / 2f,
+                card.centerY() - haloMask.getHeight() / 2f,
+                halo);
+    }
+
     @Override
     public void draw(@NonNull Canvas canvas) {
         float radius = RADIUS_DP * density;
-        if (haloMask != null) {
-            canvas.drawBitmap(
-                    haloMask,
-                    card.centerX() - haloMask.getWidth() / 2f,
-                    card.centerY() - haloMask.getHeight() / 2f,
-                    halo);
-        }
         canvas.drawRoundRect(card, radius, radius, fill);
         if (look.sheenAlpha > 0f) canvas.drawRoundRect(card, radius, radius, sheen);
         float half = border.getStrokeWidth() / 2f;

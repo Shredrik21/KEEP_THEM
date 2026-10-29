@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Gear on the Settings page (redesign W): the outline of ic_settings stroked with the scale
-     gradient hot_orange → neon_pink → brand_violet → cold_blue, left to right. -->
+<!-- Gear on the Settings page (redesign W): the cog of ic_settings stroked with the scale gradient
+     hot_orange → neon_pink → brand_violet → cold_blue at 45°, from the top-left tooth to the
+     bottom-right one, so the colours run across the teeth and the hub (bug 29.10, item 1.2). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="22dp"
@@ -9,17 +10,19 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#00000000"
-        android:pathData="M15,12A3,3 0,1 1,9 12A3,3 0,1 1,15 12Z"
+        android:pathData="M12.22,2h-0.44a2,2 0,0 0,-2 2v0.18a2,2 0,0 1,-1 1.73l-0.43,0.25a2,2 0,0 1,-2 0l-0.15,-0.08a2,2 0,0 0,-2.73 0.73l-0.22,0.38a2,2 0,0 0,0.73 2.73l0.15,0.1a2,2 0,0 1,1 1.72v0.51a2,2 0,0 1,-1 1.74l-0.15,0.09a2,2 0,0 0,-0.73 2.73l0.22,0.38a2,2 0,0 0,2.73 0.73l0.15,-0.08a2,2 0,0 1,2 0l0.43,0.25a2,2 0,0 1,1 1.73V20a2,2 0,0 0,2 2h0.44a2,2 0,0 0,2 -2v-0.18a2,2 0,0 1,1 -1.73l0.43,-0.25a2,2 0,0 1,2 0l0.15,0.08a2,2 0,0 0,2.73 -0.73l0.22,-0.39a2,2 0,0 0,-0.73 -2.73l-0.15,-0.08a2,2 0,0 1,-1 -1.74v-0.5a2,2 0,0 1,1 -1.74l0.15,-0.09a2,2 0,0 0,0.73 -2.73l-0.22,-0.38a2,2 0,0 0,-2.73 -0.73l-0.15,0.08a2,2 0,0 1,-2 0l-0.43,-0.25a2,2 0,0 1,-1 -1.73V4a2,2 0,0 0,-2 -2Z"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
         android:strokeWidth="1.7">
         <aapt:attr name="android:strokeColor">
             <gradient
-                android:endX="22"
-                android:endY="12"
-                android:startX="2"
-                android:startY="12"
+                android:endX="21"
+                android:endY="21"
+                android:startX="3"
+                android:startY="3"
                 android:type="linear">
                 <item android:color="@color/hot_orange" android:offset="0" />
-                <item android:color="@color/neon_pink" android:offset="0.33" />
+                <item android:color="@color/neon_pink" android:offset="0.38" />
                 <item android:color="@color/brand_violet" android:offset="0.66" />
                 <item android:color="@color/cold_blue" android:offset="1" />
             </gradient>
@@ -27,19 +30,17 @@
     </path>
     <path
         android:fillColor="#00000000"
-        android:pathData="M12,2v3M12,19v3M4.9,4.9l2.1,2.1M17,17l2.1,2.1M2,12h3M19,12h3M4.9,19.1L7,17M17,7l2.1,-2.1"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
+        android:pathData="M15,12A3,3 0,1 1,9 12A3,3 0,1 1,15 12Z"
         android:strokeWidth="1.7">
         <aapt:attr name="android:strokeColor">
             <gradient
-                android:endX="22"
-                android:endY="12"
-                android:startX="2"
-                android:startY="12"
+                android:endX="21"
+                android:endY="21"
+                android:startX="3"
+                android:startY="3"
                 android:type="linear">
                 <item android:color="@color/hot_orange" android:offset="0" />
-                <item android:color="@color/neon_pink" android:offset="0.33" />
+                <item android:color="@color/neon_pink" android:offset="0.38" />
                 <item android:color="@color/brand_violet" android:offset="0.66" />
                 <item android:color="@color/cold_blue" android:offset="1" />
             </gradient>

@@ -5,6 +5,7 @@ import android.animation.ValueAnimator;
 import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.animation.PathInterpolator;
@@ -73,6 +74,8 @@ public class ContactDetailFragment extends Fragment {
     private static final int MENU_EDIT = 1;
     private static final int MENU_DELETE = 2;
     private static final int EMPTY_NOTES_SP = 15;
+    private static final float TOP_SCRIM_SCROLL_DP = 24f;
+    private static final int ALPHA_MAX = 255;
 
     private AppContainer container;
     private UUID contactId;
@@ -149,9 +152,13 @@ public class ContactDetailFragment extends Fragment {
                 .setOnClickListener(v -> toggle(view.findViewById(R.id.detail_note_input_row)));
     }
 
-    /** Edge-to-edge: the top bar starts below the status bar, the button sits above the nav bar. */
+    /**
+     * Edge-to-edge: the pinned top bar and the start of the content sit below the status bar, the
+     * button sits above the nav bar.
+     */
     private static void keepBelowSystemBars(View root) {
         View top = root.findViewById(R.id.detail_top_bar);
+        View content = root.findViewById(R.id.detail_content);
         View bottom = root.findViewById(R.id.detail_bottom);
         View scroll = root.findViewById(R.id.detail_scroll);
         int topPad = top.getPaddingTop();
@@ -166,6 +173,7 @@ public class ContactDetailFragment extends Fragment {
                             topPad + bars.top,
                             top.getPaddingRight(),
                             top.getPaddingBottom());
+                    content.setPadding(0, bars.top, 0, 0);
                     bottom.setPadding(
                             bottom.getPaddingLeft(),
                             bottom.getPaddingTop(),
@@ -177,15 +185,24 @@ public class ContactDetailFragment extends Fragment {
         ViewCompat.requestApplyInsets(root);
     }
 
-    /** The haze stays centred on the ring while the card scrolls. */
+    /**
+     * The haze stays centred on the ring while the card scrolls; the scrim under the pinned top bar
+     * fades in over the first {@link #TOP_SCRIM_SCROLL_DP} of scroll.
+     */
     private void followRing(View root) {
         ScrollView scroll = root.findViewById(R.id.detail_scroll);
         View ring = root.findViewById(R.id.detail_avatar);
+        Drawable scrim = root.findViewById(R.id.detail_top_bar).getBackground().mutate();
+        float scrimSpan = TOP_SCRIM_SCROLL_DP * getResources().getDisplayMetrics().density;
         Runnable place =
-                () ->
-                        haze.setCenter(
-                                root.getWidth() / 2f,
-                                ring.getY() + ring.getHeight() / 2f - scroll.getScrollY());
+                () -> {
+                    haze.setCenter(
+                            root.getWidth() / 2f,
+                            ring.getY() + ring.getHeight() / 2f - scroll.getScrollY());
+                    float shown = Math.min(1f, scroll.getScrollY() / scrimSpan);
+                    scrim.setAlpha(Math.round(shown * ALPHA_MAX));
+                };
+        scrim.setAlpha(0);
         scroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> place.run());
         ring.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> place.run());
     }
@@ -321,7 +338,7 @@ public class ContactDetailFragment extends Fragment {
         flowTo(view, ConnectionStatus.HOT);
         updateBottom(view);
         lastBeforeLog = contact.getLastInteraction();
-        view.postDelayed(() -> save(view, channel), FLOW_MS);
+        view.postDelayed(() -> save(view, channel), StatusRingView.CLOSE_MS);
     }
 
     private void save(View view, @Nullable ChannelType channel) {

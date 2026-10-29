@@ -1,5 +1,6 @@
 package com.example.keepthem.frontend.helpers;
 
+import android.os.SystemClock;
 import android.view.View;
 
 import androidx.annotation.Nullable;
@@ -24,7 +25,19 @@ public final class TalkLogger {
         void run();
     }
 
+    /** How long after a talk a quota that closes counts as closed by that talk. */
+    private static final long JUST_LOGGED_MS = 3000L;
+
+    /** Uptime of the last talk logged in this process; 0 = none yet. */
+    private static volatile long lastLoggedAt;
+
     private TalkLogger() {}
+
+    /** A talk was logged a moment ago: a quota closing now was closed by the user's own hand. */
+    public static boolean justLogged() {
+        long last = lastLoggedAt;
+        return last != 0L && SystemClock.uptimeMillis() - last < JUST_LOGGED_MS;
+    }
 
     public static void log(
             Fragment fragment,
@@ -36,6 +49,7 @@ public final class TalkLogger {
             @Nullable String comment,
             @Nullable OnLogged onLogged,
             @Nullable Runnable onFailed) {
+        lastLoggedAt = SystemClock.uptimeMillis();
         LogInteractionUseCase useCase =
                 AppContainer.from(fragment.requireContext()).logInteractionUseCase();
         Interaction[] saved = new Interaction[1];

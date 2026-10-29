@@ -24,9 +24,13 @@ public class WeeklyBarsView extends View {
     private static final float MIN_BAR_DP = 4f;
     private static final float LABEL_SP = 12f;
 
+    /** Share of the reveal by which the last bar starts after the first. */
+    private static final float STAGGER = 0.35f;
+
     private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final Reveal reveal = new Reveal(this);
     private final float density;
     private List<Integer> weekly = List.of();
     private final String firstLabel;
@@ -44,7 +48,13 @@ public class WeeklyBarsView extends View {
 
     public void setWeekly(List<Integer> weekly) {
         this.weekly = weekly;
+        reveal.onData(!weekly.isEmpty());
         invalidate();
+    }
+
+    /** The page is on screen: the bars grow up from the axis, oldest first. */
+    public void playIn() {
+        reveal.play();
     }
 
     @Override
@@ -62,12 +72,14 @@ public class WeeklyBarsView extends View {
         float radius = BAR_RADIUS_DP * density;
         for (int i = 0; i < n; i++) {
             int value = weekly.get(i);
-            float height = Math.max(MIN_BAR_DP * density, chartHeight * value / max);
+            float grown = grown(i, n);
+            if (grown <= 0f) continue;
+            float height = grown * Math.max(MIN_BAR_DP * density, chartHeight * value / max);
             float left = i * (barWidth + gap);
             rect.set(left, bottom - height, left + barWidth, bottom);
             paintBar(n - 1 - i, value == 0);
             canvas.drawRoundRect(rect, radius, radius, barPaint);
-            if (value > 0) {
+            if (value > 0 && grown >= 1f) {
                 canvas.drawText(
                         String.valueOf(value), rect.centerX(), rect.top - 4 * density, labelPaint);
             }
@@ -78,6 +90,13 @@ public class WeeklyBarsView extends View {
         labelPaint.setTextAlign(Paint.Align.RIGHT);
         canvas.drawText(lastLabel, getWidth(), axisY, labelPaint);
         labelPaint.setTextAlign(Paint.Align.CENTER);
+    }
+
+    /** 0..1: how far bar {@code i} of {@code n} has grown; each starts a beat after the last. */
+    private float grown(int i, int n) {
+        float step = STAGGER / Math.max(1, n - 1);
+        float local = (reveal.progress() - i * step) / (1f - STAGGER);
+        return Math.max(0f, Math.min(1f, local));
     }
 
     /** Bars take the status scale by age: this week hot_orange, last week neon_pink, then cooler. */

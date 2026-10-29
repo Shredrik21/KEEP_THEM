@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Section label of the W contacts list: "ПОРА ПООБЩАТЬСЯ · N" / "НА СВЯЗИ · N"; 10dp start lines
+<!-- Section label of the W contacts list: "ПОРА ПООБЩАТЬСЯ · N" / "НА СВЯЗИ · N"; 20dp start (the list has no side padding) lines
      it up with the text inside the row cards. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/section_title"
     style="@style/SectionLabel"
     android:layout_width="match_parent"
-    android:paddingHorizontal="10dp"
+    android:paddingHorizontal="20dp"
     android:paddingTop="18dp"
     android:paddingBottom="4dp" />
