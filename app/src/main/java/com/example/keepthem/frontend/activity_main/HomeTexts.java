@@ -47,11 +47,28 @@ public final class HomeTexts {
                 + context.getString(praiseTail(hourOfDay));
     }
 
-    /** "Список дня закрыт. 3 разговора за день." (temporary text until docs/design/texts.md). */
-    public static String quotaClosed(Context context, int talksToday) {
-        return context.getString(R.string.w_quota_closed)
-                + " "
-                + RuPlurals.format(context, R.array.w_talks_today, talksToday);
+    /**
+     * Closed quota (texts.md 3.1): "3 из 3. Отличный вечер."; more talks than the quota keep the
+     * fact "5 разговоров за день. Отличный вечер.".
+     */
+    public static String quotaDone(Context context, int quotaSize, int talksToday, int hourOfDay) {
+        if (isOverQuota(quotaSize, talksToday)) return praise(context, talksToday, hourOfDay);
+        return context.getString(
+                R.string.w_quota_done_line, quotaSize, context.getString(praiseTail(hourOfDay)));
+    }
+
+    static boolean isOverQuota(int quotaSize, int talksToday) {
+        return talksToday > quotaSize;
+    }
+
+    /**
+     * Title of screen 2: "На сегодня всё" while others are still out of touch, else "Все на связи".
+     */
+    @StringRes
+    public static int allGoodTitle(boolean quotaClosed, boolean othersOpen) {
+        return quotaClosed && othersOpen
+                ? R.string.w_quota_done_title
+                : R.string.w_home_title_all_good;
     }
 
     /** "Давно не общались · 20 дней" (COLD) or "Общались 8 дней назад" (CHILLY). */

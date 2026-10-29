@@ -44,10 +44,11 @@ import java.util.UUID;
  * Home of redesign W with the day quota (ADR-22, at most three people). Screen 1 while someone of
  * the quota is left: the most urgent one in a large card with its ways to get in touch and "Мы
  * пообщались", the rest of the quota as rows with a check, the quota talked to as chips and the day
- * bar "N из M". Screen 2 when nobody is left: "На сегодня всё" with the fact when the quota is
- * closed, "Все на связи" with praise by hour when there was nobody to talk to; today's talks and
- * the logo. "Мы пообщались" closes the ring (450 ms), then logs the talk with "Отменить" in the
- * Snackbar; the lists move with a quiet transition.
+ * bar "N из M". Screen 2 when nobody is left: a closed quota shows "3 из 3. Отличный вечер." under
+ * "На сегодня всё" (others still out of touch) or "Все на связи" (texts.md 3.1); with nobody to
+ * talk to, "Все на связи" and praise by hour; today's talks and the logo. "Мы пообщались" closes
+ * the ring (450 ms), then logs the talk with "Отменить" in the Snackbar; the lists move with a
+ * quiet transition.
  */
 public class HomeFragment extends Fragment {
 
@@ -120,10 +121,7 @@ public class HomeFragment extends Fragment {
     private void renderTitle(TextView title, HomeState state) {
         title.setVisibility(visible(state.hasContacts()));
         if (state.isAllGood()) {
-            title.setText(
-                    state.isQuotaClosed()
-                            ? R.string.w_home_title_quota_closed
-                            : R.string.w_home_title_all_good);
+            title.setText(HomeTexts.allGoodTitle(state.isQuotaClosed(), state.othersOpen()));
             title.setTextColor(ContextCompat.getColor(requireContext(), R.color.all_good_title));
             int glow =
                     StatusTheme.withAlpha(
@@ -157,11 +155,11 @@ public class HomeFragment extends Fragment {
         count.setText(styled);
     }
 
-    /** Closed quota: the fact and today's talks; nobody to talk to: the praise by hour. */
+    /** Closed quota: "3 из 3. Отличный вечер."; nobody to talk to: the praise by hour. */
     private void renderPraise(TextView praise, HomeState state, int hour, boolean allGood) {
         String text = null;
         if (state.isQuotaClosed()) {
-            text = HomeTexts.quotaClosed(requireContext(), state.talksToday());
+            text = HomeTexts.quotaDone(requireContext(), state.goal(), state.talksToday(), hour);
         } else if (allGood) {
             text = HomeTexts.praise(requireContext(), state.talksToday(), hour);
         }

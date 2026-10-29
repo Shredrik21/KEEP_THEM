@@ -101,7 +101,8 @@ public final class DailyQuotaUseCase {
         return ids;
     }
 
-    static boolean isOpen(ConnectionStatus status) {
+    /** CHILLY or COLD: not in touch. */
+    public static boolean isOpen(ConnectionStatus status) {
         return status == ConnectionStatus.CHILLY || status == ConnectionStatus.COLD;
     }
 

@@ -185,6 +185,7 @@ public class HomeStateTest {
 
         assertTrue(state.isAllGood());
         assertTrue(state.isQuotaClosed());
+        assertTrue(state.othersOpen());
         assertEquals(1, state.done());
         assertEquals(1, state.goal());
     }
@@ -197,6 +198,7 @@ public class HomeStateTest {
 
         assertTrue(state.isAllGood());
         assertFalse(state.isQuotaClosed());
+        assertFalse(state.othersOpen());
         assertEquals(0, state.goal());
     }
 

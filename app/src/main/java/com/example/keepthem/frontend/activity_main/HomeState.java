@@ -13,8 +13,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -28,6 +30,8 @@ import java.util.UUID;
  *       segments of the day bar.
  *   <li>{@link #talkedToday}: everyone talked to today, newest talk first (screen 2).
  *   <li>goal M = quota size = |open| + |today|, done N = |today|.
+ *   <li>{@link #othersOpen}: someone outside the quota is not in touch now (picks the title of a
+ *       closed quota, docs/design/texts.md 3.1).
  * </ul>
  */
 public record HomeState(
@@ -35,7 +39,8 @@ public record HomeState(
         List<Item> today,
         List<Item> talkedToday,
         int talksToday,
-        boolean hasContacts) {
+        boolean hasContacts,
+        boolean othersOpen) {
 
     static final long DAY_MS = 24L * 60L * 60L * 1000L;
 
@@ -62,7 +67,7 @@ public record HomeState(
     }
 
     public static HomeState empty() {
-        return new HomeState(List.of(), List.of(), List.of(), 0, false);
+        return new HomeState(List.of(), List.of(), List.of(), 0, false, false);
     }
 
     /** Segments of the day bar. */
@@ -129,11 +134,17 @@ public record HomeState(
             if (last == null || time > last.getTimestamp()) lastToday.put(id, talk);
         }
 
+        Set<UUID> inQuota = new HashSet<>(quota);
         Map<UUID, Contact> byId = new HashMap<>();
         List<Contact> talked = new ArrayList<>();
+        boolean othersOpen = false;
         for (Contact contact : contacts) {
             byId.put(contact.getId(), contact);
             if (lastToday.containsKey(contact.getId())) talked.add(contact);
+            if (!inQuota.contains(contact.getId())
+                    && DailyQuotaUseCase.isOpen(contact.getConnectionStatus(now))) {
+                othersOpen = true;
+            }
         }
         List<Contact> open = new ArrayList<>();
         List<Contact> today = new ArrayList<>();
@@ -151,7 +162,8 @@ public record HomeState(
                 items(today, saved, lastToday, now),
                 items(talked, saved, lastToday, now),
                 talksToday,
-                true);
+                true,
+                othersOpen);
     }
 
     private static Map<UUID, List<ContactChannel>> byContact(
