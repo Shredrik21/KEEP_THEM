@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Contact card of redesign W (spec, screen 4). The whole screen is painted in the status colour by
      ContactDetailFragment through StatusTheme: haze behind the ring, tinted background, tiles, pill,
-     links. Top: back and ⋮; 128dp ring with the days of silence, name, status pill, rhythm line;
+     links. Top: back and ⋮, pinned above the scroll; 128dp ring with the days of silence, name, status pill, rhythm line;
      "Связаться" grid of channel tiles, history, then notes with "+ Добавить" (Designer 2026-10-27). "Мы пообщались" is pinned to the bottom for
      open rings only and turns into "Кольцо закрыто. Отлично!" after a tap. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -25,41 +25,11 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <LinearLayout
-                android:id="@+id/detail_top_bar"
+            <!-- Room for the pinned top bar (10dp + 44dp); the status bar inset is the content's
+                 top padding. -->
+            <Space
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingTop="10dp">
-
-                <ImageButton
-                    android:id="@+id/detail_back_button"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/detail_back"
-                    android:padding="11dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_back"
-                    app:tint="@color/icon_secondary" />
-
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-
-                <ImageButton
-                    android:id="@+id/detail_more_button"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/w_card_more"
-                    android:padding="11dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_more"
-                    app:tint="@color/icon_secondary" />
-            </LinearLayout>
+                android:layout_height="54dp" />
 
             <com.example.keepthem.frontend.helpers.StatusRingView
                 android:id="@+id/detail_avatar"
@@ -209,6 +179,58 @@
                 android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
+
+    <!-- Pinned top: back and ⋮ stay put while the card scrolls (bug 29.10 #5). The scrim behind
+         them fades in with the scroll so content passes under the buttons, not through them. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top">
+
+        <View
+            android:id="@+id/detail_top_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0"
+            android:background="@drawable/w_top_fade" />
+
+        <LinearLayout
+            android:id="@+id/detail_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="16dp">
+
+            <ImageButton
+                android:id="@+id/detail_back_button"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/detail_back"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_back"
+                app:tint="@color/icon_secondary" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/detail_more_button"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/w_card_more"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_more"
+                app:tint="@color/icon_secondary" />
+        </LinearLayout>
+    </FrameLayout>
 
     <!-- Pinned bottom: a 24dp fade into the screen colour above the button, then the button on the
          screen colour (Designer 2026-10-28). The scroll content ends 24dp above the fade. -->

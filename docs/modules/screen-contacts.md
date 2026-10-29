@@ -11,4 +11,4 @@
 **Paints UI:** `ContactRowAdapter.Holder.bind` → `GlowCardDrawable` on the row root (rebuilt only when the status changes), `StatusRingView.setInitial` + `setStatus` (44dp ring in a 60dp view), check → `animateClose()`, date colour `ConnectionStatusColorHelper.textOf`. See [ui-registry](../design/ui-registry.md).
 **Problems:** all interactions are loaded to find each contact's newest channel; the halo is clipped by the 4–6dp room around a card (start values, the Designer tunes them); not checked on the phone (adb saw no device on 2026-10-27).
 **Plans:** swipe right on a row to log a talk.
-**Verified against code:** 2026-10-27, redesign W thread 3
+**Verified against code:** 2026-10-29, fixes 29.10 (row card does not clip the ring glow to its padding); 2026-10-27, redesign W thread 3

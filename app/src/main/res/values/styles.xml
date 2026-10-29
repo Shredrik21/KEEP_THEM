@@ -117,13 +117,11 @@
         <item name="chipCornerRadius">16dp</item>
     </style>
 
-    <!-- Segment of the temperature scale (phase 12). -->
-    <style name="TemperatureSegment">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">4dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginEnd">3dp</item>
-        <item name="android:background">@drawable/temperature_segment</item>
+    <!-- The add-contact sheet in the W look (bug 29.10 #4): sheet surface like "Поговорили?". The
+         other sheets keep ThemeOverlay.KEEPTHEM.AddContactSheet until they are redone. -->
+    <style name="ThemeOverlay.KeepThem.NewContactSheet" parent="ThemeOverlay.KEEPTHEM.AddContactSheet">
+        <item name="bottomSheetStyle">@style/Widget.KeepThem.TalkedSheet</item>
+        <item name="android:navigationBarColor">@color/surface_sheet</item>
     </style>
 
     <!-- Bottom sheet over the blurred home screen (phase 12, ADR-22). -->

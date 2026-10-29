@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scrim under the pinned back and ⋮ of the contact card: screen colour behind the buttons, then a
+     fade to transparent, so scrolled content passes under them (bug 29.10 #5). Its alpha follows the
+     scroll in ContactDetailFragment. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="@color/background"
+        android:centerX="0.7"
+        android:centerY="0.7"
+        android:endColor="#00090C10"
+        android:startColor="@color/background" />
+</shape>

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- W contact row (spec, screen 3): a separate 68dp card glowing by status (GlowCardDrawable, set in
      code on the root; the root's padding is room for the halo). 44dp ring, name, caption; open rings
-     get the round "we talked" check, closed ones the date of the last talk in the status colour. -->
+     get the round "we talked" check, closed ones the date of the last talk in the status colour.
+     The card does not clip to its padding: the ring glow reaches into it (bug 29.10 #1). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -11,6 +12,7 @@
 
     <LinearLayout
         android:id="@+id/row_card"
+        android:clipToPadding="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:foreground="@drawable/contacts_row_ripple"

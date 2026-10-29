@@ -21,13 +21,14 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.example.keepthem.R;
-import com.example.keepthem.frontend.activity_main.MainActivity;
-import com.example.keepthem.frontend.helpers.Feedback;
-import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.backend.AppSettings;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.di.AppContainer;
+import com.example.keepthem.frontend.activity_main.MainActivity;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
+import com.example.keepthem.frontend.helpers.Feedback;
+import com.example.keepthem.frontend.helpers.RuPlurals;
+import com.example.keepthem.frontend.helpers.StatusRingView;
 import com.example.keepthem.usecase.contact.CreateContactUseCase;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -40,7 +41,10 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/** Add-contact bottom sheet over the blurred home screen (phase 12, ADR-22). */
+/**
+ * Add-contact bottom sheet over the blurred home screen (phase 12, ADR-22), in the W look since
+ * 29.10: a closed ring shows the initial of the name being typed; the main button is pinned.
+ */
 public class AddContactFragment extends BottomSheetDialogFragment
         implements CreateContactUseCase.Listener {
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
@@ -64,7 +68,7 @@ public class AddContactFragment extends BottomSheetDialogFragment
 
     @Override
     public int getTheme() {
-        return R.style.ThemeOverlay_KEEPTHEM_AddContactSheet;
+        return R.style.ThemeOverlay_KeepThem_NewContactSheet;
     }
 
     @Override
@@ -92,9 +96,12 @@ public class AddContactFragment extends BottomSheetDialogFragment
         for (Map.Entry<ChannelType, Chip> entry : channelChips.entrySet()) {
             entry.getValue().setOnClickListener(v -> askHandle(entry.getKey()));
         }
+        StatusRingView ring = view.findViewById(R.id.add_contact_ring);
+        ring.setInitial(null);
+        nameTextFieldInput.addTextChangedListener(
+                new SimpleWatcher(() -> ring.setInitial(nameTextFieldInput.getText().toString())));
         view.findViewById(R.id.add_contact_accept_button).setOnClickListener(v -> save());
         view.findViewById(R.id.add_note_button).setOnClickListener(v -> askNote());
-        view.findViewById(R.id.add_contact_return_button).setOnClickListener(v -> dismiss());
         renderThreshold();
         renderSummaries();
         return view;
@@ -224,7 +231,8 @@ public class AddContactFragment extends BottomSheetDialogFragment
         if (days == null) {
             coldHint.setVisibility(View.INVISIBLE);
         } else {
-            coldHint.setText(RuPlurals.format(requireContext(), R.array.add_contact_cold_after, days));
+            coldHint.setText(
+                    RuPlurals.format(requireContext(), R.array.add_contact_cold_after, days));
             coldHint.setVisibility(View.VISIBLE);
         }
     }

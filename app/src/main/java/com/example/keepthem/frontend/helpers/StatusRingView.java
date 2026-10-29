@@ -10,7 +10,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
-import android.graphics.DashPathEffect;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -52,13 +51,11 @@ public class StatusRingView extends View {
     private static final float COLD_TRACK_ALPHA = 0.5f;
 
     /**
-     * Cold track: round dots, one every 5.2 units per 100 units of circumference (2 dash + 3.2
-     * gap). The dash is almost zero and the round cap makes it a dot of the track's width, so the
-     * 128dp card ring shows dots like the 44dp list ring, not dashes.
+     * Cold track: 19 round dots (one per ~5.2% of the circumference) at equal angles from 12
+     * o'clock, so the gaps never drift; dots under the arc and next to its caps are skipped.
      */
-    private static final float DOT_STEP_SHARE = 0.052f;
+    private static final int TRACK_DOTS = 19;
 
-    private static final float DOT_DASH_PX = 0.01f;
     private static final int NUMBER_WEIGHT = 600;
     private static final int DAYS_WEIGHT = 700;
 
@@ -109,8 +106,6 @@ public class StatusRingView extends View {
     /** 0..1 while closing; drives the glow flash and the sparks. */
     private float closeProgress = -1f;
 
-    private float trackDashCircumference = -1f;
-
     public StatusRingView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         density = getResources().getDisplayMetrics().density;
@@ -122,7 +117,7 @@ public class StatusRingView extends View {
 
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeCap(Paint.Cap.ROUND);
-        trackPaint.setStyle(Paint.Style.STROKE);
+        trackPaint.setStyle(Paint.Style.FILL);
         discPaint.setColor(ContextCompat.getColor(context, R.color.surface_field));
         sparkPaint.setColor(ContextCompat.getColor(context, R.color.hot_orange_text));
         textPaint.setTypeface(numberTypeface(context));
@@ -238,7 +233,7 @@ public class StatusRingView extends View {
         oval.set(cx - radius, cy - radius, cx + radius, cy + radius);
         arcPaint.setStrokeWidth(stroke);
         if (status == ConnectionStatus.COLD && closeProgress < 0f) {
-            drawColdTrack(canvas, radius, stroke);
+            drawColdTrack(canvas, cx, cy, radius, stroke);
         }
         if (fraction >= 1f) {
             canvas.drawCircle(cx, cy, radius, arcPaint);
@@ -290,19 +285,23 @@ public class StatusRingView extends View {
         return bitmap;
     }
 
-    private void drawColdTrack(Canvas canvas, float radius, float stroke) {
-        float circumference = (float) (2 * Math.PI * radius);
-        if (circumference != trackDashCircumference) {
-            trackDashCircumference = circumference;
-            trackPaint.setPathEffect(
-                    new DashPathEffect(
-                            new float[] {DOT_DASH_PX, circumference * DOT_STEP_SHARE - DOT_DASH_PX},
-                            0f));
-        }
-        trackPaint.setStrokeCap(Paint.Cap.ROUND);
-        trackPaint.setStrokeWidth(stroke / 2f);
+    private void drawColdTrack(Canvas canvas, float cx, float cy, float radius, float stroke) {
+        float dotRadius = stroke / 4f;
+        float sweep = FULL_CIRCLE * fraction;
+        float step = FULL_CIRCLE / TRACK_DOTS;
+        // A dot keeps a track width of air from the arc's round caps.
+        float clear = (float) Math.toDegrees((stroke + dotRadius) / radius);
         trackPaint.setColor(StatusTheme.withAlpha(ringColor, COLD_TRACK_ALPHA));
-        canvas.drawOval(oval, trackPaint);
+        for (int i = 0; i < TRACK_DOTS; i++) {
+            float offset = i * step;
+            if (offset < sweep + clear || offset > FULL_CIRCLE - clear) continue;
+            double angle = Math.toRadians(START_ANGLE + offset);
+            canvas.drawCircle(
+                    cx + (float) Math.cos(angle) * radius,
+                    cy + (float) Math.sin(angle) * radius,
+                    dotRadius,
+                    trackPaint);
+        }
     }
 
     private void drawInside(Canvas canvas, float cx, float cy, float inner) {
