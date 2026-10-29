@@ -1,5 +1,6 @@
 package com.example.keepthem.frontend.activity_main;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
@@ -7,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.animation.PathInterpolator;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -22,6 +24,9 @@ import com.example.keepthem.frontend.helpers.StatusTheme;
  * <p>The glow needs room: bars are inset by {@link #GLOW_ROOM_DP} on every side, so the layout
  * gives the view negative side margins of the same size. The view is small and changes rarely, so
  * its software layer blurs on draw.
+ *
+ * <p>When one more talk is done, the new segment fills from the left and its glow grows in, instead
+ * of switching on at once.
  */
 public class DayProgressView extends View {
     static final int MAX_SEGMENTS = 7;
@@ -31,6 +36,8 @@ public class DayProgressView extends View {
     private static final float GLOW_ROOM_DP = 6f;
     private static final float GLOW_BLUR_DP = 5f;
     private static final float GLOW_ALPHA = 0.7f;
+    private static final long FILL_MS = 550L;
+    private static final int ALPHA_MAX = 255;
 
     private final Paint idle = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint lit = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -40,6 +47,12 @@ public class DayProgressView extends View {
     private int done;
     private int goal;
 
+    /** 0..1 fill of the segment of the latest talk; 1 when nothing is filling. */
+    private float fill = 1f;
+
+    private int glowAlpha;
+    @Nullable private ValueAnimator filling;
+
     public DayProgressView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         density = getResources().getDisplayMetrics().density;
@@ -47,17 +60,56 @@ public class DayProgressView extends View {
         idle.setColor(ContextCompat.getColor(context, R.color.segment_idle));
         lit.setColor(orange);
         glow.setColor(StatusTheme.withAlpha(orange, GLOW_ALPHA));
+        glowAlpha = glow.getAlpha();
         glow.setMaskFilter(new BlurMaskFilter(GLOW_BLUR_DP * density, BlurMaskFilter.Blur.NORMAL));
         setLayerType(LAYER_TYPE_SOFTWARE, null);
     }
 
     /** {@code done} of {@code goal} talks; done is clamped to the goal. */
     public void setProgress(int done, int goal) {
-        this.goal = Math.max(0, goal);
-        this.done = Math.max(0, Math.min(done, this.goal));
+        int newGoal = Math.max(0, goal);
+        int newDone = Math.max(0, Math.min(done, newGoal));
+        boolean oneMore = newGoal == this.goal && newDone == this.done + 1;
+        boolean same = newGoal == this.goal && newDone == this.done;
+        this.goal = newGoal;
+        this.done = newDone;
+        if (oneMore && isAttachedToWindow() && ValueAnimator.areAnimatorsEnabled()) {
+            fillIn();
+        } else if (!same) {
+            // A re-render with the same numbers lets a running fill finish.
+            stopFill();
+        }
         setContentDescription(
                 getContext().getString(R.string.w_day_progress_description, this.done, this.goal));
         invalidate();
+    }
+
+    private void fillIn() {
+        stopFill();
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(FILL_MS);
+        animator.setInterpolator(new PathInterpolator(0.3f, 0f, 0.1f, 1f));
+        animator.addUpdateListener(
+                a -> {
+                    fill = (float) a.getAnimatedValue();
+                    invalidate();
+                });
+        filling = animator;
+        fill = 0f;
+        animator.start();
+    }
+
+    private void stopFill() {
+        ValueAnimator running = filling;
+        filling = null;
+        fill = 1f;
+        if (running != null) running.cancel();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        stopFill();
+        super.onDetachedFromWindow();
     }
 
     /** Segments to draw: one per talk, or a single bar above {@link #MAX_SEGMENTS}. */
@@ -98,12 +150,26 @@ public class DayProgressView extends View {
         for (int i = 0; i < count; i++) {
             float x = left + i * (segment + gap);
             bar.set(x, top, x + segment, top + height);
-            if (i < done) {
+            if (i < done - 1 || i == done - 1 && fill >= 1f) {
                 canvas.drawRoundRect(bar, radius, radius, glow);
                 canvas.drawRoundRect(bar, radius, radius, lit);
+            } else if (i == done - 1) {
+                drawFilling(canvas, radius);
             } else {
                 canvas.drawRoundRect(bar, radius, radius, idle);
             }
         }
+    }
+
+    /** The latest segment: idle under it, the lit part grows from a round dot to the full bar. */
+    private void drawFilling(Canvas canvas, float radius) {
+        canvas.drawRoundRect(bar, radius, radius, idle);
+        bar.right = bar.left + Math.max(2 * radius, bar.width() * fill);
+        glow.setAlpha(Math.round(glowAlpha * fill));
+        canvas.drawRoundRect(bar, radius, radius, glow);
+        glow.setAlpha(glowAlpha);
+        lit.setAlpha(Math.round(ALPHA_MAX * Math.min(1f, fill * 3f)));
+        canvas.drawRoundRect(bar, radius, radius, lit);
+        lit.setAlpha(ALPHA_MAX);
     }
 }

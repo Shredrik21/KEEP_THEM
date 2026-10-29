@@ -43,6 +43,15 @@ public class StatisticsFragment extends Fragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        View view = getView();
+        if (view == null) return;
+        ((WeeklyBarsView) view.findViewById(R.id.stats_weekly)).playIn();
+        ((StatusBarView) view.findViewById(R.id.stats_status_bar)).playIn();
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         StatisticsViewModel viewModel =
                 new ViewModelProvider(

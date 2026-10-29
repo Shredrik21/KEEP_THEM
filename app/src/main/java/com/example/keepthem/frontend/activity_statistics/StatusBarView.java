@@ -21,6 +21,7 @@ public class StatusBarView extends View {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final Reveal reveal = new Reveal(this);
     private final float gap;
     private StatusCounts counts = StatusCounts.empty();
 
@@ -31,7 +32,13 @@ public class StatusBarView extends View {
 
     public void setCounts(StatusCounts counts) {
         this.counts = counts;
+        reveal.onData(true);
         invalidate();
+    }
+
+    /** The page is on screen: the parts slide open from the left, keeping their round ends. */
+    public void playIn() {
+        reveal.play();
     }
 
     @Override
@@ -48,10 +55,11 @@ public class StatusBarView extends View {
             return;
         }
         float x = 0;
+        float span = getWidth() * reveal.progress();
         for (ConnectionStatus status : ConnectionStatus.values()) {
             int count = counts.get(status);
             if (count == 0) continue;
-            float width = getWidth() * count / (float) total;
+            float width = span * count / (float) total;
             paint.setColor(
                     ContextCompat.getColor(getContext(), ConnectionStatusColorHelper.of(status)));
             rect.set(x, 0, Math.max(x, x + width - gap), height);
