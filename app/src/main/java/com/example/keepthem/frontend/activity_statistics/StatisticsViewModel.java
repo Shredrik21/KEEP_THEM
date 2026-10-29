@@ -10,7 +10,10 @@ import com.example.keepthem.backend.interaction.domain.Interaction;
 import java.util.List;
 import java.util.function.LongSupplier;
 
-/** Statistics page state, recomputed on every change of the contacts or interactions table. */
+/**
+ * Statistics page state, recomputed on every change of the contacts or interactions table. Nothing
+ * is emitted until the contacts have arrived, so "no data" never flashes while Room is loading.
+ */
 public class StatisticsViewModel extends ViewModel {
     private final MediatorLiveData<Statistics> statistics = new MediatorLiveData<>();
 
@@ -19,12 +22,14 @@ public class StatisticsViewModel extends ViewModel {
             LiveData<List<Interaction>> interactions,
             LongSupplier clock) {
         Runnable recompute =
-                () ->
-                        statistics.setValue(
-                                Statistics.of(
-                                        contacts.getValue(),
-                                        interactions.getValue(),
-                                        clock.getAsLong()));
+                () -> {
+                    if (contacts.getValue() == null) return;
+                    statistics.setValue(
+                            Statistics.of(
+                                    contacts.getValue(),
+                                    interactions.getValue(),
+                                    clock.getAsLong()));
+                };
         statistics.addSource(contacts, list -> recompute.run());
         statistics.addSource(interactions, list -> recompute.run());
     }
