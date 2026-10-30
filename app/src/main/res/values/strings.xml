@@ -322,4 +322,13 @@
     <string name="confirm_channel_action">Убрать</string>
     <string name="channel_edit_hint">Номер или ник</string>
     <string name="edit_contact_delete">Удалить контакт</string>
+    <!-- Material time picker (settings): the app speaks only Russian, the library follows the
+         device locale, so its texts are overridden here. -->
+    <string name="material_timepicker_hour">Часы</string>
+    <string name="material_timepicker_minute">Минуты</string>
+    <string name="material_timepicker_select_time">Выбери время</string>
+    <string name="material_timepicker_clock_mode_description">Перейти к циферблату</string>
+    <string name="material_timepicker_text_input_mode_description">Перейти к вводу цифрами</string>
+    <string name="mtrl_timepicker_cancel">Отмена</string>
+    <string name="mtrl_timepicker_confirm">Готово</string>
 </resources>
