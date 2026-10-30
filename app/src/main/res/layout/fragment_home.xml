@@ -272,23 +272,27 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="-20dp"
+            android:clipChildren="false"
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:paddingTop="96dp"
             android:paddingBottom="36dp"
             android:visibility="gone">
 
-            <TextView
+            <!-- Letters hop out of the view's bounds on tap, hence clipChildren=false above. -->
+            <com.example.keepthem.frontend.activity_main.WaveLogoView
                 android:id="@+id/logo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/app_name"
                 android:textAppearance="@style/TextAppearance.KeepThem.Logo" />
 
+            <!-- Pulled up by most of the logo font's empty descent (10dp at 34sp): the logo is
+                 all capitals, so it sat ~20dp above the motto. -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="-6dp"
                 android:text="@string/cute_motto"
                 android:textColor="@color/secondary_text"
                 android:textSize="13sp" />

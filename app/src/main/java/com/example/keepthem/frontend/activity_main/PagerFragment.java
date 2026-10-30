@@ -7,7 +7,9 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
+import android.view.animation.PathInterpolator;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -51,11 +53,19 @@ public class PagerFragment extends Fragment {
     private static final long SWIPE_HINT_MS = 600L;
     private static final float GEAR_TURN_DEGREES = 90f;
     private static final long GEAR_TURN_MS = 450L;
+    private static final long FADE_OUT_MS = 90L;
+    private static final long FADE_IN_MS = 220L;
+    private static final float FADE_IN_SCALE = 0.97f;
 
     private ViewPager2 pager;
     private final TextView[] tabs = new TextView[TAB_COUNT];
     private View indicator;
     private ImageButton gear;
+
+    /** A tap's fade-through is running: the indicator glides on its own, not with the scroll. */
+    private boolean fading;
+
+    @Nullable private ValueAnimator indicatorGlide;
 
     /**
      * Pager item shown last. The fragment outlives its view while a contact screen is on top, and
@@ -104,7 +114,7 @@ public class PagerFragment extends Fragment {
                     @Override
                     public void onPageScrolled(
                             int position, float positionOffset, int positionOffsetPixels) {
-                        moveIndicator(PagerLoop.page(position), positionOffset);
+                        if (!fading) moveIndicator(PagerLoop.page(position), positionOffset);
                     }
                 });
     }
@@ -133,6 +143,10 @@ public class PagerFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (indicatorGlide != null) indicatorGlide.cancel();
+        indicatorGlide = null;
+        if (pager != null) pager.animate().cancel();
+        fading = false;
         pager = null;
         indicator = null;
         gear = null;
@@ -322,19 +336,102 @@ public class PagerFragment extends Fragment {
 
     /** Shows {@code page} (a {@code PAGE_*}) the short way round the circle. */
     public void showPage(int page) {
-        if (pager != null) {
-            pager.setCurrentItem(PagerLoop.nearest(pager.getCurrentItem(), page));
-        }
+        if (pager != null) fadeThrough(PagerLoop.nearest(pager.getCurrentItem(), page), null);
     }
 
     /** Contacts page filtered by a status (null = all), e.g. from a statistics legend row. */
     public void showContacts(@Nullable ConnectionStatus status) {
         if (pager == null) return;
         int item = PagerLoop.nearest(pager.getCurrentItem(), PAGE_CONTACTS);
-        pager.setCurrentItem(item);
-        // FragmentStateAdapter tags its pages "f" + item id (= item position here).
-        Fragment page = getChildFragmentManager().findFragmentByTag("f" + item);
-        if (page instanceof ContactsFragment) ((ContactsFragment) page).showStatus(status);
+        fadeThrough(
+                item,
+                () -> {
+                    // FragmentStateAdapter tags its pages "f" + item id (= item position here).
+                    Fragment page = getChildFragmentManager().findFragmentByTag("f" + item);
+                    if (page instanceof ContactsFragment) {
+                        ((ContactsFragment) page).showStatus(status);
+                    }
+                });
+    }
+
+    /**
+     * A tap (tab, gear, Back) does not scroll through the pages in between: the current page fades
+     * out, the pager jumps, the new page fades in from 97% while the indicator glides straight to
+     * its tab (developer 2026-10-30: the scroll through the circle "бьёт по глазам"). Swipes keep
+     * the pager's own scroll. {@code afterJump} runs once the target item is current.
+     */
+    private void fadeThrough(int item, @Nullable Runnable afterJump) {
+        if (pager == null) return;
+        if (item == pager.getCurrentItem() && !fading) {
+            if (afterJump != null) afterJump.run();
+            return;
+        }
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            pager.setCurrentItem(item, false);
+            if (afterJump != null) afterJump.run();
+            return;
+        }
+        fading = true;
+        pager.setUserInputEnabled(false);
+        selectTab(PagerLoop.page(item));
+        glideIndicator(PagerLoop.page(item));
+        pager.animate().cancel();
+        pager.animate()
+                .alpha(0f)
+                .setDuration(FADE_OUT_MS)
+                .setInterpolator(new AccelerateInterpolator())
+                .withEndAction(() -> jumpAndFadeIn(item, afterJump))
+                .start();
+    }
+
+    private void jumpAndFadeIn(int item, @Nullable Runnable afterJump) {
+        if (pager == null) return;
+        pager.setCurrentItem(item, false);
+        if (afterJump != null) afterJump.run();
+        pager.setScaleX(FADE_IN_SCALE);
+        pager.setScaleY(FADE_IN_SCALE);
+        pager.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(FADE_IN_MS)
+                .setInterpolator(new DecelerateInterpolator())
+                .withEndAction(this::endFade)
+                .start();
+    }
+
+    private void endFade() {
+        fading = false;
+        if (pager == null) return;
+        pager.setUserInputEnabled(true);
+        moveIndicator(currentPage(), 0f);
+    }
+
+    /** Indicator from where it is now straight to {@code page}'s mark, over the whole fade. */
+    private void glideIndicator(int page) {
+        if (indicator == null || tabs[0] == null || gear == null) return;
+        if (indicatorGlide != null) indicatorGlide.cancel();
+        float fromLeft = indicator.getTranslationX();
+        float fromWidth = indicator.getLayoutParams().width;
+        float fromAlpha = indicator.getAlpha();
+        float toLeft = targetLeft(page);
+        float toWidth = targetWidth(page);
+        float toAlpha = page == PAGE_SETTINGS ? 0f : 1f;
+        ValueAnimator glide = ValueAnimator.ofFloat(0f, 1f);
+        glide.setDuration(FADE_OUT_MS + FADE_IN_MS);
+        glide.setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f));
+        glide.addUpdateListener(
+                a -> {
+                    if (indicator == null) return;
+                    float t = (float) a.getAnimatedValue();
+                    ViewGroup.LayoutParams params = indicator.getLayoutParams();
+                    params.width = Math.round(fromWidth + (toWidth - fromWidth) * t);
+                    indicator.setLayoutParams(params);
+                    indicator.setTranslationX(fromLeft + (toLeft - fromLeft) * t);
+                    indicator.setAlpha(fromAlpha + (toAlpha - fromAlpha) * t);
+                });
+        indicatorGlide = glide;
+        glide.start();
     }
 
     private static final class PagesAdapter extends FragmentStateAdapter {
