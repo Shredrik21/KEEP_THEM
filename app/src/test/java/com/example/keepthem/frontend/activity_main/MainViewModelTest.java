@@ -72,7 +72,7 @@ public class MainViewModelTest {
         contacts.setValue(List.of(Contact.create("Lena", 10, NOW)));
         assertTrue(last().open().isEmpty());
 
-        viewModel.refresh(NOW + 9 * DAY);
+        viewModel.refresh(NOW + 10 * DAY);
 
         assertEquals(1, last().open().size());
     }

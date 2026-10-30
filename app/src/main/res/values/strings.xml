@@ -67,8 +67,8 @@
     <string name="detail_note_remind">Напомнить</string>
     <string name="detail_note_reminder_set">Напомню %1$s</string>
     <!-- Redesign W: the daily reminder names whose ring opened, in the words of Home. -->
-    <string name="reminder_open_title">Пора пообщаться</string>
-    <string name="reminder_open_title_many">Пора пообщаться · %1$d</string>
+    <string name="reminder_open_title">Сегодня стоит написать</string>
+    <string name="reminder_open_title_many">Сегодня стоит написать · %1$d</string>
     <string name="channel_open_failed">Не удалось открыть приложение</string>
     <string name="channel_did_talk">Записать общение (%1$s)?</string>
     <string name="channel_did_talk_yes">Да, записать</string>
@@ -167,7 +167,7 @@
     <!-- Iteration C, P2 -->
     <string name="settings_reminder_time">Напоминать в %1$s</string>
     <string name="settings_reminder_time_title">Во сколько напоминать</string>
-    <string name="settings_reminder_hint">Раз в день в %1$s скажу, с кем пора пообщаться.</string>
+    <string name="settings_reminder_hint">В %1$s напомню, кому из сегодняшних ещё стоит написать.</string>
     <string name="detail_field_name">Кто это?</string>
     <string name="detail_field_limit">Хочу общаться</string>
 

@@ -157,7 +157,7 @@ public record HomeState(
             byId.put(contact.getId(), contact);
             if (lastToday.containsKey(contact.getId())) talked.add(contact);
             if (!inQuota.contains(contact.getId())
-                    && DailyQuotaUseCase.isOpen(contact.getConnectionStatus(now))) {
+                    && DailyQuotaUseCase.isDue(contact, now, startOfDay)) {
                 othersOpen = true;
             }
         }
