@@ -78,7 +78,7 @@
     <string name="statistics_period_title">Связь за период</string>
     <string name="statistics_missing_title">Не общались дольше, чем хотели</string>
     <string name="statistics_nobody_missing">Со всеми на связи вовремя</string>
-    <string name="settings_default_limit_title">Как часто общаться по умолчанию</string>
+    <string name="settings_default_limit_title">С новыми контактами хочу общаться</string>
     <string name="settings_limit_error">Впиши число дней: от 1 и больше</string>
     <string name="settings_saved">Сохранено</string>
     <string name="settings_reminders_enabled">Уведомления включены</string>
@@ -254,7 +254,6 @@
     <string name="w_talked_comment_later">Комментарий можно добавить потом в истории</string>
     <string name="w_sheet_new">Новый контакт</string>
     <string name="w_sheet_edit">Изменить</string>
-    <string name="w_sheet_how_often">Как часто планируешь общаться</string>
     <string name="w_sheet_last_talk">Когда общались последний раз</string>
     <string name="w_sheet_add">Добавить</string>
     <string name="w_sheet_save">Сохранить</string>
