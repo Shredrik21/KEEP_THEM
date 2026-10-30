@@ -1,28 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- "+ канал" bottom sheet on the contact screen (verdict C, item 13): pick one of the missing
-     channels, then type the number / nick; "Встреча" needs no input. -->
+     channels, then type the number / nick; "Встреча" needs no input. Also edits a saved channel's
+     handle (opens on the input). W look 2026-10-30: scale handle, Exo 2 title, main button. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/channel_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/background"
     android:orientation="vertical"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="24dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="20dp">
 
     <View
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:background="@drawable/sheet_gradient_strip" />
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="22dp"
+        android:background="@drawable/w_sheet_handle" />
 
     <TextView
         android:id="@+id/channel_sheet_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:accessibilityHeading="true"
         android:text="@string/channel_sheet_title"
-        android:textColor="@color/primary_text"
-        android:textSize="20sp" />
+        android:textAppearance="@style/TextAppearance.KeepThem.SheetTitle" />
 
     <LinearLayout
         android:id="@+id/channel_options"
@@ -65,7 +67,7 @@
 
         <TextView
             style="@style/SheetLabel"
-            android:text="@string/add_contact_channel_hint" />
+            android:text="@string/channel_edit_hint" />
 
         <EditText
             android:id="@+id/channel_handle"
@@ -75,14 +77,9 @@
 
         <TextView
             android:id="@+id/channel_save"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/button_save_gradient"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center"
+            style="@style/Widget.KeepThem.MainButton"
+            android:layout_marginTop="22dp"
             android:text="@string/detail_save_button"
-            android:textColor="@color/primary_text"
-            android:textSize="16sp" />
+            android:textAppearance="@style/TextAppearance.KeepThem.MainButtonText" />
     </LinearLayout>
 </LinearLayout>

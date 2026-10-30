@@ -1,17 +1,14 @@
 package com.example.keepthem.frontend.contact_detail;
 
 import android.content.Context;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.Window;
-import android.view.WindowManager;
 import android.widget.TextView;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
+import com.example.keepthem.frontend.helpers.Sheets;
 import com.example.keepthem.frontend.helpers.StatusRingView;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 /**
@@ -25,8 +22,6 @@ final class TalkedSheet {
 
     /** Back later than this: the trip is too old to ask about. */
     static final long MAX_AWAY_MS = 2L * 60L * 60L * 1000L;
-
-    private static final int BLUR_DP = 3;
 
     private TalkedSheet() {}
 
@@ -43,14 +38,8 @@ final class TalkedSheet {
             int limitDays,
             ChannelType channel,
             Runnable onYes) {
-        BottomSheetDialog dialog =
-                new BottomSheetDialog(context, R.style.ThemeOverlay_KeepThem_TalkedSheet);
-        View root = LayoutInflater.from(context).inflate(R.layout.sheet_talked, null);
-        dialog.setContentView(root);
-        BottomSheetBehavior<?> behavior = dialog.getBehavior();
-        behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
-        behavior.setSkipCollapsed(true);
-        blurBehind(dialog.getWindow(), context);
+        BottomSheetDialog dialog = Sheets.open(context, R.layout.sheet_talked, false);
+        View root = dialog.findViewById(R.id.talked_root);
 
         StatusRingView ring = root.findViewById(R.id.talked_ring);
         ring.setInitial(name);
@@ -71,15 +60,5 @@ final class TalkedSheet {
         root.findViewById(R.id.talked_no).setOnClickListener(v -> dialog.dismiss());
         root.findViewById(R.id.talked_later).setOnClickListener(v -> dialog.dismiss());
         dialog.show();
-    }
-
-    /** Blur of the card behind the dim (Android 12+, when the device allows it). */
-    private static void blurBehind(Window window, Context context) {
-        if (window == null) return;
-        window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
-        WindowManager.LayoutParams params = window.getAttributes();
-        params.setBlurBehindRadius(
-                Math.round(BLUR_DP * context.getResources().getDisplayMetrics().density));
-        window.setAttributes(params);
     }
 }

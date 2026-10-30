@@ -254,6 +254,48 @@ final class DetailRows {
         return card;
     }
 
+    /**
+     * No notes yet: a dashed card in the status colour with the note icon and "Запиши, о чём
+     * спросить в следующий раз"; a tap opens the editor.
+     */
+    static LinearLayout emptyNote(Context context) {
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable background = new GradientDrawable();
+        background.setCornerRadius(dp(context, NOTE_RADIUS_DP));
+        card.setBackground(background);
+        card.setForeground(ripple(context));
+        card.setClickable(true);
+        card.setFocusable(true);
+        mark(card, Paint.DASHED);
+        int pad = dp(context, 16);
+        card.setPadding(pad, pad, pad, pad);
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(context, CARD_GAP_DP);
+        card.setLayoutParams(params);
+
+        ImageView icon = new ImageView(context);
+        icon.setImageResource(R.drawable.ic_note);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams iconParams =
+                new LinearLayout.LayoutParams(dp(context, TILE_ICON_DP), dp(context, TILE_ICON_DP));
+        iconParams.setMarginEnd(dp(context, 12));
+        mark(icon, Paint.ACCENT);
+        card.addView(icon, iconParams);
+        card.addView(
+                text(
+                        context,
+                        context.getString(R.string.note_empty_hint),
+                        14,
+                        R.color.secondary_text),
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        return card;
+    }
+
     private static TextView reminderLine(Context context, Note note) {
         long at = note.getNotificationDate();
         String date =

@@ -34,4 +34,7 @@
         <color name="all_good_title">#FFE3C2</color>
         <color name="channel_tile_surface">#0E131A</color>
         <color name="chevron">#6B7684</color>
+
+        <!-- Destructive actions ("Удалить"): soft red that sits next to the warm scale. -->
+        <color name="danger_text">#FF6B81</color>
 </resources>

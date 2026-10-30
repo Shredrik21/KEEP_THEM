@@ -49,4 +49,77 @@
         <item name="backgroundTint">@color/surface_sheet</item>
         <item name="shapeAppearance">@style/ShapeAppearance.KEEPTHEM.Sheet</item>
     </style>
+
+    <!-- Sheet with a text field (note editor, edit contact, channel handle): the same look, kept
+         above the keyboard, which opens with the sheet. -->
+    <style name="ThemeOverlay.KeepThem.InputSheet" parent="ThemeOverlay.KeepThem.TalkedSheet">
+        <item name="android:windowSoftInputMode">adjustResize|stateVisible</item>
+    </style>
+
+    <!-- Title of a W sheet: Exo 2 Bold Italic 24sp. -->
+    <style name="TextAppearance.KeepThem.SheetTitle" parent="TextAppearance.KeepThem.CardTitle">
+        <item name="android:textSize">24sp</item>
+    </style>
+
+    <!-- Destructive W button: 48dp pill in danger_text. -->
+    <style name="Widget.KeepThem.DangerButton" parent="Widget.KeepThem.OutlineButton">
+        <item name="android:background">@drawable/w_danger_button</item>
+        <item name="android:textColor">@color/danger_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- ActionMenu: grows from its button, fades out. -->
+    <style name="Animation.KeepThem.Menu" parent="">
+        <item name="android:windowEnterAnimation">@anim/menu_enter</item>
+        <item name="android:windowExitAnimation">@anim/menu_exit</item>
+    </style>
+
+    <!-- Remaining system dialogs (time picker, the notification question, the add-contact form)
+         in the W look: sheet surface, 24dp corners, warm accent instead of the Material blue. -->
+    <style name="ThemeOverlay.KeepThem.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/hot_orange_text</item>
+        <item name="colorSurface">@color/surface_sheet</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_sheet</item>
+        <item name="colorOnSurface">@color/primary_text</item>
+        <item name="colorOnSurfaceVariant">@color/secondary_text</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.KeepThem.Dialog</item>
+    </style>
+
+    <style name="ShapeAppearance.KeepThem.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <!-- Framework DatePickerDialog of the note reminder. -->
+    <style name="ThemeOverlay.KeepThem.DatePicker" parent="android:Theme.Material.Dialog">
+        <item name="android:colorAccent">@color/hot_orange</item>
+        <item name="android:colorBackground">@color/surface_sheet</item>
+        <item name="android:windowBackground">@drawable/w_dialog_background</item>
+        <item name="android:textColorPrimary">@color/primary_text</item>
+        <item name="android:textColorSecondary">@color/secondary_text</item>
+        <item name="android:datePickerStyle">@style/Widget.KeepThem.DatePicker</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/Widget.KeepThem.DialogButton</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/Widget.KeepThem.DialogButton</item>
+    </style>
+
+    <!-- Header of the date picker: the large card surface with the date in white, no grey block. -->
+    <style name="Widget.KeepThem.DatePicker" parent="android:Widget.Material.DatePicker">
+        <item name="android:headerBackground">@color/surface_card_large</item>
+    </style>
+
+    <style name="Widget.KeepThem.DialogButton" parent="android:Widget.Material.Button.Borderless.Colored">
+        <item name="android:textColor">@color/hot_orange_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="ThemeOverlay.KeepThem.TimePicker" parent="ThemeOverlay.Material3.MaterialTimePicker">
+        <item name="colorPrimary">@color/hot_orange</item>
+        <item name="colorOnPrimary">@color/background</item>
+        <item name="colorPrimaryContainer">#33FF8A00</item>
+        <item name="colorOnPrimaryContainer">@color/hot_orange_text</item>
+        <item name="colorSurface">@color/surface_sheet</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_field</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_field</item>
+    </style>
 </resources>

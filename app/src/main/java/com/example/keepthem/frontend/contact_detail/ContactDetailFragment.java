@@ -2,23 +2,19 @@ package com.example.keepthem.frontend.contact_detail;
 
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
-import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.animation.PathInterpolator;
-import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -36,9 +32,11 @@ import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.backend.note.domain.Note;
 import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.di.AppContainer;
+import com.example.keepthem.frontend.helpers.ActionMenu;
 import com.example.keepthem.frontend.helpers.ContactTexts;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.frontend.helpers.RingArc;
+import com.example.keepthem.frontend.helpers.Sheets;
 import com.example.keepthem.frontend.helpers.StatusCopy;
 import com.example.keepthem.frontend.helpers.StatusRingView;
 import com.example.keepthem.frontend.helpers.StatusTheme;
@@ -47,13 +45,10 @@ import com.example.keepthem.reminders.ReminderScheduler;
 import com.example.keepthem.usecase.contact.UpdateContactUseCase;
 import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import java.util.Calendar;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import java.util.TimeZone;
 import java.util.UUID;
 
 /**
@@ -66,14 +61,10 @@ import java.util.UUID;
 public class ContactDetailFragment extends Fragment {
 
     public static final String ARG_CONTACT_ID = "contactId";
-    private static final long NO_DATE = -1L;
     private static final String STATE_PENDING_CHANNEL = "pendingChannel";
     private static final String STATE_PENDING_AT = "pendingAt";
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
     private static final long FLOW_MS = 450L;
-    private static final int MENU_EDIT = 1;
-    private static final int MENU_DELETE = 2;
-    private static final int EMPTY_NOTES_SP = 15;
     private static final float TOP_SCRIM_SCROLL_DP = 24f;
     private static final int ALPHA_MAX = 255;
 
@@ -81,7 +72,6 @@ public class ContactDetailFragment extends Fragment {
     private UUID contactId;
     private Contact contact;
     private ContactDetailViewModel.Header header;
-    private Note editedNote;
     private List<ContactChannel> shownChannels = List.of();
     private List<Interaction> shownHistory = List.of();
 
@@ -140,16 +130,11 @@ public class ContactDetailFragment extends Fragment {
 
         view.findViewById(R.id.detail_log_button).setOnClickListener(v -> closeRing(view, null));
         view.findViewById(R.id.detail_closed_undo).setOnClickListener(v -> undo(view));
-        view.findViewById(R.id.detail_note_save_button)
-                .setOnClickListener(v -> saveNote(view, NO_DATE));
-        view.findViewById(R.id.detail_note_remind_button)
-                .setOnClickListener(v -> pickReminder(view));
         view.findViewById(R.id.detail_back_button)
                 .setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         View more = view.findViewById(R.id.detail_more_button);
         more.setOnClickListener(v -> showCardMenu(more));
-        view.findViewById(R.id.detail_notes_add)
-                .setOnClickListener(v -> toggle(view.findViewById(R.id.detail_note_input_row)));
+        view.findViewById(R.id.detail_notes_add).setOnClickListener(v -> openNote(null));
     }
 
     /**
@@ -205,10 +190,6 @@ public class ContactDetailFragment extends Fragment {
         scrim.setAlpha(0);
         scroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> place.run());
         ring.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> place.run());
-    }
-
-    private static void toggle(View section) {
-        section.setVisibility(section.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
     }
 
     @Override
@@ -295,8 +276,6 @@ public class ContactDetailFragment extends Fragment {
         pill.setBackgroundTintList(ColorStateList.valueOf(next.pill));
         pill.setCompoundDrawableTintList(ColorStateList.valueOf(next.ring));
         ((TextView) view.findViewById(R.id.detail_notes_add)).setTextColor(next.text);
-        ((TextView) view.findViewById(R.id.detail_note_save_button)).setTextColor(next.text);
-        ((TextView) view.findViewById(R.id.detail_note_remind_button)).setTextColor(next.text);
         DetailRows.paint(view.findViewById(R.id.detail_channels_grid), next);
         DetailRows.paint(view.findViewById(R.id.detail_notes_list), next);
     }
@@ -448,18 +427,17 @@ public class ContactDetailFragment extends Fragment {
         LinearLayout list = view.findViewById(R.id.detail_notes_list);
         list.removeAllViews();
         if (notes == null || notes.isEmpty()) {
-            TextView empty = row(getString(R.string.there_is_no_notes_yet_message));
-            empty.setTextColor(ContextCompat.getColor(requireContext(), R.color.secondary_text));
-            empty.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, EMPTY_NOTES_SP);
+            View empty = DetailRows.emptyNote(requireContext());
+            empty.setOnClickListener(v -> openNote(null));
             list.addView(empty);
-            return;
-        }
-        for (Note note : notes) {
-            View card = DetailRows.noteCard(requireContext(), note);
-            card.setOnClickListener(v -> startEditing(view, note));
-            View more = card.findViewWithTag(DetailRows.MORE_TAG);
-            more.setOnClickListener(v -> showNoteMenu(view, more, note));
-            list.addView(card);
+        } else {
+            for (Note note : notes) {
+                View card = DetailRows.noteCard(requireContext(), note);
+                card.setOnClickListener(v -> openNote(note));
+                View more = card.findViewWithTag(DetailRows.MORE_TAG);
+                more.setOnClickListener(v -> showNoteMenu(more, note));
+                list.addView(card);
+            }
         }
         if (theme != null) DetailRows.paint(list, theme);
     }
@@ -519,77 +497,52 @@ public class ContactDetailFragment extends Fragment {
 
     /** ⋮ of the card: "Изменить" opens the edit sheet, "Удалить" asks first. */
     private void showCardMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(requireContext(), anchor);
-        menu.getMenu().add(0, MENU_EDIT, 0, R.string.menu_edit);
-        menu.getMenu().add(0, MENU_DELETE, 1, R.string.menu_delete);
-        menu.setOnMenuItemClickListener(
-                item -> {
-                    if (item.getItemId() == MENU_EDIT) editContact();
-                    else confirmDelete();
-                    return true;
-                });
-        menu.show();
+        ActionMenu.show(
+                anchor,
+                ActionMenu.item(R.drawable.ic_edit, R.string.menu_edit, this::editContact),
+                ActionMenu.danger(R.drawable.ic_trash, R.string.menu_delete, this::confirmDelete));
     }
 
     /** "⋯" of a note: edit or delete (with "Вернуть" in the Snackbar). */
-    private void showNoteMenu(View view, View anchor, Note note) {
-        PopupMenu menu = new PopupMenu(requireContext(), anchor);
-        menu.getMenu().add(0, MENU_EDIT, 0, R.string.menu_edit);
-        menu.getMenu().add(0, MENU_DELETE, 1, R.string.menu_delete);
-        menu.setOnMenuItemClickListener(
-                item -> {
-                    if (item.getItemId() == MENU_EDIT) startEditing(view, note);
-                    else deleteNote(note);
-                    return true;
-                });
-        menu.show();
+    private void showNoteMenu(View anchor, Note note) {
+        ActionMenu.show(
+                anchor,
+                ActionMenu.item(R.drawable.ic_edit, R.string.menu_edit, () -> openNote(note)),
+                ActionMenu.danger(
+                        R.drawable.ic_trash, R.string.menu_delete, () -> deleteNote(note)));
     }
 
-    /** Long press on a channel tile: change the number / nick or delete the channel. */
+    /** Long press on a channel tile: change the number / nick or remove the channel. */
     private void showChannelMenu(View anchor, ContactChannel channel) {
-        PopupMenu menu = new PopupMenu(requireContext(), anchor);
-        menu.getMenu().add(0, MENU_EDIT, 0, R.string.menu_edit);
-        menu.getMenu().add(0, MENU_DELETE, 1, R.string.menu_delete);
-        menu.setOnMenuItemClickListener(
-                item -> {
-                    if (item.getItemId() == MENU_EDIT) editChannel(channel);
-                    else confirmDeleteChannel(channel);
-                    return true;
-                });
-        menu.show();
+        ActionMenu.show(
+                anchor,
+                ActionMenu.item(R.drawable.ic_edit, R.string.menu_edit, () -> editChannel(channel)),
+                ActionMenu.danger(
+                        R.drawable.ic_trash,
+                        R.string.confirm_channel_action,
+                        () -> confirmDeleteChannel(channel)));
     }
 
     private void editChannel(ContactChannel channel) {
-        EditText input = new EditText(requireContext());
-        input.setText(channel.getHandle());
-        input.setSingleLine(true);
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(channelLabel(channel.getType()))
-                .setView(input)
-                .setNegativeButton(R.string.dialog_cancel, null)
-                .setPositiveButton(
-                        R.string.detail_save_button,
-                        (dialog, which) -> {
-                            String handle = input.getText().toString().trim();
-                            if (handle.isEmpty() || handle.equals(channel.getHandle())) return;
-                            deleteChannel(channel, () -> saveChannel(channel.getType(), handle));
-                        })
-                .show();
+        AddChannelSheet.edit(
+                requireContext(),
+                channel.getType(),
+                channel.getHandle(),
+                (type, handle) -> {
+                    if (handle.equals(channel.getHandle())) return;
+                    deleteChannel(channel, () -> saveChannel(type, handle));
+                });
     }
 
     private void confirmDeleteChannel(ContactChannel channel) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setMessage(
-                        getString(
-                                R.string.channel_delete_confirm,
-                                getString(channelLabel(channel.getType()))))
-                .setNegativeButton(R.string.dialog_cancel, null)
-                .setPositiveButton(
-                        R.string.menu_delete,
-                        (dialog, which) ->
-                                deleteChannel(
-                                        channel, () -> toast(getString(R.string.channel_deleted))))
-                .show();
+        Sheets.confirm(
+                requireContext(),
+                getString(R.string.confirm_channel_title),
+                getString(
+                        R.string.confirm_channel_message,
+                        getString(channelLabel(channel.getType()))),
+                getString(R.string.confirm_channel_action),
+                () -> deleteChannel(channel, () -> toast(getString(R.string.channel_deleted))));
     }
 
     private void deleteChannel(ContactChannel channel, Runnable then) {
@@ -610,57 +563,40 @@ public class ContactDetailFragment extends Fragment {
                         });
     }
 
-    private void startEditing(View view, Note note) {
-        editedNote = note;
-        view.findViewById(R.id.detail_note_input_row).setVisibility(View.VISIBLE);
-        ((EditText) view.findViewById(R.id.detail_note_field)).setText(note.getTitle());
+    /** The note editor: {@code note} null writes a new one. */
+    private void openNote(@Nullable Note note) {
+        if (contact == null) return;
+        NoteSheet.show(
+                requireContext(),
+                contact.getName(),
+                note,
+                new NoteSheet.Listener() {
+                    @Override
+                    public void onSave(String text, long reminderAt, Runnable close) {
+                        saveNote(note, text, reminderAt, close);
+                    }
+
+                    @Override
+                    public void onDelete(Note saved) {
+                        deleteNote(saved);
+                    }
+                });
     }
 
-    /**
-     * Date picker from today on; the reminder fires at 10:00 of the chosen day, or at the next
-     * whole hour when that has passed today. "Напомню …" shows only after the note is saved.
-     */
-    private void pickReminder(View view) {
-        Calendar calendar = Calendar.getInstance();
-        DatePickerDialog dialog =
-                new DatePickerDialog(
-                        requireContext(),
-                        (picker, year, month, day) -> {
-                            long at =
-                                    ReminderScheduler.noteReminderAt(
-                                            year,
-                                            month,
-                                            day,
-                                            System.currentTimeMillis(),
-                                            TimeZone.getDefault());
-                            saveNote(
-                                    view,
-                                    at,
-                                    getString(
-                                            R.string.detail_note_reminder_set,
-                                            DetailRows.ruDate("d MMMM, HH:mm", at)));
-                        },
-                        calendar.get(Calendar.YEAR),
-                        calendar.get(Calendar.MONTH),
-                        calendar.get(Calendar.DAY_OF_MONTH));
-        dialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
-        dialog.show();
-    }
-
-    private void saveNote(View view, long reminderAt) {
-        saveNote(view, reminderAt, null);
-    }
-
-    private void saveNote(View view, long reminderAt, @Nullable String savedMessage) {
-        EditText field = view.findViewById(R.id.detail_note_field);
+    /** A new or moved reminder is confirmed with "Напомню 1 ноября, 10:00". */
+    private void saveNote(@Nullable Note note, String text, long reminderAt, Runnable close) {
+        boolean newReminder =
+                reminderAt > 0 && (note == null || note.getNotificationDate() != reminderAt);
         SaveNoteUseCase.Listener listener =
                 new SaveNoteUseCase.Listener() {
                     @Override
                     public void onSaved() {
-                        if (!isAdded()) return;
-                        field.setText("");
-                        editedNote = null;
-                        if (savedMessage != null) toast(savedMessage);
+                        close.run();
+                        if (!newReminder) return;
+                        toast(
+                                getString(
+                                        R.string.detail_note_reminder_set,
+                                        DetailRows.ruDate("d MMMM, HH:mm", reminderAt)));
                     }
 
                     @Override
@@ -668,13 +604,10 @@ public class ContactDetailFragment extends Fragment {
                         toast(error);
                     }
                 };
-        String title = field.getText().toString();
-        if (editedNote != null) {
-            long date = reminderAt == NO_DATE ? editedNote.getNotificationDate() : reminderAt;
-            container.saveNoteUseCase().edit(editedNote, title, date, listener);
+        if (note != null) {
+            container.saveNoteUseCase().edit(note, text, reminderAt, listener);
         } else {
-            long date = reminderAt == NO_DATE ? SaveNoteUseCase.NO_REMINDER : reminderAt;
-            container.saveNoteUseCase().create(contactId, title, date, listener);
+            container.saveNoteUseCase().create(contactId, text, reminderAt, listener);
         }
     }
 
@@ -765,12 +698,12 @@ public class ContactDetailFragment extends Fragment {
 
     private void confirmDelete() {
         if (contact == null) return;
-        new AlertDialog.Builder(requireContext())
-                .setMessage(getString(R.string.detail_delete_confirm, contact.getName()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(
-                        R.string.detail_delete_button, (dialog, which) -> deleteContact())
-                .show();
+        Sheets.confirm(
+                requireContext(),
+                getString(R.string.confirm_contact_title, contact.getName()),
+                getString(R.string.confirm_contact_message),
+                getString(R.string.detail_delete_button),
+                this::deleteContact);
     }
 
     private void deleteContact() {

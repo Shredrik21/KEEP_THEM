@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ActionMenu grows from the top-right corner (its button): 92% → 100%, fade in, 160 ms. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_slow_in">
+    <scale android:duration="160" android:fromXScale="0.92" android:fromYScale="0.92"
+        android:pivotX="100%" android:pivotY="0%" android:toXScale="1" android:toYScale="1" />
+    <alpha android:duration="120" android:fromAlpha="0" android:toAlpha="1" />
+</set>

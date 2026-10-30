@@ -116,8 +116,8 @@
     <string name="detail_back">Назад</string>
     <string name="detail_edit">Изменить контакт</string>
     <string name="channel_action_call">Позвонить</string>
-    <string name="history_manual">Отметка</string>
-    <string name="history_message">%1$s · сообщение</string>
+    <string name="history_manual">Поговорили</string>
+    <string name="history_message">Переписка в %1$s</string>
 
     <!-- Iteration B: "Сегодня", undo, quick channels -->
     <string name="today_title">Кому написать сегодня</string>
@@ -190,7 +190,7 @@
     <string name="add_contact_last_talk_week">Неделю назад</string>
     <string name="add_contact_last_talk_month">Месяц назад</string>
     <string name="add_contact_last_talk_unknown">Не помню</string>
-    <string name="history_start">Начало отсчёта</string>
+    <string name="history_start">Добавили в контакты</string>
     <string-array name="days_count">
         <item>%1$d день</item>
         <item>%1$d дня</item>
@@ -304,4 +304,22 @@
         <item>на %1$d дня дольше</item>
         <item>на %1$d дней дольше</item>
     </string-array>
+
+    <!-- Hidden screens in the W look (2026-10-30): note editor, confirm sheets, menus. -->
+    <string name="dialog_done">Готово</string>
+    <string name="note_sheet_new">Новая заметка</string>
+    <string name="note_sheet_edit">Заметка</string>
+    <string name="note_sheet_hint">О чём спросить, что не забыть</string>
+    <string name="note_counter">%1$d / %2$d</string>
+    <string name="note_remind_add">Напомнить</string>
+    <string name="note_remind_clear">Убрать напоминание</string>
+    <string name="note_delete">Удалить заметку</string>
+    <string name="note_empty_hint">Запиши, о чём спросить в следующий раз</string>
+    <string name="confirm_contact_title">Удалить «%1$s»?</string>
+    <string name="confirm_contact_message">Вместе с контактом удалятся история разговоров и заметки. Вернуть не получится.</string>
+    <string name="confirm_channel_title">Убрать способ связи?</string>
+    <string name="confirm_channel_message">«%1$s» пропадёт из карточки. История разговоров останется.</string>
+    <string name="confirm_channel_action">Убрать</string>
+    <string name="channel_edit_hint">Номер или ник</string>
+    <string name="edit_contact_delete">Удалить контакт</string>
 </resources>

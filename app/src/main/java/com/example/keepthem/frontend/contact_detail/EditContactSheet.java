@@ -1,7 +1,6 @@
 package com.example.keepthem.frontend.contact_detail;
 
 import android.content.Context;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -9,10 +8,13 @@ import android.widget.TextView;
 import com.example.keepthem.R;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.frontend.helpers.DaysUnitWatcher;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.example.keepthem.frontend.helpers.Sheets;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
-/** "Изменить контакт" in a bottom sheet in the app's style (verdict E, item 6). */
+/**
+ * "Изменить контакт" in a W bottom sheet (verdict E, item 6; {@link Sheets} look 2026-10-30): the
+ * name field gets the focus with the cursor at the end, the keyboard opens with the sheet.
+ */
 final class EditContactSheet {
 
     interface Listener {
@@ -25,13 +27,8 @@ final class EditContactSheet {
     private EditContactSheet() {}
 
     static void show(Context context, Contact contact, Listener listener) {
-        BottomSheetDialog dialog =
-                new BottomSheetDialog(context, R.style.ThemeOverlay_KEEPTHEM_AddContactSheet);
-        View root = LayoutInflater.from(context).inflate(R.layout.sheet_edit_contact, null);
-        dialog.setContentView(root);
-        BottomSheetBehavior<?> behavior = dialog.getBehavior();
-        behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
-        behavior.setSkipCollapsed(true);
+        BottomSheetDialog dialog = Sheets.open(context, R.layout.sheet_edit_contact, true);
+        View root = dialog.findViewById(R.id.edit_root);
 
         EditText name = root.findViewById(R.id.edit_name);
         EditText days = root.findViewById(R.id.edit_days);
@@ -39,6 +36,8 @@ final class EditContactSheet {
         days.addTextChangedListener(new DaysUnitWatcher(unit));
         name.setText(contact.getName());
         days.setText(String.valueOf(contact.getThresholdDays()));
+        name.setSelection(name.length());
+        name.requestFocus();
 
         root.findViewById(R.id.edit_save)
                 .setOnClickListener(

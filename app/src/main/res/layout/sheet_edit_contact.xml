@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Изменить контакт" bottom sheet (verdict E, item 6). -->
+<!-- "Изменить контакт" bottom sheet (verdict E, item 6); W look 2026-10-30: scale handle, Exo 2
+     title, the main button "Сохранить" and "Удалить контакт" under it, like the note editor. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/edit_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/background"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="20dp">
 
     <View
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:background="@drawable/sheet_gradient_strip" />
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="22dp"
+        android:background="@drawable/w_sheet_handle" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:fontFamily="@font/contrail_one"
+        android:accessibilityHeading="true"
         android:text="@string/edit_contact_title"
-        android:textColor="@color/primary_text"
-        android:textSize="20sp" />
+        android:textAppearance="@style/TextAppearance.KeepThem.SheetTitle" />
 
     <TextView
         style="@style/SheetLabel"
@@ -68,35 +71,21 @@
             android:textSize="16sp" />
     </LinearLayout>
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/edit_save"
+        style="@style/Widget.KeepThem.MainButton"
+        android:layout_marginTop="26dp"
+        android:text="@string/detail_save_button"
+        android:textAppearance="@style/TextAppearance.KeepThem.MainButtonText" />
+
+    <TextView
+        android:id="@+id/edit_delete"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/edit_delete"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginEnd="8dp"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center"
-            android:paddingHorizontal="16dp"
-            android:text="@string/detail_delete_button"
-            android:textColor="@color/red_alert"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/edit_save"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:background="@drawable/button_save_gradient"
-            android:fontFamily="sans-serif-medium"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center"
-            android:text="@string/detail_save_button"
-            android:textColor="@color/primary_text"
-            android:textSize="15sp" />
-    </LinearLayout>
+        android:layout_height="48dp"
+        android:layout_marginTop="6dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center"
+        android:text="@string/edit_contact_delete"
+        android:textColor="@color/danger_text"
+        android:textSize="15sp" />
 </LinearLayout>

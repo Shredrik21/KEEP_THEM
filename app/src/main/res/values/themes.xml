@@ -6,6 +6,10 @@
         <item name="colorPrimary">@color/brand_blue</item>
         <!-- Surfaces are painted by our drawables; no primary tint on elevated chips and sheets. -->
         <item name="elevationOverlayEnabled">false</item>
+        <!-- Dialogs and pickers in the W look (sheet surface, warm accent). -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.KeepThem.Dialog</item>
+        <item name="materialTimePickerTheme">@style/ThemeOverlay.KeepThem.TimePicker</item>
+        <item name="android:datePickerDialogTheme">@style/ThemeOverlay.KeepThem.DatePicker</item>
         <!-- Splash screen (platform API 31+): status ring on the app background. -->
         <item name="android:windowSplashScreenBackground">@color/background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_ring_animated</item>

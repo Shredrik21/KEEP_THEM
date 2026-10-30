@@ -127,49 +127,6 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/detail_note_input_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="4dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <EditText
-                    android:id="@+id/detail_note_field"
-                    style="@style/SheetField"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:hint="@string/detail_note_hint"
-                    android:importantForAutofill="no"
-                    android:inputType="textCapSentences"
-                    android:maxLength="200"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/detail_note_save_button"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="4dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center"
-                    android:paddingHorizontal="8dp"
-                    android:text="@string/detail_note_save"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/detail_note_remind_button"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center"
-                    android:paddingHorizontal="8dp"
-                    android:text="@string/detail_note_remind"
-                    android:textSize="14sp" />
-            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/detail_notes_list"

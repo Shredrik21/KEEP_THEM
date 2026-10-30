@@ -17,7 +17,6 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.example.keepthem.R;
@@ -35,6 +34,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -245,12 +245,12 @@ public class AddContactFragment extends BottomSheetDialogFragment
                 type == ChannelType.CALL ? InputType.TYPE_CLASS_PHONE : InputType.TYPE_CLASS_TEXT);
         String current = handles.get(type);
         if (current != null) input.setText(current);
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(ContactDetailFragment.channelLabel(type))
                 .setView(input)
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(R.string.dialog_cancel, null)
                 .setPositiveButton(
-                        android.R.string.ok,
+                        R.string.dialog_done,
                         (dialog, which) -> {
                             String handle = input.getText().toString().trim();
                             if (handle.isEmpty()) handles.remove(type);
@@ -263,12 +263,12 @@ public class AddContactFragment extends BottomSheetDialogFragment
     private void askNote() {
         EditText input = new EditText(requireContext());
         input.setHint(R.string.add_contact_note_hint);
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.notes_title)
                 .setView(input)
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(R.string.dialog_cancel, null)
                 .setPositiveButton(
-                        android.R.string.ok,
+                        R.string.dialog_done,
                         (dialog, which) -> {
                             String title = input.getText().toString().trim();
                             if (!title.isEmpty()) noteTitles.add(title);
