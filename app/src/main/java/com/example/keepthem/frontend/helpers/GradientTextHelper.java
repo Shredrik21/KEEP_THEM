@@ -50,13 +50,4 @@ public class GradientTextHelper {
                 ContextCompat.getColor(textView.getContext(), R.color.inactive_gray)
         );
     }
-
-    public static void doGradientTextForLogo(TextView textView) {
-        doGradientText(textView, GradientType.LINEAR,
-                ContextCompat.getColor(textView.getContext(), R.color.hot_orange),
-                ContextCompat.getColor(textView.getContext(), R.color.neon_pink),
-                ContextCompat.getColor(textView.getContext(), R.color.brand_violet),
-                ContextCompat.getColor(textView.getContext(), R.color.cold_blue)
-        );
-    }
 }

@@ -32,7 +32,6 @@ import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.ChannelGrid;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 import com.example.keepthem.frontend.helpers.Feedback;
-import com.example.keepthem.frontend.helpers.GradientTextHelper;
 import com.example.keepthem.frontend.helpers.StatusRingView;
 import com.example.keepthem.frontend.helpers.StatusTheme;
 import com.example.keepthem.frontend.helpers.TalkLogger;
@@ -90,7 +89,7 @@ public class HomeFragment extends Fragment {
                 AppContainer.from(requireContext()).getViewModelFactory();
         // Shared with MainActivity, which lights the whole app while the day is closed.
         model = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
-        GradientTextHelper.doGradientTextForLogo(view.findViewById(R.id.logo));
+        LogoInk.attach(view.findViewById(R.id.logo));
         view.findViewById(R.id.today_add)
                 .setOnClickListener(
                         v ->
