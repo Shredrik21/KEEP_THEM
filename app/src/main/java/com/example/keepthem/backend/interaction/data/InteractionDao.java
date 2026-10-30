@@ -20,6 +20,10 @@ public interface InteractionDao {
     @Query("SELECT * FROM interactions WHERE timestamp >= :since")
     LiveData<List<InteractionEntity>> observeSince(long since);
 
+    /** Every talk, for the daily reminder job (it picks the Home quota when none is kept yet). */
+    @Query("SELECT * FROM interactions")
+    List<InteractionEntity> getAll();
+
     @Insert
     void insertInteraction(InteractionEntity interaction);
 

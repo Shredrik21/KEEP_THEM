@@ -63,7 +63,7 @@ public final class ReminderNotifier {
         post(context, DIGEST_ID, builder);
     }
 
-    /** "Пора пообщаться" for one name, "Пора пообщаться · 3" for several. */
+    /** "Сегодня стоит написать" for one name, "Сегодня стоит написать · 3" for several. */
     static String openTitle(Context context, int count) {
         return count == 1
                 ? context.getString(R.string.reminder_open_title)

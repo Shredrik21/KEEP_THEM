@@ -33,15 +33,16 @@ public class HomeStateTest {
     }
 
     @Test
-    public void open_holdsChillyAndColdOnly_longestSilenceRelativeToLimitFirst() {
+    public void open_holdsOnlyContactsWhoseLimitRanOut_longestSilenceRelativeToLimitFirst() {
         Contact hot = contact("Hot", 10, NOW - DAY);
         Contact chilly = contact("Chilly", 10, NOW - 7 * DAY);
         Contact coldLong = contact("Cold long", 7, NOW - 20 * DAY);
         Contact coldShort = contact("Cold short", 7, NOW - 9 * DAY);
+        Contact justDue = contact("Just due", 7, NOW - 7 * DAY);
 
         HomeState state =
                 HomeState.of(
-                        List.of(hot, chilly, coldShort, coldLong),
+                        List.of(hot, chilly, justDue, coldShort, coldLong),
                         List.of(),
                         List.of(),
                         NOW,
@@ -50,7 +51,7 @@ public class HomeStateTest {
         assertEquals(3, state.open().size());
         assertEquals("Cold long", state.open().get(0).name());
         assertEquals("Cold short", state.open().get(1).name());
-        assertEquals("Chilly", state.open().get(2).name());
+        assertEquals("Just due", state.open().get(2).name());
         assertEquals(20, state.open().get(0).daysSilent());
         assertFalse(state.isAllGood());
     }

@@ -5,41 +5,57 @@ import static org.junit.Assert.assertTrue;
 
 import com.example.keepthem.backend.contact.domain.Contact;
 
-import java.util.List;
-
 import org.junit.Test;
 
+import java.util.List;
+import java.util.UUID;
+
 public class CoolingDetectorTest {
-    private static final long DAY = 24L * 60 * 60 * 1000;
-    private static final long NOW = 1000 * DAY;
+    private static final long DAY = 24L * 60L * 60L * 1000L;
+    private static final long START = 100L * DAY;
 
     @Test
-    public void reportsContactThatBecameChillySinceLastCheck() {
-        // 10-day limit, last contact 6.5 days ago: WARM half a day ago, CHILLY now.
-        Contact anna = Contact.create("Anna", 10, NOW - 13 * DAY / 2);
-        assertEquals(List.of(anna), CoolingDetector.cooledDown(List.of(anna), NOW - DAY, NOW));
+    public void remindsAboutQuotaContactsNotTalkedToToday_inQuotaOrder() {
+        Contact anna = Contact.create("Аня", 7, START - 10 * DAY);
+        Contact kostya = Contact.create("Костя", 3, START - 5 * DAY);
+        Contact other = Contact.create("Вне квоты", 7, START - 30 * DAY);
+
+        List<Contact> remind =
+                CoolingDetector.toRemind(
+                        List.of(anna, kostya, other), List.of(kostya.getId(), anna.getId()), START);
+
+        assertEquals(List.of(kostya, anna), remind);
     }
 
     @Test
-    public void reportsContactThatBecameCold() {
-        Contact bob = Contact.create("Bob", 2, NOW - 2 * DAY - 1);
-        assertEquals(List.of(bob), CoolingDetector.cooledDown(List.of(bob), NOW - DAY / 2, NOW));
+    public void skipsQuotaContactAlreadyTalkedToToday() {
+        Contact talked = Contact.create("Тим", 3, START + DAY / 2);
+        Contact open = Contact.create("Аня", 7, START - 10 * DAY);
+
+        List<Contact> remind =
+                CoolingDetector.toRemind(
+                        List.of(talked, open), List.of(talked.getId(), open.getId()), START);
+
+        assertEquals(List.of(open), remind);
     }
 
     @Test
-    public void skipsContactAlreadyColdAtLastCheck() {
-        Contact old = Contact.create("Old", 1, NOW - 30 * DAY);
-        assertTrue(CoolingDetector.cooledDown(List.of(old), NOW - DAY, NOW).isEmpty());
+    public void quotaClosed_remindsNobody() {
+        Contact talked = Contact.create("Тим", 3, START + DAY / 2);
+
+        assertTrue(
+                CoolingDetector.toRemind(List.of(talked), List.of(talked.getId()), START)
+                        .isEmpty());
     }
 
     @Test
-    public void skipsContactThatOnlyBecameWarm() {
-        Contact warm = Contact.create("Warm", 10, NOW - 2 * DAY - DAY / 2);
-        assertTrue(CoolingDetector.cooledDown(List.of(warm), NOW - DAY, NOW).isEmpty());
+    public void deletedQuotaContact_isSkipped() {
+        assertTrue(
+                CoolingDetector.toRemind(List.of(), List.of(UUID.randomUUID()), START).isEmpty());
     }
 
     @Test
-    public void handlesNullList() {
-        assertTrue(CoolingDetector.cooledDown(null, 0, NOW).isEmpty());
+    public void handlesNullLists() {
+        assertTrue(CoolingDetector.toRemind(null, null, START).isEmpty());
     }
 }

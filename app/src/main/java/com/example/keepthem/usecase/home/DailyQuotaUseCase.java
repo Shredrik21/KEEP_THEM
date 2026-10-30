@@ -17,7 +17,8 @@ import java.util.UUID;
 
 /**
  * The day quota of Home (ADR-22): up to {@link #SIZE} people to talk to today, picked once a day
- * from the contacts that are not in touch (CHILLY/COLD) and kept for the whole day. A talk does not
+ * from the contacts whose limit is over or runs out today (developer 2026-10-30: "Тим раз в 3 дня
+ * попадает в квоту именно на 3-й день") and kept for the whole day. A talk does not
  * bring in a new person; a deleted contact drops out; a new day picks a new quota. An empty pick is
  * not kept, so a contact that cools down later the same day still gets a quota.
  */
@@ -72,9 +73,9 @@ public final class DailyQuotaUseCase {
     }
 
     /**
-     * The {@link #SIZE} most urgent contacts that were not in touch this morning (judged by their
-     * last talk before midnight) or are not in touch now; longest silence relative to the limit
-     * first, ties by name.
+     * The {@link #SIZE} most urgent contacts whose limit ran out by the end of today, judged by
+     * their last talk before midnight, or is over now; longest silence relative to the limit first,
+     * ties by name.
      */
     public static List<UUID> pick(
             List<Contact> contacts, List<Interaction> interactions, long now, long startOfDay) {
@@ -82,11 +83,9 @@ public final class DailyQuotaUseCase {
         List<Contact> candidates = new ArrayList<>();
         for (Contact contact : contacts) {
             Contact morning = asOfMorning(contact, lastBefore.get(contact.getId()), startOfDay);
-            boolean openThisMorning =
-                    morning != null && isOpen(morning.getConnectionStatus(startOfDay));
-            if (openThisMorning) {
+            if (morning != null && isDue(morning, now, startOfDay)) {
                 candidates.add(morning);
-            } else if (isOpen(contact.getConnectionStatus(now))) {
+            } else if (isDue(contact, now, startOfDay)) {
                 candidates.add(contact);
             }
         }
@@ -104,6 +103,15 @@ public final class DailyQuotaUseCase {
     /** CHILLY or COLD: not in touch. */
     public static boolean isOpen(ConnectionStatus status) {
         return status == ConnectionStatus.CHILLY || status == ConnectionStatus.COLD;
+    }
+
+    /**
+     * The limit is over now or runs out before the end of the day that starts at {@code
+     * startOfDay}: the contact belongs to today's quota.
+     */
+    public static boolean isDue(Contact contact, long now, long startOfDay) {
+        long limitEnd = contact.getLastInteraction() + contact.getThresholdDays() * DAY_MS;
+        return limitEnd <= Math.max(now, startOfDay + DAY_MS);
     }
 
     /** Silence relative to the limit, not cut at the limit. */

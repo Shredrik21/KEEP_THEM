@@ -41,13 +41,41 @@ public class DailyQuotaUseCaseTest {
 
     @Test
     public void twoOutOfTouch_quotaHoldsBoth() {
-        Contact chilly = contact("Chilly", 10, NOW - 7 * DAY);
         Contact cold = contact("Cold", 7, NOW - 20 * DAY);
+        Contact justDue = contact("Just due", 7, NOW - 7 * DAY);
         Contact hot = contact("Hot", 10, NOW - DAY);
 
-        List<UUID> quota = useCase.quotaFor(List.of(chilly, hot, cold), List.of(), NOW, START);
+        List<UUID> quota = useCase.quotaFor(List.of(justDue, hot, cold), List.of(), NOW, START);
 
-        assertEquals(List.of(cold.getId(), chilly.getId()), quota);
+        assertEquals(List.of(cold.getId(), justDue.getId()), quota);
+    }
+
+    @Test
+    public void limitNotOverYet_staysOutOfTheQuota_evenWhenTheRingIsAlmostOpen() {
+        Contact chilly = contact("Chilly", 10, NOW - 7 * DAY);
+
+        List<UUID> quota = useCase.quotaFor(List.of(chilly), List.of(), NOW, START);
+
+        assertTrue(quota.isEmpty());
+    }
+
+    @Test
+    public void limitRunningOutToday_isInTodaysQuota() {
+        // Tim, every 3 days: last talk 3 days ago at 15:00, so his limit runs out today at 15:00.
+        Contact tim = contact("Tim", 3, START - 3 * DAY + 15 * HOUR);
+
+        List<UUID> quota = useCase.quotaFor(List.of(tim), List.of(), START + HOUR, START);
+
+        assertEquals(List.of(tim.getId()), quota);
+    }
+
+    @Test
+    public void limitRunningOutTomorrow_isNotInTodaysQuota() {
+        Contact tim = contact("Tim", 3, START - 2 * DAY + 15 * HOUR);
+
+        List<UUID> quota = useCase.quotaFor(List.of(tim), List.of(), NOW, START);
+
+        assertTrue(quota.isEmpty());
     }
 
     @Test
