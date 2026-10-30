@@ -89,7 +89,6 @@ public class HomeFragment extends Fragment {
                 AppContainer.from(requireContext()).getViewModelFactory();
         // Shared with MainActivity, which lights the whole app while the day is closed.
         model = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
-        LogoInk.attach(view.findViewById(R.id.logo));
         view.findViewById(R.id.today_add)
                 .setOnClickListener(
                         v ->
