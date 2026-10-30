@@ -1,8 +1,6 @@
 package com.example.keepthem.frontend.activity_main;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 import com.example.keepthem.R;
 import com.example.keepthem.backend.channel.domain.ChannelType;
@@ -23,25 +21,10 @@ public class HomeTextsTest {
     }
 
     @Test
-    public void praiseTail_isEveningAtNight() {
-        assertEquals(R.string.w_praise_morning, HomeTexts.praiseTail(9));
-        assertEquals(R.string.w_praise_day, HomeTexts.praiseTail(14));
-        assertEquals(R.string.w_praise_evening, HomeTexts.praiseTail(20));
-        assertEquals(R.string.w_praise_evening, HomeTexts.praiseTail(1));
-    }
-
-    @Test
     public void allGoodTitle_isQuotaDoneOnlyWhileOthersAreOutOfTouch() {
         assertEquals(R.string.w_quota_done_title, HomeTexts.allGoodTitle(true, true));
         assertEquals(R.string.w_home_title_all_good, HomeTexts.allGoodTitle(true, false));
         assertEquals(R.string.w_home_title_all_good, HomeTexts.allGoodTitle(false, false));
-    }
-
-    @Test
-    public void quotaDone_keepsTheTalkCountOnlyAboveTheQuota() {
-        assertFalse(HomeTexts.isOverQuota(3, 3));
-        assertFalse(HomeTexts.isOverQuota(1, 1));
-        assertTrue(HomeTexts.isOverQuota(3, 5));
     }
 
     @Test

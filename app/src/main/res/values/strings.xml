@@ -230,7 +230,7 @@
     <string name="w_home_title_all_good">Все на связи</string>
     <!-- Day quota closed (ADR-22), docs/design/texts.md 3.1 -->
     <string name="w_quota_done_title">На сегодня всё</string>
-    <string name="w_quota_done_line">%1$d из %1$d. %2$s</string>
+    <string name="w_quota_done_line">Остальные — завтра.</string>
     <string name="w_day_progress">%1$d из %2$d</string>
     <string name="w_section_also">Также стоит пообщаться</string>
     <string name="w_section_today">Сегодня пообщались с</string>
@@ -238,9 +238,6 @@
     <string name="w_greeting_day">Добрый день</string>
     <string name="w_greeting_evening">Добрый вечер</string>
     <string name="w_greeting_night">Доброй ночи</string>
-    <string name="w_praise_morning">Отличное утро.</string>
-    <string name="w_praise_day">Отличный день.</string>
-    <string name="w_praise_evening">Отличный вечер.</string>
     <string name="w_contacts_section_open">Пора пообщаться · %1$d</string>
     <string name="w_contacts_section_closed">На связи · %1$d</string>
     <string name="w_contacts_search">Найти среди %1$d</string>

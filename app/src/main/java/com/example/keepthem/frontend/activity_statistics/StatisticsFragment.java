@@ -6,7 +6,9 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -23,10 +25,13 @@ import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.activity_main.PagerFragment;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
+import com.example.keepthem.frontend.contact_detail.DetailIcons;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 import com.example.keepthem.frontend.helpers.ContactTexts;
 import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.frontend.helpers.StatusCopy;
+
+import java.util.List;
 
 /**
  * Statistics page in cards: share of contacts in touch (HOT + WARM) with the status scale,
@@ -83,7 +88,7 @@ public class StatisticsFragment extends Fragment {
                                         R.array.talks_word,
                                         stats.interactionsLastMonth)));
         ((WeeklyBarsView) view.findViewById(R.id.stats_weekly)).setWeekly(stats.weekly);
-        renderChannels(view.findViewById(R.id.stats_channels), stats);
+        renderChannels(view, stats);
 
         LinearLayout niceToTalk = view.findViewById(R.id.stats_cooling);
         niceToTalk.removeAllViews();
@@ -172,37 +177,44 @@ public class StatisticsFragment extends Fragment {
         return text;
     }
 
-    private void renderChannels(LinearLayout container, Statistics stats) {
+    /**
+     * "Как общались за месяц": hidden until a talk with a channel; then "Чаще всего — звонки" when
+     * one channel leads, and a row per channel with a bar scaled to the most used one.
+     */
+    private void renderChannels(View view, Statistics stats) {
+        List<ChannelShare.Row> rows = ChannelShare.rows(stats.byChannelLastMonth);
+        view.findViewById(R.id.stats_channels_card).setVisibility(
+                rows.isEmpty() ? View.GONE : View.VISIBLE);
+        TextView headline = view.findViewById(R.id.stats_channels_headline);
+        ChannelType favourite = ChannelShare.favourite(rows);
+        headline.setVisibility(favourite == null ? View.GONE : View.VISIBLE);
+        if (favourite != null) {
+            headline.setText(
+                    getString(R.string.stats_channels_favourite, getString(plural(favourite))));
+        }
+        LinearLayout container = view.findViewById(R.id.stats_channels);
         container.removeAllViews();
-        int total = stats.interactionsLastMonth;
-        if (total == 0) {
-            container.addView(caption(getString(R.string.stats_no_channels)));
-            return;
+        if (rows.isEmpty()) return;
+        int max = rows.get(0).count;
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (ChannelShare.Row row : rows) {
+            View item = inflater.inflate(R.layout.item_stats_channel, container, false);
+            ((ImageView) item.findViewById(R.id.stats_channel_icon))
+                    .setImageResource(DetailIcons.of(row.type));
+            ((TextView) item.findViewById(R.id.stats_channel_name))
+                    .setText(channelLabel(row.type));
+            ((TextView) item.findViewById(R.id.stats_channel_count))
+                    .setText(String.valueOf(row.count));
+            weigh(item.findViewById(R.id.stats_channel_fill), row.count);
+            weigh(item.findViewById(R.id.stats_channel_rest), max - row.count);
+            container.addView(item);
         }
-        if (stats.byChannelLastMonth.isEmpty()) {
-            container.addView(caption(getString(R.string.stats_channels_hint)));
-            return;
-        }
-        ChannelType[] types = ChannelType.values();
-        int[] counts = new int[types.length];
-        for (int i = 0; i < types.length; i++) {
-            Integer count = stats.byChannelLastMonth.get(types[i]);
-            counts[i] = count == null ? 0 : count;
-        }
-        int[] shares = Statistics.percentages(counts);
-        for (int i = 0; i < types.length; i++) {
-            if (counts[i] == 0) continue;
-            container.addView(
-                    line(
-                            row(
-                                    getString(channelLabel(types[i])),
-                                    getString(R.string.stats_legend_row, counts[i], shares[i]),
-                                    R.color.primary_text)));
-        }
-        if (stats.noChannelLastMonth > 0) {
-            container.addView(
-                    caption(getString(R.string.stats_channel_none_hint, stats.noChannelLastMonth)));
-        }
+    }
+
+    private static void weigh(View part, int weight) {
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) part.getLayoutParams();
+        params.weight = weight;
+        part.setLayoutParams(params);
     }
 
     /**
@@ -270,6 +282,20 @@ public class StatisticsFragment extends Fragment {
                 return R.string.stats_channel_vk;
             default:
                 return R.string.stats_channel_meet;
+        }
+    }
+
+    /** Channel in the headline: "звонки", "Telegram", "ВКонтакте", "встречи". */
+    private static int plural(ChannelType channel) {
+        switch (channel) {
+            case CALL:
+                return R.string.stats_channel_call_many;
+            case TELEGRAM:
+                return R.string.stats_channel_telegram;
+            case VK:
+                return R.string.stats_channel_vk;
+            default:
+                return R.string.stats_channel_meet_many;
         }
     }
 }

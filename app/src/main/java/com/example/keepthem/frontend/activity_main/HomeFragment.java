@@ -44,9 +44,9 @@ import java.util.UUID;
  * Home of redesign W with the day quota (ADR-22, at most three people). Screen 1 while someone of
  * the quota is left: the most urgent one in a large card with its ways to get in touch and "Мы
  * пообщались", the rest of the quota as rows with a check, the quota talked to as chips and the day
- * bar "N из M". Screen 2 when nobody is left: a closed quota shows "3 из 3. Отличный вечер." under
+ * bar "N из M". Screen 2 when nobody is left: a closed quota shows "Остальные — завтра." under
  * "На сегодня всё" (others still out of touch) or "Все на связи" (texts.md 3.1); with nobody to
- * talk to, "Все на связи" and praise by hour; today's talks and the logo. "Мы пообщались" closes
+ * talk to, "Все на связи" and the talk count of the day; today's talks and the logo. "Мы пообщались" closes
  * the ring ({@link StatusRingView#CLOSE_MS}), then logs the talk with "Отменить" in the Snackbar;
  * the lists move with a quiet transition. When that talk closes the day, screen 2 ("Победная")
  * comes in as a sequence: the title lights up, then the praise, the rows and the logo rise in turn,
@@ -130,7 +130,7 @@ public class HomeFragment extends Fragment {
         root.findViewById(R.id.today_start).setVisibility(visible(state.isFirstRun()));
         renderTitle(root.findViewById(R.id.home_title), state);
         renderProgress(root, state);
-        renderPraise(root.findViewById(R.id.home_praise), state, hour, allGood);
+        renderPraise(root.findViewById(R.id.home_praise), state, allGood);
         renderNow(root, state);
         renderAlso(root, state);
         renderToday(root, state, allGood);
@@ -237,13 +237,13 @@ public class HomeFragment extends Fragment {
         count.setText(styled);
     }
 
-    /** Closed quota: "3 из 3. Отличный вечер."; nobody to talk to: the praise by hour. */
-    private void renderPraise(TextView praise, HomeState state, int hour, boolean allGood) {
+    /** Closed quota: "Остальные — завтра."; nobody to talk to: the talk count of the day. */
+    private void renderPraise(TextView praise, HomeState state, boolean allGood) {
         String text = null;
         if (state.isQuotaClosed()) {
-            text = HomeTexts.quotaDone(requireContext(), state.goal(), state.talksToday(), hour);
+            text = HomeTexts.quotaDone(requireContext(), state.othersOpen(), state.talksToday());
         } else if (allGood) {
-            text = HomeTexts.praise(requireContext(), state.talksToday(), hour);
+            text = HomeTexts.praise(requireContext(), state.talksToday());
         }
         praise.setVisibility(visible(text != null));
         praise.setText(text);

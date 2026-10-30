@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Channel bar in Statistics: segment_idle track, fully rounded; the fill reuses it with a
+     hot_orange backgroundTint. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/segment_idle" />
+    <corners android:radius="2dp" />
+</shape>

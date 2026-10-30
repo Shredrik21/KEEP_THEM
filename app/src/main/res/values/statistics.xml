@@ -8,15 +8,14 @@
     <string name="stats_week_label">%1$s за 7 дней</string>
     <string name="stats_month_label">%1$s за 30 дней</string>
     <string name="stats_weeks_caption">По неделям, последние 8 недель</string>
-    <string name="stats_channels_title">Способы связи за 30 дней</string>
+    <string name="stats_channels_title">Как общались за месяц</string>
+    <string name="stats_channels_favourite">Чаще всего — %1$s</string>
+    <string name="stats_channel_call_many">звонки</string>
+    <string name="stats_channel_meet_many">встречи</string>
     <string name="stats_channel_call">Звонок</string>
     <string name="stats_channel_telegram">Telegram</string>
-    <string name="stats_channel_vk">VK</string>
+    <string name="stats_channel_vk">ВКонтакте</string>
     <string name="stats_channel_meet">Встреча</string>
-    <!-- Channel texts rewritten 2026-10-28 by the Designer (developer: the old ones were heavy). -->
-    <string name="stats_channel_none_hint">Ещё %1$d — без отметки, как общались</string>
-    <string name="stats_channels_hint">Здесь появится, как ты чаще общаешься. Звони и пиши прямо из карточки контакта</string>
-    <string name="stats_no_channels">За месяц разговоров не было</string>
     <string name="stats_cooling_title">Неплохо было бы пообщаться</string>
     <string name="stats_nobody_cooling">Пока со всеми в порядке</string>
 

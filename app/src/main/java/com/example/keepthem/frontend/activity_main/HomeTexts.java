@@ -30,35 +30,21 @@ public final class HomeTexts {
         return R.string.w_greeting_night;
     }
 
-    /** Second half of the praise: morning, day, or evening (also at night). */
-    @StringRes
-    public static int praiseTail(int hourOfDay) {
-        if (hourOfDay >= MORNING_FROM && hourOfDay < DAY_FROM) return R.string.w_praise_morning;
-        if (hourOfDay >= DAY_FROM && hourOfDay < EVENING_FROM) return R.string.w_praise_day;
-        return R.string.w_praise_evening;
-    }
-
-    /** "5 разговоров за день. Отличный вечер."; null when there was no talk today. */
+    /** "5 разговоров за день." as a plain fact; null when there was no talk today. */
     @Nullable
-    public static String praise(Context context, int talksToday, int hourOfDay) {
+    public static String praise(Context context, int talksToday) {
         if (talksToday <= 0) return null;
-        return RuPlurals.format(context, R.array.w_talks_today, talksToday)
-                + " "
-                + context.getString(praiseTail(hourOfDay));
+        return RuPlurals.format(context, R.array.w_talks_today, talksToday);
     }
 
     /**
-     * Closed quota (texts.md 3.1): "3 из 3. Отличный вечер."; more talks than the quota keep the
-     * fact "5 разговоров за день. Отличный вечер.".
+     * Closed quota: "Остальные — завтра." while others are still out of touch (the bar already
+     * shows "3 из 3"); when nobody is left, the plain talk count.
      */
-    public static String quotaDone(Context context, int quotaSize, int talksToday, int hourOfDay) {
-        if (isOverQuota(quotaSize, talksToday)) return praise(context, talksToday, hourOfDay);
-        return context.getString(
-                R.string.w_quota_done_line, quotaSize, context.getString(praiseTail(hourOfDay)));
-    }
-
-    static boolean isOverQuota(int quotaSize, int talksToday) {
-        return talksToday > quotaSize;
+    @Nullable
+    public static String quotaDone(Context context, boolean othersOpen, int talksToday) {
+        if (othersOpen) return context.getString(R.string.w_quota_done_line);
+        return praise(context, talksToday);
     }
 
     /**
