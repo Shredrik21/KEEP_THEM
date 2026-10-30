@@ -75,6 +75,6 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_check"
             android:visibility="gone"
-            app:tint="@color/brand_blue" />
+            app:tint="@color/hot_orange_text" />
     </LinearLayout>
 </FrameLayout>

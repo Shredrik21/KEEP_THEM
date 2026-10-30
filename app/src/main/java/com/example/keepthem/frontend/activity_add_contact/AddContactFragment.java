@@ -320,7 +320,7 @@ public class AddContactFragment extends BottomSheetDialogFragment
             case VK:
                 return R.color.vk_blue;
             default:
-                return R.color.brand_blue;
+                return R.color.hot_orange;
         }
     }
 

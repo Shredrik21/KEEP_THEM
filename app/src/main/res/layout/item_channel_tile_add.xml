@@ -14,7 +14,7 @@
         android:layout_height="20dp"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_outline_add"
-        app:tint="@color/brand_blue" />
+        app:tint="@color/icon_secondary" />
 
     <TextView
         android:layout_width="wrap_content"
@@ -22,6 +22,6 @@
         android:layout_marginTop="4dp"
         android:maxLines="1"
         android:text="@string/w_channel_add"
-        android:textColor="@color/brand_blue"
+        android:textColor="@color/secondary_text"
         android:textSize="13sp" />
 </LinearLayout>

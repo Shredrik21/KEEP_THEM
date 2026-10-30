@@ -272,6 +272,8 @@ public class HomeFragment extends Fragment {
         ChannelGrid.bind(
                 root.findViewById(R.id.home_now_channels),
                 item.channels(),
+                ContextCompat.getColor(
+                        requireContext(), ConnectionStatusColorHelper.textOf(item.status())),
                 new ChannelGrid.Listener() {
                     @Override
                     public void onOpen(ContactChannel channel) {

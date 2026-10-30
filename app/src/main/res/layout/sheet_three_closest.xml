@@ -49,7 +49,7 @@
         android:foreground="?attr/selectableItemBackground"
         android:gravity="center"
         android:text="@string/three_pick"
-        android:textColor="@color/brand_blue"
+        android:textColor="@color/hot_orange_text"
         android:textSize="15sp" />
 
     <TextView

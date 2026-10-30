@@ -42,12 +42,4 @@ public class GradientTextHelper {
 
                 });
     }
-
-    public static void doGradientTextForButton(TextView textView) {
-        doGradientText(textView, GradientType.LINEAR,
-                ContextCompat.getColor(textView.getContext(), R.color.brand_blue),
-                ContextCompat.getColor(textView.getContext(), R.color.cold_blue),
-                ContextCompat.getColor(textView.getContext(), R.color.inactive_gray)
-        );
-    }
 }

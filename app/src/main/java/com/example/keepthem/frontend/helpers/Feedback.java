@@ -10,7 +10,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 /**
  * Messages to the user as dark Snackbars instead of toasts: plain ones, errors and "done, undo?"
- * with the "Отменить" action in brand_blue.
+ * with the "Отменить" action in hot_orange_text.
  */
 public final class Feedback {
 
@@ -49,7 +49,7 @@ public final class Feedback {
         bar.setBackgroundTint(
                 ContextCompat.getColor(view.getContext(), R.color.background_button_dark_blue));
         bar.setTextColor(ContextCompat.getColor(view.getContext(), R.color.primary_text));
-        bar.setActionTextColor(ContextCompat.getColor(view.getContext(), R.color.brand_blue));
+        bar.setActionTextColor(ContextCompat.getColor(view.getContext(), R.color.hot_orange_text));
         if (anchor != null) bar.setAnchorView(anchor);
         return bar;
     }

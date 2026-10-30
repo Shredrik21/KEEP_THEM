@@ -119,7 +119,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:text="@string/today_pick"
-                android:textColor="@color/brand_blue"
+                android:textColor="@color/hot_orange_text"
                 android:textSize="14sp" />
         </LinearLayout>
 

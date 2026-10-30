@@ -3,7 +3,7 @@
     <!-- Dark only (design/tokens.md): dialogs, chips and system bars follow the dark theme. -->
     <style name="Base.Theme.KEEPTHEM" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowBackground">@color/background</item>
-        <item name="colorPrimary">@color/brand_blue</item>
+        <item name="colorPrimary">@color/hot_orange</item>
         <!-- Surfaces are painted by our drawables; no primary tint on elevated chips and sheets. -->
         <item name="elevationOverlayEnabled">false</item>
         <!-- Dialogs and pickers in the W look (sheet surface, warm accent). -->

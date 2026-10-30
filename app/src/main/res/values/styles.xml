@@ -145,22 +145,6 @@
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
-    <!-- Status filter chip of the contacts list (design canvas 2026-10-24). -->
-    <style name="FilterChip" parent="Widget.Material3.Chip.Filter">
-        <item name="chipBackgroundColor">@color/filter_chip_background</item>
-        <item name="chipSurfaceColor">@android:color/transparent</item>
-        <item name="chipStrokeColor">@color/filter_chip_stroke</item>
-        <item name="chipStrokeWidth">1dp</item>
-        <item name="chipCornerRadius">18dp</item>
-        <item name="chipMinHeight">36dp</item>
-        <item name="android:textColor">@color/filter_chip_text</item>
-        <item name="android:textSize">13sp</item>
-        <item name="checkedIconVisible">false</item>
-        <item name="chipIconVisible">true</item>
-        <item name="chipIconSize">8dp</item>
-        <item name="iconStartPadding">4dp</item>
-        <item name="ensureMinTouchTargetSize">false</item>
-    </style>
 
     <!-- Uppercase section label: list sections and contact screen sections. -->
     <style name="SectionLabel">

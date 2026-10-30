@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Reminders switch track: brand_blue when on, divider when off. -->
+<!-- Reminders switch track: hot_orange when on (warm = action), divider when off. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/brand_blue" android:state_checked="true" />
+    <item android:color="@color/hot_orange" android:state_checked="true" />
     <item android:color="@color/divider" />
 </selector>

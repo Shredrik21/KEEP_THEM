@@ -1,12 +1,15 @@
 package com.example.keepthem.frontend.helpers;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.StringRes;
 
 import com.example.keepthem.R;
@@ -18,7 +21,8 @@ import java.util.List;
 
 /**
  * Grid of a contact's ways to get in touch (redesign W): three tiles a row, wrapping; each tile is
- * a cyan icon and a 13sp label, the last one is the dashed "+ Способ связи". Kept as one component
+ * an icon in the contact's status colour and a 13sp label, the last one is the dashed "+ Способ
+ * связи" in the same colour (brand cyan dropped 2026-10-30). Kept as one component
  * because the user will revisit it; replace this class to change the grid everywhere.
  *
  * <p>The container is a vertical {@link LinearLayout}; rows are rebuilt on every bind.
@@ -35,7 +39,11 @@ public final class ChannelGrid {
 
     private ChannelGrid() {}
 
-    public static void bind(LinearLayout grid, List<ContactChannel> channels, Listener listener) {
+    public static void bind(
+            LinearLayout grid,
+            List<ContactChannel> channels,
+            @ColorInt int accent,
+            Listener listener) {
         grid.removeAllViews();
         Context context = grid.getContext();
         LayoutInflater inflater = LayoutInflater.from(context);
@@ -56,17 +64,32 @@ public final class ChannelGrid {
             params.setMarginStart(i % COLUMNS == 0 ? 0 : gap);
             row.addView(tile, params);
             if (add) {
+                tint(tile, accent);
                 tile.setOnClickListener(v -> listener.onAdd());
             } else {
                 ContactChannel channel = channels.get(i);
-                ((ImageView) tile.findViewById(R.id.channel_tile_icon))
-                        .setImageResource(DetailIcons.of(channel.getType()));
+                ImageView icon = tile.findViewById(R.id.channel_tile_icon);
+                icon.setImageResource(DetailIcons.of(channel.getType()));
+                icon.setImageTintList(ColorStateList.valueOf(accent));
                 ((TextView) tile.findViewById(R.id.channel_tile_label))
                         .setText(label(channel.getType()));
                 tile.setOnClickListener(v -> listener.onOpen(channel));
             }
         }
         fillLastRow(row, tiles, gap, context);
+    }
+
+    /** The add tile: its "+" and label take the accent. */
+    private static void tint(View tile, @ColorInt int accent) {
+        ViewGroup group = (ViewGroup) tile;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof ImageView) {
+                ((ImageView) child).setImageTintList(ColorStateList.valueOf(accent));
+            } else if (child instanceof TextView) {
+                ((TextView) child).setTextColor(accent);
+            }
+        }
     }
 
     /** Tile label: "Позвонить", "Telegram", "ВКонтакте", "Встреча". */
