@@ -15,69 +15,108 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentManager;
 
 import com.example.keepthem.R;
+import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.note.domain.Note;
+import com.example.keepthem.frontend.helpers.StatusTheme;
 import com.example.keepthem.frontend.helpers.Sheets;
 import com.example.keepthem.reminders.ReminderScheduler;
+import com.example.keepthem.reminders.ReminderSettings;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.UUID;
 
 /**
- * Note editor of the contact card (2026-10-30), instead of the inline field with "Сохранить ·
- * Напомнить": a W sheet with a multi-line field, the reminder pill and the main button. The pill
- * opens the date picker; the reminder fires at 10:00 of that day (or the next whole hour today) and
- * the × takes it off. "Сохранить" stays dim while the field is blank.
+ * Note editor (2026-10-30) of the contact card and of the add-contact form: a W sheet with a
+ * multi-line field, the reminder and the main button. Without a reminder it offers "Завтра", "Через
+ * неделю" (at the time of the daily reminder from Settings) and "Выбрать день и время"; with one it
+ * shows the warm pill "Напомню 31 октября, 19:00" — a tap changes it, × takes it off. "Сохранить"
+ * stays dim while the field is blank.
  */
-final class NoteSheet {
+public final class NoteSheet {
     /** The counter shows from this many characters on. */
     private static final int COUNTER_FROM = 150;
 
     private static final float DIM_ALPHA = 0.4f;
     private static final Locale RU = new Locale("ru");
+    private static final int WEEK_DAYS = 7;
+    private static final String TIME_PICKER_TAG = "note_time";
 
-    interface Listener {
+    /** What the editor gives back. */
+    public interface Listener {
         /** Save the text with the reminder ({@link SaveNoteUseCase#NO_REMINDER} for none). */
         void onSave(String text, long reminderAt, Runnable close);
 
-        void onDelete(Note note);
+        /** "Удалить заметку", shown only when an existing note is edited. */
+        void onDelete();
     }
 
     private interface DateListener {
-        void onPicked(long at);
+        void onPicked(int year, int month, int day);
     }
 
     private NoteSheet() {}
 
-    /** {@code note} null: a new note. */
-    static void show(Context context, String name, @Nullable Note note, Listener listener) {
+    /**
+     * {@code text} null: a new note; else the note being edited, with its {@code reminderAt} (0 for
+     * none).
+     */
+    public static void show(
+            Context context,
+            FragmentManager fragments,
+            String name,
+            @Nullable String text,
+            long reminderAt,
+            Listener listener) {
         BottomSheetDialog dialog = Sheets.open(context, R.layout.sheet_note, true);
+        boolean editing = text != null;
         ((TextView) dialog.findViewById(R.id.note_sheet_title))
-                .setText(note == null ? R.string.note_sheet_new : R.string.note_sheet_edit);
-        ((TextView) dialog.findViewById(R.id.note_sheet_name)).setText(name);
+                .setText(editing ? R.string.note_sheet_edit : R.string.note_sheet_new);
+        TextView who = dialog.findViewById(R.id.note_sheet_name);
+        who.setText(name);
+        who.setVisibility(name == null || name.isBlank() ? View.GONE : View.VISIBLE);
 
-        long[] reminder = {note == null ? SaveNoteUseCase.NO_REMINDER : note.getNotificationDate()};
-        Runnable renderReminder = () -> renderReminder(dialog, reminder[0]);
-        renderReminder.run();
-        dialog.findViewById(R.id.note_sheet_remind)
+        long[] reminder = {Math.max(0L, reminderAt)};
+        Runnable render = () -> renderReminder(dialog, reminder[0]);
+        Runnable pick =
+                () ->
+                        pickDateAndTime(
+                                context,
+                                fragments,
+                                reminder[0],
+                                at -> {
+                                    reminder[0] = at;
+                                    render.run();
+                                });
+        dialog.findViewById(R.id.note_sheet_remind).setOnClickListener(v -> pick.run());
+        dialog.findViewById(R.id.note_sheet_pick).setOnClickListener(v -> pick.run());
+        dialog.findViewById(R.id.note_sheet_tomorrow)
                 .setOnClickListener(
-                        v ->
-                                pickDate(
-                                        context,
-                                        at -> {
-                                            reminder[0] = at;
-                                            renderReminder.run();
-                                        }));
+                        v -> {
+                            reminder[0] = inDays(context, 1);
+                            render.run();
+                        });
+        dialog.findViewById(R.id.note_sheet_week)
+                .setOnClickListener(
+                        v -> {
+                            reminder[0] = inDays(context, WEEK_DAYS);
+                            render.run();
+                        });
         dialog.findViewById(R.id.note_sheet_remind_clear)
                 .setOnClickListener(
                         v -> {
                             reminder[0] = SaveNoteUseCase.NO_REMINDER;
-                            renderReminder.run();
+                            render.run();
                         });
+        render.run();
 
         EditText field = dialog.findViewById(R.id.note_sheet_field);
         TextView save = dialog.findViewById(R.id.note_sheet_save);
@@ -85,22 +124,45 @@ final class NoteSheet {
                 new InputFilter[] {new InputFilter.LengthFilter(SaveNoteUseCase.TITLE_MAX_LENGTH)});
         field.addTextChangedListener(
                 watcher(context, save, dialog.findViewById(R.id.note_sheet_counter)));
-        field.setText(note == null ? "" : note.getTitle());
+        field.setText(editing ? text : "");
         field.setSelection(field.length());
         field.requestFocus();
 
         save.setOnClickListener(
                 v -> listener.onSave(field.getText().toString(), reminder[0], dialog::dismiss));
-        if (note != null) {
+        if (editing) {
             View delete = dialog.findViewById(R.id.note_sheet_delete);
             delete.setVisibility(View.VISIBLE);
             delete.setOnClickListener(
                     v -> {
                         dialog.dismiss();
-                        listener.onDelete(note);
+                        listener.onDelete();
                     });
         }
         dialog.show();
+    }
+
+    /**
+     * A note card of the add-contact form, the same as on the contact card, painted warm (a new
+     * contact starts with a closed ring); its "⋯" button is the tag {@link #CARD_MORE_TAG}.
+     */
+    public static View card(Context context, String text, long reminderAt) {
+        Note draft = Note.create(UUID.randomUUID(), text, null, Math.max(0L, reminderAt));
+        View card = DetailRows.noteCard(context, draft);
+        DetailRows.paint(card, StatusTheme.of(context, ConnectionStatus.HOT));
+        return card;
+    }
+
+    /** Tag of the "⋯" button inside {@link #card}. */
+    public static final String CARD_MORE_TAG = DetailRows.MORE_TAG;
+
+    /** "Напомню 1 ноября, 19:00" with the year when it is not this one. */
+    public static String reminderText(Context context, long at) {
+        String pattern =
+                DetailRows.sameYear(at, System.currentTimeMillis())
+                        ? "d MMMM, HH:mm"
+                        : "d MMMM yyyy, HH:mm";
+        return context.getString(R.string.detail_note_reminder_set, DetailRows.ruDate(pattern, at));
     }
 
     /** "Сохранить" dims while the field is blank; "180 / 200" shows near the limit. */
@@ -117,8 +179,7 @@ final class NoteSheet {
                 boolean filled = text.toString().trim().length() > 0;
                 save.setEnabled(filled);
                 save.setAlpha(filled ? 1f : DIM_ALPHA);
-                counter.setVisibility(
-                        text.length() >= COUNTER_FROM ? View.VISIBLE : View.INVISIBLE);
+                counter.setVisibility(text.length() >= COUNTER_FROM ? View.VISIBLE : View.GONE);
                 counter.setText(
                         context.getString(
                                 R.string.note_counter,
@@ -128,63 +189,93 @@ final class NoteSheet {
         };
     }
 
-    /** "Напомнить" in grey, or the bell in hot_orange_text with "Напомню 1 ноября, 10:00" and ×. */
+    /** Quick choices without a reminder; the warm pill with × with one. */
     private static void renderReminder(BottomSheetDialog dialog, long at) {
-        Context context = dialog.getContext();
         boolean set = at > 0;
-        TextView text = dialog.findViewById(R.id.note_sheet_remind_text);
-        String pattern =
-                DetailRows.sameYear(at, System.currentTimeMillis())
-                        ? "d MMMM, HH:mm"
-                        : "d MMMM yyyy, HH:mm";
-        text.setText(
-                set
-                        ? context.getString(
-                                R.string.detail_note_reminder_set, DetailRows.ruDate(pattern, at))
-                        : context.getString(R.string.note_remind_add));
-        int color =
-                ContextCompat.getColor(
-                        context, set ? R.color.hot_orange_text : R.color.primary_text);
-        text.setTextColor(color);
+        dialog.findViewById(R.id.note_sheet_quick).setVisibility(set ? View.GONE : View.VISIBLE);
+        dialog.findViewById(R.id.note_sheet_remind).setVisibility(set ? View.VISIBLE : View.GONE);
+        if (!set) return;
+        Context context = dialog.getContext();
+        ((TextView) dialog.findViewById(R.id.note_sheet_remind_text))
+                .setText(reminderText(context, at));
         ((ImageView) dialog.findViewById(R.id.note_sheet_bell))
                 .setImageTintList(
                         ColorStateList.valueOf(
-                                set
-                                        ? color
-                                        : ContextCompat.getColor(context, R.color.icon_secondary)));
-        dialog.findViewById(R.id.note_sheet_remind)
-                .setBackgroundResource(
-                        set ? R.drawable.w_closed_plate : R.drawable.w_outline_button);
-        dialog.findViewById(R.id.note_sheet_remind_clear)
-                .setVisibility(set ? View.VISIBLE : View.GONE);
+                                ContextCompat.getColor(context, R.color.hot_orange_text)));
+    }
+
+    /** {@code days} from today at the daily reminder time from Settings. */
+    private static long inDays(Context context, int days) {
+        Calendar day = Calendar.getInstance();
+        day.add(Calendar.DAY_OF_YEAR, days);
+        return ReminderScheduler.noteReminderAt(
+                day.get(Calendar.YEAR),
+                day.get(Calendar.MONTH),
+                day.get(Calendar.DAY_OF_MONTH),
+                ReminderSettings.of(context).getReminderMinutes(),
+                System.currentTimeMillis(),
+                TimeZone.getDefault());
+    }
+
+    /**
+     * Day, then hours and minutes: the time starts at the current reminder's time, else at the
+     * daily reminder time from Settings.
+     */
+    private static void pickDateAndTime(
+            Context context, FragmentManager fragments, long current, LongListener listener) {
+        int startMinutes =
+                current > 0
+                        ? ReminderScheduler.minutesOfDay(current, TimeZone.getDefault())
+                        : ReminderSettings.of(context).getReminderMinutes();
+        pickDate(
+                context,
+                current,
+                (year, month, day) -> {
+                    MaterialTimePicker picker =
+                            new MaterialTimePicker.Builder()
+                                    .setTimeFormat(TimeFormat.CLOCK_24H)
+                                    .setHour(startMinutes / 60)
+                                    .setMinute(startMinutes % 60)
+                                    .setTitleText(R.string.note_time_title)
+                                    .build();
+                    picker.addOnPositiveButtonClickListener(
+                            v ->
+                                    listener.onPicked(
+                                            ReminderScheduler.noteReminderAt(
+                                                    year,
+                                                    month,
+                                                    day,
+                                                    picker.getHour() * 60 + picker.getMinute(),
+                                                    System.currentTimeMillis(),
+                                                    TimeZone.getDefault())));
+                    picker.show(fragments, TIME_PICKER_TAG);
+                });
+    }
+
+    private interface LongListener {
+        void onPicked(long at);
     }
 
     /**
      * Date picker from today on, in the W dialog theme and in Russian whatever the phone language
      * (the app speaks only Russian, the framework picker follows the device locale).
      */
-    private static void pickDate(Context context, DateListener listener) {
+    private static void pickDate(Context context, long current, DateListener listener) {
         Configuration russian = new Configuration();
         russian.setLocale(RU);
         ContextThemeWrapper russianContext =
                 new ContextThemeWrapper(context, R.style.ThemeOverlay_KeepThem_DatePicker);
         russianContext.applyOverrideConfiguration(russian);
-        Calendar today = Calendar.getInstance();
+        Calendar start = Calendar.getInstance();
+        if (current > System.currentTimeMillis()) start.setTimeInMillis(current);
         DatePickerDialog dialog =
                 new DatePickerDialog(
                         russianContext,
                         R.style.ThemeOverlay_KeepThem_DatePicker,
-                        (picker, year, month, day) ->
-                                listener.onPicked(
-                                        ReminderScheduler.noteReminderAt(
-                                                year,
-                                                month,
-                                                day,
-                                                System.currentTimeMillis(),
-                                                TimeZone.getDefault())),
-                        today.get(Calendar.YEAR),
-                        today.get(Calendar.MONTH),
-                        today.get(Calendar.DAY_OF_MONTH));
+                        (picker, year, month, day) -> listener.onPicked(year, month, day),
+                        start.get(Calendar.YEAR),
+                        start.get(Calendar.MONTH),
+                        start.get(Calendar.DAY_OF_MONTH));
         dialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
         dialog.show();
         hideHeader(dialog);

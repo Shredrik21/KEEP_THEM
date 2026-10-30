@@ -7,7 +7,6 @@ import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +14,7 @@ import android.view.ViewGroup;
 import android.view.animation.PathInterpolator;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
@@ -24,7 +24,9 @@ import com.example.keepthem.backend.AppSettings;
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.activity_main.MainActivity;
+import com.example.keepthem.frontend.contact_detail.AddChannelSheet;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
+import com.example.keepthem.frontend.contact_detail.NoteSheet;
 import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.frontend.helpers.StatusRingView;
@@ -34,7 +36,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -51,6 +52,7 @@ public class AddContactFragment extends BottomSheetDialogFragment
 
     private static final String STATE_HANDLES = "handles";
     private static final String STATE_NOTES = "notes";
+    private static final String STATE_NOTE_REMINDERS = "noteReminders";
     private static final float BLUR_RADIUS_DP = 10f;
     private static final long BLUR_IN_MS = 300;
     private static final long BLUR_OUT_MS = 200;
@@ -60,10 +62,10 @@ public class AddContactFragment extends BottomSheetDialogFragment
     private ChipGroup thresholdChips;
     private TextView coldHint;
     private TextView channelsSummary;
-    private TextView notesSummary;
+    private LinearLayout notesList;
     private final Map<ChannelType, Chip> channelChips = new EnumMap<>(ChannelType.class);
     private final Map<ChannelType, String> handles = new EnumMap<>(ChannelType.class);
-    private final ArrayList<String> noteTitles = new ArrayList<>();
+    private final ArrayList<CreateContactUseCase.NoteDraft> notes = new ArrayList<>();
     private ValueAnimator blurAnimator;
 
     @Override
@@ -81,7 +83,7 @@ public class AddContactFragment extends BottomSheetDialogFragment
         thresholdChips = view.findViewById(R.id.threshold_chip_group);
         coldHint = view.findViewById(R.id.threshold_cold_hint);
         channelsSummary = view.findViewById(R.id.connect_with_text_view);
-        notesSummary = view.findViewById(R.id.empty_notes_text_view);
+        notesList = view.findViewById(R.id.add_contact_notes);
         channelChips.put(ChannelType.CALL, view.findViewById(R.id.connect_with_calls_button));
         channelChips.put(
                 ChannelType.TELEGRAM, view.findViewById(R.id.connect_with_telegram_button));
@@ -101,7 +103,7 @@ public class AddContactFragment extends BottomSheetDialogFragment
         nameTextFieldInput.addTextChangedListener(
                 new SimpleWatcher(() -> ring.setInitial(nameTextFieldInput.getText().toString())));
         view.findViewById(R.id.add_contact_accept_button).setOnClickListener(v -> save());
-        view.findViewById(R.id.add_note_button).setOnClickListener(v -> askNote());
+        view.findViewById(R.id.add_note_button).setOnClickListener(v -> editNote(-1));
         renderThreshold();
         renderSummaries();
         return view;
@@ -134,7 +136,14 @@ public class AddContactFragment extends BottomSheetDialogFragment
             flat.add(entry.getValue());
         }
         outState.putStringArrayList(STATE_HANDLES, flat);
-        outState.putStringArrayList(STATE_NOTES, noteTitles);
+        ArrayList<String> titles = new ArrayList<>();
+        long[] reminders = new long[notes.size()];
+        for (int i = 0; i < notes.size(); i++) {
+            titles.add(notes.get(i).title());
+            reminders[i] = notes.get(i).reminderAt();
+        }
+        outState.putStringArrayList(STATE_NOTES, titles);
+        outState.putLongArray(STATE_NOTE_REMINDERS, reminders);
     }
 
     @Override
@@ -165,7 +174,7 @@ public class AddContactFragment extends BottomSheetDialogFragment
                         selectedDaysText(),
                         lastTalkAt(),
                         new EnumMap<>(handles),
-                        List.copyOf(noteTitles),
+                        List.copyOf(notes),
                         this);
     }
 
@@ -188,8 +197,13 @@ public class AddContactFragment extends BottomSheetDialogFragment
                 handles.put(ChannelType.valueOf(flat.get(i)), flat.get(i + 1));
             }
         }
-        ArrayList<String> notes = state.getStringArrayList(STATE_NOTES);
-        if (notes != null) noteTitles.addAll(notes);
+        ArrayList<String> titles = state.getStringArrayList(STATE_NOTES);
+        long[] reminders = state.getLongArray(STATE_NOTE_REMINDERS);
+        if (titles == null) return;
+        for (int i = 0; i < titles.size(); i++) {
+            long at = reminders != null && i < reminders.length ? reminders[i] : 0L;
+            notes.add(new CreateContactUseCase.NoteDraft(titles.get(i), at));
+        }
     }
 
     private void selectDays(int days) {
@@ -237,44 +251,53 @@ public class AddContactFragment extends BottomSheetDialogFragment
         }
     }
 
+    /** A channel chip opens the W channel sheet; a cleared field drops the channel. */
     private void askHandle(ChannelType type) {
         renderChannelChips();
-        EditText input = new EditText(requireContext());
-        input.setHint(R.string.add_contact_channel_hint);
-        input.setInputType(
-                type == ChannelType.CALL ? InputType.TYPE_CLASS_PHONE : InputType.TYPE_CLASS_TEXT);
         String current = handles.get(type);
-        if (current != null) input.setText(current);
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(ContactDetailFragment.channelLabel(type))
-                .setView(input)
-                .setNegativeButton(R.string.dialog_cancel, null)
-                .setPositiveButton(
-                        R.string.dialog_done,
-                        (dialog, which) -> {
-                            String handle = input.getText().toString().trim();
-                            if (handle.isEmpty()) handles.remove(type);
-                            else handles.put(type, handle);
-                            renderSummaries();
-                        })
-                .show();
+        AddChannelSheet.edit(
+                requireContext(),
+                type,
+                current == null ? "" : current,
+                true,
+                (picked, handle) -> {
+                    if (handle.isEmpty()) handles.remove(picked);
+                    else handles.put(picked, handle);
+                    renderSummaries();
+                });
     }
 
-    private void askNote() {
-        EditText input = new EditText(requireContext());
-        input.setHint(R.string.add_contact_note_hint);
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.notes_title)
-                .setView(input)
-                .setNegativeButton(R.string.dialog_cancel, null)
-                .setPositiveButton(
-                        R.string.dialog_done,
-                        (dialog, which) -> {
-                            String title = input.getText().toString().trim();
-                            if (!title.isEmpty()) noteTitles.add(title);
-                            renderSummaries();
-                        })
-                .show();
+    /**
+     * The note editor of the contact card, here for a note of the form: {@code index} -1 writes a
+     * new one, else edits that note (with "Удалить заметку").
+     */
+    private void editNote(int index) {
+        CreateContactUseCase.NoteDraft current = index < 0 ? null : notes.get(index);
+        NoteSheet.show(
+                requireContext(),
+                getChildFragmentManager(),
+                nameTextFieldInput.getText().toString().trim(),
+                current == null ? null : current.title(),
+                current == null ? 0L : current.reminderAt(),
+                new NoteSheet.Listener() {
+                    @Override
+                    public void onSave(String text, long reminderAt, Runnable close) {
+                        String title = text.trim();
+                        if (title.isEmpty()) return;
+                        CreateContactUseCase.NoteDraft draft =
+                                new CreateContactUseCase.NoteDraft(title, reminderAt);
+                        if (index < 0) notes.add(draft);
+                        else notes.set(index, draft);
+                        close.run();
+                        renderSummaries();
+                    }
+
+                    @Override
+                    public void onDelete() {
+                        if (index >= 0) notes.remove(index);
+                        renderSummaries();
+                    }
+                });
     }
 
     private void renderSummaries() {
@@ -293,11 +316,14 @@ public class AddContactFragment extends BottomSheetDialogFragment
                     getString(R.string.add_contact_channels_format, String.join(", ", parts)));
             channelsSummary.setVisibility(View.VISIBLE);
         }
-        if (noteTitles.isEmpty()) {
-            notesSummary.setVisibility(View.GONE);
-        } else {
-            notesSummary.setText("• " + String.join("\n• ", noteTitles));
-            notesSummary.setVisibility(View.VISIBLE);
+        notesList.removeAllViews();
+        for (int i = 0; i < notes.size(); i++) {
+            int index = i;
+            CreateContactUseCase.NoteDraft draft = notes.get(i);
+            View card = NoteSheet.card(requireContext(), draft.title(), draft.reminderAt());
+            card.setOnClickListener(v -> editNote(index));
+            card.findViewWithTag(NoteSheet.CARD_MORE_TAG).setOnClickListener(v -> editNote(index));
+            notesList.addView(card);
         }
     }
 

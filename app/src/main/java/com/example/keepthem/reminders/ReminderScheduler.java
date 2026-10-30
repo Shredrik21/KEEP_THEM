@@ -145,11 +145,27 @@ public final class ReminderScheduler {
      * that time of today has passed, at the next whole hour, so a reminder for today is never lost.
      */
     public static long noteReminderAt(int year, int month, int day, long now, TimeZone zone) {
+        return noteReminderAt(year, month, day, NOTE_REMINDER_HOUR * 60, now, zone);
+    }
+
+    /**
+     * A note reminder at the picked day and time ({@code minutesOfDay}, e.g. 19 * 60 + 30); a time
+     * of today that has passed moves to the next whole hour, so the reminder is never lost.
+     */
+    public static long noteReminderAt(
+            int year, int month, int day, int minutesOfDay, long now, TimeZone zone) {
         Calendar at = Calendar.getInstance(zone);
         at.clear();
-        at.set(year, month, day, NOTE_REMINDER_HOUR, 0, 0);
+        at.set(year, month, day, minutesOfDay / 60, minutesOfDay % 60, 0);
         if (at.getTimeInMillis() > now) return at.getTimeInMillis();
         return (now / HOUR_MS + 1) * HOUR_MS;
+    }
+
+    /** Hours and minutes of {@code at} as minutes since midnight in {@code zone}. */
+    public static int minutesOfDay(long at, TimeZone zone) {
+        Calendar time = Calendar.getInstance(zone);
+        time.setTimeInMillis(at);
+        return time.get(Calendar.HOUR_OF_DAY) * 60 + time.get(Calendar.MINUTE);
     }
 
     public static void cancelNote(Context context, String noteId) {

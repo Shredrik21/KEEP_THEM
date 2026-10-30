@@ -21,10 +21,10 @@ import java.util.Set;
  * label: a channel handle must not be blank). {@link #edit} opens the same sheet on the input to
  * change a saved channel's handle.
  */
-final class AddChannelSheet {
+public final class AddChannelSheet {
 
     /** A channel was picked and, if it needs one, its handle typed. */
-    interface Listener {
+    public interface Listener {
         void onAdd(ChannelType type, String handle);
     }
 
@@ -56,17 +56,30 @@ final class AddChannelSheet {
                         showInput(root, option.getKey(), "");
                     });
         }
-        onSave(context, dialog, root, picked, listener);
+        onSave(context, dialog, root, picked, false, listener);
         dialog.show();
     }
 
     /** Change the number / nick of a saved channel: the sheet opens on the input, filled in. */
     static void edit(Context context, ChannelType type, String handle, Listener listener) {
+        edit(context, type, handle, false, listener);
+    }
+
+    /**
+     * Same, for the add-contact form: with {@code emptyRemoves} a cleared field is saved as "" and
+     * the form drops that channel.
+     */
+    public static void edit(
+            Context context,
+            ChannelType type,
+            String handle,
+            boolean emptyRemoves,
+            Listener listener) {
         BottomSheetDialog dialog = Sheets.open(context, R.layout.sheet_add_channel, true);
         View root = dialog.findViewById(R.id.channel_root);
         ChannelType[] picked = {type};
         showInput(root, type, handle);
-        onSave(context, dialog, root, picked, listener);
+        onSave(context, dialog, root, picked, emptyRemoves, listener);
         dialog.show();
     }
 
@@ -88,13 +101,14 @@ final class AddChannelSheet {
             BottomSheetDialog dialog,
             View root,
             ChannelType[] picked,
+            boolean emptyRemoves,
             Listener listener) {
         EditText handle = root.findViewById(R.id.channel_handle);
         root.findViewById(R.id.channel_save)
                 .setOnClickListener(
                         v -> {
                             String text = handle.getText().toString().trim();
-                            if (picked[0] == null || text.isEmpty()) {
+                            if (picked[0] == null || (text.isEmpty() && !emptyRemoves)) {
                                 handle.setError(context.getString(R.string.channel_handle_empty));
                                 return;
                             }

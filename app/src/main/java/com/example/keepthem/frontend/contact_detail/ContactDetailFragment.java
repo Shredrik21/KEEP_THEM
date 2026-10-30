@@ -568,8 +568,10 @@ public class ContactDetailFragment extends Fragment {
         if (contact == null) return;
         NoteSheet.show(
                 requireContext(),
+                getChildFragmentManager(),
                 contact.getName(),
-                note,
+                note == null ? null : note.getTitle(),
+                note == null ? SaveNoteUseCase.NO_REMINDER : note.getNotificationDate(),
                 new NoteSheet.Listener() {
                     @Override
                     public void onSave(String text, long reminderAt, Runnable close) {
@@ -577,8 +579,8 @@ public class ContactDetailFragment extends Fragment {
                     }
 
                     @Override
-                    public void onDelete(Note saved) {
-                        deleteNote(saved);
+                    public void onDelete() {
+                        if (note != null) deleteNote(note);
                     }
                 });
     }
@@ -593,10 +595,7 @@ public class ContactDetailFragment extends Fragment {
                     public void onSaved() {
                         close.run();
                         if (!newReminder) return;
-                        toast(
-                                getString(
-                                        R.string.detail_note_reminder_set,
-                                        DetailRows.ruDate("d MMMM, HH:mm", reminderAt)));
+                        toast(NoteSheet.reminderText(requireContext(), reminderAt));
                     }
 
                     @Override
