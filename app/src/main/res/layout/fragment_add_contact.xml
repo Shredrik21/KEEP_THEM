@@ -32,7 +32,7 @@
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
             android:paddingTop="20dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="24dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -67,8 +67,8 @@
             <EditText
                 android:id="@+id/contact_name_text_field"
                 style="@style/SheetField"
-                android:autofillHints="name"
                 android:hint="@string/add_contact_name_field_hint"
+                android:importantForAutofill="no"
                 android:inputType="textPersonName|textCapWords"
                 android:maxLines="1" />
 
@@ -251,13 +251,12 @@
                 android:textColor="@color/hot_orange_text"
                 android:textSize="15sp" />
 
-            <TextView
-                android:id="@+id/empty_notes_text_view"
+            <!-- Notes of the form as cards (NoteSheet.card): tap or "⋯" edits, with its reminder. -->
+            <LinearLayout
+                android:id="@+id/add_contact_notes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/primary_text"
-                android:textSize="15sp"
-                android:visibility="gone" />
+                android:orientation="vertical" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

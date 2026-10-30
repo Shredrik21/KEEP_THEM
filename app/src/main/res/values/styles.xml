@@ -99,7 +99,7 @@
     <style name="SheetField">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">52dp</item>
-        <item name="android:background">@drawable/field_background</item>
+        <item name="android:background">@drawable/w_note_field</item>
         <item name="android:paddingHorizontal">16dp</item>
         <item name="android:textColor">@color/primary_text</item>
         <item name="android:textColorHint">@color/secondary_text</item>

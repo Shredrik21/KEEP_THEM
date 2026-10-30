@@ -7,6 +7,9 @@
         <!-- Surfaces are painted by our drawables; no primary tint on elevated chips and sheets. -->
         <item name="elevationOverlayEnabled">false</item>
         <!-- Dialogs and pickers in the W look (sheet surface, warm accent). -->
+        <!-- Autofill marks a field with a yellow box that ignores its rounded corners: ours is a
+             faint warm tint in the field's own 16dp shape. -->
+        <item name="android:autofilledHighlight">@drawable/w_autofill_highlight</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.KeepThem.Dialog</item>
         <item name="materialTimePickerTheme">@style/ThemeOverlay.KeepThem.TimePicker</item>
         <item name="android:datePickerDialogTheme">@style/ThemeOverlay.KeepThem.DatePicker</item>

@@ -49,6 +49,13 @@ public class CreateContactUseCase {
                 ContactRepository.CallbackWrite callback);
     }
 
+    /** A note typed in the add form: its text and reminder ({@code 0} for none). */
+    public record NoteDraft(String title, long reminderAt) {
+        public static NoteDraft of(String title) {
+            return new NoteDraft(title, 0L);
+        }
+    }
+
     /** "Не помню": the countdown starts now, but no talk is written to the history. */
     public static final long LAST_TALK_UNKNOWN = -1L;
 
@@ -96,19 +103,22 @@ public class CreateContactUseCase {
             Map<ChannelType, String> handles,
             List<String> noteTitles,
             Listener listener) {
-        execute(nameInput, thresholdDaysInput, clock.getAsLong(), handles, noteTitles, listener);
+        List<NoteDraft> drafts = new ArrayList<>();
+        for (String title : noteTitles) drafts.add(NoteDraft.of(title));
+        execute(nameInput, thresholdDaysInput, clock.getAsLong(), handles, drafts, listener);
     }
 
     /**
      * {@code lastTalkAt} is when you last talked ("Сегодня", "Неделю назад", "Месяц назад") or
-     * {@link #LAST_TALK_UNKNOWN}; the contact's countdown starts from it.
+     * {@link #LAST_TALK_UNKNOWN}; the contact's countdown starts from it. Notes keep their
+     * reminders.
      */
     public void execute(
             String nameInput,
             String thresholdDaysInput,
             long lastTalkAt,
             Map<ChannelType, String> handles,
-            List<String> noteTitles,
+            List<NoteDraft> noteTitles,
             Listener listener) {
         String error = ContactInputValidator.validate(nameInput, thresholdDaysInput);
         if (error != null) {
@@ -167,7 +177,7 @@ public class CreateContactUseCase {
     private void saveExtras(
             Contact contact,
             Map<ChannelType, String> handles,
-            List<String> noteTitles,
+            List<NoteDraft> noteTitles,
             Listener listener) {
         List<ContactChannel> channels = channelsOf(contact, handles);
         List<Note> notes = notesOf(contact, noteTitles);
@@ -204,11 +214,14 @@ public class CreateContactUseCase {
         return channels;
     }
 
-    private static List<Note> notesOf(Contact contact, List<String> noteTitles) {
+    private static List<Note> notesOf(Contact contact, List<NoteDraft> drafts) {
         List<Note> notes = new ArrayList<>();
-        for (String title : noteTitles) {
+        for (NoteDraft draft : drafts) {
+            String title = draft.title();
             if (title != null && !title.isBlank()) {
-                notes.add(Note.create(contact.getId(), title.trim(), null, 0L));
+                notes.add(
+                        Note.create(
+                                contact.getId(), title.trim(), null, Math.max(0L, draft.reminderAt())));
             }
         }
         return notes;

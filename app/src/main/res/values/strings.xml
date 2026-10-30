@@ -43,15 +43,15 @@
     <string name="add_contact_note_hint">Текст заметки</string>
     <string name="add_contact_channels_format">Связать с: %1$s</string>
     <string name="add_contact_sheet_title">Новый контакт</string>
-    <string name="add_contact_name_label">Имя</string>
-    <string name="add_contact_name_field_hint">Как зовут?</string>
-    <string name="add_contact_limit_label">Как часто общаться</string>
-    <string name="add_contact_limit_three_days">3 дня</string>
-    <string name="add_contact_limit_week">Неделя</string>
-    <string name="add_contact_limit_two_weeks">2 недели</string>
-    <string name="add_contact_limit_month">Месяц</string>
-    <string name="add_contact_limit_custom">Свой</string>
-    <string name="add_contact_custom_days_hint">Сколько дней?</string>
+    <string name="add_contact_name_label">Кто это?</string>
+    <string name="add_contact_name_field_hint">Имя или как ты зовёшь</string>
+    <string name="add_contact_limit_label">Хочу общаться</string>
+    <string name="add_contact_limit_three_days">Раз в 3 дня</string>
+    <string name="add_contact_limit_week">Раз в неделю</string>
+    <string name="add_contact_limit_two_weeks">Раз в 2 недели</string>
+    <string name="add_contact_limit_month">Раз в месяц</string>
+    <string name="add_contact_limit_custom">Свой ритм</string>
+    <string name="add_contact_custom_days_hint">Раз в сколько дней?</string>
     <string-array name="add_contact_cold_after">
         <item>Напомню через %1$d день тишины</item>
         <item>Напомню через %1$d дня тишины</item>
@@ -168,8 +168,8 @@
     <string name="settings_reminder_time">Напоминать в %1$s</string>
     <string name="settings_reminder_time_title">Во сколько напоминать</string>
     <string name="settings_reminder_hint">Раз в день в %1$s скажу, с кем пора пообщаться.</string>
-    <string name="detail_field_name">Имя</string>
-    <string name="detail_field_limit">Как часто общаться</string>
+    <string name="detail_field_name">Кто это?</string>
+    <string name="detail_field_limit">Хочу общаться</string>
 
     <!-- Iteration C, bonus: "Трое главных" -->
     <string name="three_title">Трое главных</string>
@@ -185,7 +185,7 @@
     <string name="today_pick">Выбрать троих из контактов</string>
 
     <!-- Iteration D, P1 -->
-    <string name="add_contact_last_talk_label">Когда общались?</string>
+    <string name="add_contact_last_talk_label">Последний разговор</string>
     <string name="add_contact_last_talk_today">Сегодня</string>
     <string name="add_contact_last_talk_week">Неделю назад</string>
     <string name="add_contact_last_talk_month">Месяц назад</string>
@@ -310,6 +310,10 @@
     <string name="note_counter">%1$d / %2$d</string>
     <string name="note_remind_add">Напомнить</string>
     <string name="note_remind_clear">Убрать напоминание</string>
+    <string name="note_remind_tomorrow">Завтра</string>
+    <string name="note_remind_week">Через неделю</string>
+    <string name="note_remind_pick">Другой день</string>
+    <string name="note_time_title">Во сколько напомнить</string>
     <string name="note_delete">Удалить заметку</string>
     <string name="note_empty_hint">Запиши, о чём спросить в следующий раз</string>
     <string name="confirm_contact_title">Удалить «%1$s»?</string>

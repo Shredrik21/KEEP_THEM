@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Last ChannelGrid tile "+ Способ связи": dashed border_strong, no fill. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#3300E5FF">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26FF8A00">
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@android:color/transparent" />

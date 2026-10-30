@@ -72,13 +72,31 @@ public class CreateContactAtomicTest {
                         "7",
                         CreateContactUseCase.LAST_TALK_UNKNOWN,
                         Map.of(ChannelType.CALL, "+7900"),
-                        List.of("день рождения"),
+                        List.of(CreateContactUseCase.NoteDraft.of("день рождения")),
                         listener);
 
         assertEquals(NOW, contacts.get(0).getLastInteraction());
         assertEquals(0, talks.size());
         assertEquals(1, channels.size());
         assertEquals(1, notes.size());
+    }
+
+    @Test
+    public void noteFromTheForm_keepsItsReminder_blankOnesSkipped() {
+        useCase(false)
+                .execute(
+                        "Anna",
+                        "7",
+                        NOW,
+                        Map.of(),
+                        List.of(
+                                new CreateContactUseCase.NoteDraft("  подарок  ", NOW + DAY),
+                                CreateContactUseCase.NoteDraft.of(" ")),
+                        listener);
+
+        assertEquals(1, notes.size());
+        assertEquals("подарок", notes.get(0).getTitle());
+        assertEquals(NOW + DAY, notes.get(0).getNotificationDate());
     }
 
     @Test

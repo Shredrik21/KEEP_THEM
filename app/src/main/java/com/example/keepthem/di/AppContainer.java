@@ -1,40 +1,37 @@
 package com.example.keepthem.di;
 
-import com.example.keepthem.backend.interaction.domain.Interaction;
-import com.example.keepthem.backend.interaction.data.InteractionMapper;
-import com.example.keepthem.backend.contact.domain.Contact;
-import com.example.keepthem.backend.contact.data.ContactMapper;
-import androidx.annotation.NonNull;
-import androidx.lifecycle.ViewModel;
-
-import com.example.keepthem.backend.channel.data.ContactChannelMapper;
-import com.example.keepthem.backend.channel.domain.ContactChannel;
-import com.example.keepthem.backend.note.data.NoteMapper;
-import com.example.keepthem.backend.note.domain.Note;
-import com.example.keepthem.frontend.contact_detail.ContactDetailViewModel;
-import com.example.keepthem.reminders.ReminderScheduler;
-import com.example.keepthem.usecase.contact.UpdateContactUseCase;
-import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
-import com.example.keepthem.usecase.note.SaveNoteUseCase;
-
-import java.util.List;
-import java.util.UUID;
-
 import android.content.Context;
 
+import androidx.annotation.NonNull;
+import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.keepthem.backend.HomeQuotaPrefs;
 import com.example.keepthem.backend.KEEP_THEM_APP;
 import com.example.keepthem.backend.channel.ContactChannelRepository;
+import com.example.keepthem.backend.channel.data.ContactChannelMapper;
+import com.example.keepthem.backend.channel.domain.ContactChannel;
+import com.example.keepthem.backend.contact.data.ContactMapper;
+import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.database.KEEP_THEM_DATABASE;
 import com.example.keepthem.backend.interaction.InteractionRepository;
+import com.example.keepthem.backend.interaction.data.InteractionMapper;
+import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.backend.note.NoteRepository;
+import com.example.keepthem.backend.note.data.NoteMapper;
+import com.example.keepthem.backend.note.domain.Note;
 import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.backend.repository.WriteRunner;
+import com.example.keepthem.frontend.contact_detail.ContactDetailViewModel;
+import com.example.keepthem.reminders.ReminderScheduler;
 import com.example.keepthem.usecase.contact.CreateContactUseCase;
+import com.example.keepthem.usecase.contact.UpdateContactUseCase;
 import com.example.keepthem.usecase.home.DailyQuotaUseCase;
+import com.example.keepthem.usecase.interaction.LogInteractionUseCase;
+import com.example.keepthem.usecase.note.SaveNoteUseCase;
 
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -114,23 +111,24 @@ public final class AppContainer {
 
     /** Note writes also (re)schedule or cancel the note reminder (phase 6). */
     public SaveNoteUseCase saveNoteUseCase() {
-        return new SaveNoteUseCase(new SaveNoteUseCase.Store() {
-            @Override
-            public void insert(Note note, ContactRepository.CallbackWrite callback) {
-                noteRepository.insertNote(note, thenSchedule(note, callback));
-            }
+        return new SaveNoteUseCase(
+                new SaveNoteUseCase.Store() {
+                    @Override
+                    public void insert(Note note, ContactRepository.CallbackWrite callback) {
+                        noteRepository.insertNote(note, thenSchedule(note, callback));
+                    }
 
-            @Override
-            public void update(Note note, ContactRepository.CallbackWrite callback) {
-                noteRepository.updateNote(note, thenSchedule(note, callback));
-            }
+                    @Override
+                    public void update(Note note, ContactRepository.CallbackWrite callback) {
+                        noteRepository.updateNote(note, thenSchedule(note, callback));
+                    }
 
-            @Override
-            public void delete(UUID id, ContactRepository.CallbackWrite callback) {
-                ReminderScheduler.cancelNote(appContext, id.toString());
-                noteRepository.deleteNoteById(id, callback);
-            }
-        });
+                    @Override
+                    public void delete(UUID id, ContactRepository.CallbackWrite callback) {
+                        ReminderScheduler.cancelNote(appContext, id.toString());
+                        noteRepository.deleteNoteById(id, callback);
+                    }
+                });
     }
 
     private ContactRepository.CallbackWrite thenSchedule(
@@ -156,13 +154,14 @@ public final class AppContainer {
             @Override
             @SuppressWarnings("unchecked")
             public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-                return (T) new ContactDetailViewModel(
-                        contactId,
-                        contactRepository.observeAll(),
-                        interactionRepository.observeForContact(contactId),
-                        noteRepository.observeForContact(contactId),
-                        contactChannelRepository.observeForContact(contactId),
-                        clock);
+                return (T)
+                        new ContactDetailViewModel(
+                                contactId,
+                                contactRepository.observeAll(),
+                                interactionRepository.observeForContact(contactId),
+                                noteRepository.observeForContact(contactId),
+                                contactChannelRepository.observeForContact(contactId),
+                                clock);
             }
         };
     }
@@ -178,31 +177,57 @@ public final class AppContainer {
                 () ->
                         database.runInTransaction(
                                 () -> {
-                                    database.contactDao().insertContact(ContactMapper.toEntity(contact));
+                                    database.contactDao()
+                                            .insertContact(ContactMapper.toEntity(contact));
                                     if (firstTalk != null) {
                                         database.interactionDao()
-                                                .insertInteraction(InteractionMapper.toEntity(firstTalk));
+                                                .insertInteraction(
+                                                        InteractionMapper.toEntity(firstTalk));
                                     }
                                     for (ContactChannel channel : channels) {
                                         database.contactChannelDao()
-                                                .insertChannel(ContactChannelMapper.toEntity(channel));
+                                                .insertChannel(
+                                                        ContactChannelMapper.toEntity(channel));
                                     }
                                     for (Note note : notes) {
                                         database.noteDao().insertNote(NoteMapper.toEntity(note));
                                     }
                                 }),
-                callback);
+                new ContactRepository.CallbackWrite() {
+                    @Override
+                    public void onSuccess() {
+                        // Notes from the add form may carry a reminder (2026-10-30).
+                        for (Note note : notes) {
+                            ReminderScheduler.scheduleNote(appContext, note, clock.getAsLong());
+                        }
+                        callback.onSuccess();
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        callback.onError(e);
+                    }
+                });
     }
 
     /** Channels and notes from the add form, in one transaction after the contact is saved. */
     private void writeContactExtras(
-            List<ContactChannel> channels, List<Note> notes, ContactRepository.CallbackWrite callback) {
-        writer.run(() -> database.runInTransaction(() -> {
-            for (ContactChannel channel : channels) {
-                database.contactChannelDao().insertChannel(ContactChannelMapper.toEntity(channel));
-            }
-            for (Note note : notes) database.noteDao().insertNote(NoteMapper.toEntity(note));
-        }), callback);
+            List<ContactChannel> channels,
+            List<Note> notes,
+            ContactRepository.CallbackWrite callback) {
+        writer.run(
+                () ->
+                        database.runInTransaction(
+                                () -> {
+                                    for (ContactChannel channel : channels) {
+                                        database.contactChannelDao()
+                                                .insertChannel(
+                                                        ContactChannelMapper.toEntity(channel));
+                                    }
+                                    for (Note note : notes)
+                                        database.noteDao().insertNote(NoteMapper.toEntity(note));
+                                }),
+                callback);
     }
 
     public ViewModelProvider.Factory getViewModelFactory() {

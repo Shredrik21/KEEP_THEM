@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ChannelGrid tile (redesign W): radius 14dp, channel_tile_surface, 1dp border_strong. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#3300E5FF">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26FF8A00">
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/channel_tile_surface" />

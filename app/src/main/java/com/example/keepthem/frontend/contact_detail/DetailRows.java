@@ -297,13 +297,10 @@ final class DetailRows {
     }
 
     private static TextView reminderLine(Context context, Note note) {
-        long at = note.getNotificationDate();
-        String date =
-                ruDate(sameYear(at, System.currentTimeMillis()) ? "d MMMM" : "d MMMM yyyy", at);
         TextView line =
                 text(
                         context,
-                        context.getString(R.string.detail_note_reminder_set, date),
+                        NoteSheet.reminderText(context, note.getNotificationDate()),
                         13,
                         R.color.primary_text);
         android.graphics.drawable.Drawable bell =

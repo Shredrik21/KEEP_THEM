@@ -8,7 +8,7 @@
     android:background="@drawable/home_row_background"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:foreground="@drawable/row_ripple"
+    android:foreground="@drawable/card_ripple"
     android:gravity="center_vertical"
     android:minHeight="64dp"
     android:orientation="horizontal"
