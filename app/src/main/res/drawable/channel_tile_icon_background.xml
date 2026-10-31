@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 48dp icon square of a way to get in touch on Home's card: surface_field, radius 16dp. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26FF8A00">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface_field" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</ripple>

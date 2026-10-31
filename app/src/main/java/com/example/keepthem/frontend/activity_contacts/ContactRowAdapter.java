@@ -19,6 +19,7 @@ import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 import com.example.keepthem.frontend.helpers.ContactTexts;
 import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.frontend.helpers.StatusRingView;
+import com.example.keepthem.frontend.helpers.SwipeTalkLayout;
 
 /**
  * Rows of the W contacts page (spec, screen 3). The status is only colour: ring, card glow and, on
@@ -27,7 +28,7 @@ import com.example.keepthem.frontend.helpers.StatusRingView;
  */
 class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.Holder> {
 
-    private static final DiffUtil.ItemCallback<ContactListItem> DIFF =
+    static final DiffUtil.ItemCallback<ContactListItem> DIFF =
             new DiffUtil.ItemCallback<>() {
                 @Override
                 public boolean areItemsTheSame(
@@ -72,18 +73,26 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
         ContactListItem item = getItem(position);
         holder.bind(item);
         holder.card.setOnClickListener(v -> onOpen.onAction(item));
-        holder.check.setOnClickListener(
-                v -> {
-                    v.setEnabled(false);
+        // The check and the swipe right (spec motion-home-contacts, item 6) are one action.
+        Runnable talk =
+                () -> {
+                    if (holder.talking) return;
+                    holder.talking = true;
+                    holder.check.setEnabled(false);
                     holder.ring.animateClose();
-                    v.postDelayed(() -> onTalked.onAction(item), CLOSE_MS);
-                });
+                    holder.itemView.postDelayed(() -> onTalked.onAction(item), CLOSE_MS);
+                };
+        holder.check.setOnClickListener(v -> talk.run());
+        holder.swipe.setListener(talk::run);
     }
 
     static class Holder extends RecyclerView.ViewHolder {
+        final SwipeTalkLayout swipe;
+        final View glow;
         final View card;
         final StatusRingView ring;
         final View check;
+        private boolean talking;
         private final TextView name;
         private final TextView caption;
         private final TextView when;
@@ -91,6 +100,8 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
 
         Holder(@NonNull View itemView) {
             super(itemView);
+            swipe = (SwipeTalkLayout) itemView;
+            glow = itemView.findViewById(R.id.row_glow);
             card = itemView.findViewById(R.id.row_card);
             ring = itemView.findViewById(R.id.row_ring);
             name = itemView.findViewById(R.id.row_name);
@@ -101,6 +112,7 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
 
         void bind(ContactListItem contact) {
             Context context = itemView.getContext();
+            talking = false;
             paintCard(context, contact.getStatus());
             ring.setInitial(contact.getName());
             ring.setStatus(contact.getStatus(), contact.getDaysSince(), contact.getThresholdDays());
@@ -124,9 +136,9 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
         private void paintCard(Context context, ConnectionStatus status) {
             if (status == paintedStatus) return;
             paintedStatus = status;
-            itemView.setBackground(
+            glow.setBackground(
                     new GlowCardDrawable(
-                            context, status, itemView.getPaddingStart(), itemView.getPaddingTop()));
+                            context, status, glow.getPaddingStart(), glow.getPaddingTop()));
         }
 
         /** "Давно не общались · 20 дней" (COLD) or "Общались 13 дней назад" (CHILLY). */

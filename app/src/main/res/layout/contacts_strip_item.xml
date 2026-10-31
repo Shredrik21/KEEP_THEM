@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One ring of the "Пора пообщаться" strip on Contacts (spec motion-home-contacts, item 4): 84dp
+     wide, a 68dp ring (the view has 8dp of glow room around it), the name 13sp and "N дней" 12sp
+     in the person's status colour. A tap opens the contact card. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="84dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/row_ripple"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingBottom="4dp">
+
+    <com.example.keepthem.frontend.helpers.StatusRingView
+        android:id="@+id/strip_ring"
+        android:layout_width="84dp"
+        android:layout_height="84dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/strip_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingHorizontal="4dp"
+        android:textColor="@color/primary_text"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/strip_days"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textSize="12sp" />
+</LinearLayout>

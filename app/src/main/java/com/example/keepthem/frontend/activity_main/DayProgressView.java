@@ -37,6 +37,7 @@ public class DayProgressView extends View {
     private static final float GLOW_BLUR_DP = 5f;
     private static final float GLOW_ALPHA = 0.7f;
     private static final long FILL_MS = 550L;
+    private static final long REVEAL_MS = 500L;
     private static final int ALPHA_MAX = 255;
 
     private final Paint idle = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -52,6 +53,11 @@ public class DayProgressView extends View {
 
     private int glowAlpha;
     @Nullable private ValueAnimator filling;
+
+    /** 0..1: how far from the left the lit bars show on a page entrance; 1 at rest. */
+    private float reveal = 1f;
+
+    @Nullable private ValueAnimator revealing;
 
     public DayProgressView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -84,6 +90,35 @@ public class DayProgressView extends View {
         invalidate();
     }
 
+    /**
+     * Page entrance (spec motion-home-contacts): after {@code delayMs} the lit bars fill in from
+     * the left over {@link #REVEAL_MS}; the idle track is there from the start.
+     */
+    public void playIn(long delayMs) {
+        stopReveal();
+        if (!ValueAnimator.areAnimatorsEnabled() || done == 0) return;
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setStartDelay(delayMs);
+        animator.setDuration(REVEAL_MS);
+        animator.setInterpolator(new PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
+        animator.addUpdateListener(
+                a -> {
+                    reveal = (float) a.getAnimatedValue();
+                    invalidate();
+                });
+        revealing = animator;
+        reveal = 0f;
+        invalidate();
+        animator.start();
+    }
+
+    private void stopReveal() {
+        ValueAnimator running = revealing;
+        revealing = null;
+        reveal = 1f;
+        if (running != null) running.cancel();
+    }
+
     private void fillIn() {
         stopFill();
         ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
@@ -109,6 +144,7 @@ public class DayProgressView extends View {
     @Override
     protected void onDetachedFromWindow() {
         stopFill();
+        stopReveal();
         super.onDetachedFromWindow();
     }
 
@@ -130,12 +166,36 @@ public class DayProgressView extends View {
     protected void onDraw(Canvas canvas) {
         int count = segments(goal);
         if (count == 0) return;
+        if (reveal >= 1f) {
+            drawBars(canvas, count, false);
+            return;
+        }
+        // Entrance: the idle track whole, the lit bars only left of the reveal edge.
+        drawBars(canvas, count, true);
+        float room = GLOW_ROOM_DP * density;
+        canvas.save();
+        canvas.clipRect(0f, 0f, room + (getWidth() - 2 * room) * reveal, getHeight());
+        drawBars(canvas, count, false);
+        canvas.restore();
+    }
+
+    private void drawBars(Canvas canvas, int count, boolean idleOnly) {
         float room = GLOW_ROOM_DP * density;
         float height = BAR_DP * density;
         float radius = height / 2f;
         float top = (getHeight() - height) / 2f;
         float left = room;
         float width = getWidth() - 2 * room;
+        if (idleOnly) {
+            float gap = count == 1 ? 0f : GAP_DP * density;
+            float segment = (width - gap * (count - 1)) / count;
+            for (int i = 0; i < count; i++) {
+                float x = left + i * (segment + gap);
+                bar.set(x, top, x + segment, top + height);
+                canvas.drawRoundRect(bar, radius, radius, idle);
+            }
+            return;
+        }
         if (count == 1 && goal > MAX_SEGMENTS) {
             bar.set(left, top, left + width, top + height);
             canvas.drawRoundRect(bar, radius, radius, idle);

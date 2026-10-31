@@ -19,6 +19,7 @@ import android.util.AttributeSet;
 import android.util.LruCache;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.view.animation.PathInterpolator;
 
 import androidx.annotation.ColorInt;
@@ -63,6 +64,9 @@ public class StatusRingView extends View {
 
     /** Whole closing: the arc runs to the joint, then the ring blooms. Callers wait this long. */
     public static final long CLOSE_MS = 800L;
+
+    /** Entrance: the arc draws itself from 0 to its length ({@link #playIn}). */
+    public static final long REVEAL_MS = 620L;
 
     /** Share of {@link #CLOSE_MS} the arc takes to reach the joint. */
     private static final float ARC_SHARE = 0.55f;
@@ -120,6 +124,11 @@ public class StatusRingView extends View {
 
     /** 0..1 while closing; drives the arc, the glow flash and the bloom. */
     private float closeProgress = -1f;
+
+    /** 0..1 while the ring draws itself in on a page entrance ({@link #playIn}); 1 at rest. */
+    private float reveal = 1f;
+
+    @Nullable private ValueAnimator revealing;
 
     private boolean landed;
 
@@ -198,6 +207,7 @@ public class StatusRingView extends View {
      */
     public void animateClose() {
         cancelClosing();
+        cancelReveal();
         if (!ValueAnimator.areAnimatorsEnabled()) {
             setStatus(ConnectionStatus.HOT, 0, limitDays);
             return;
@@ -242,9 +252,49 @@ public class StatusRingView extends View {
         animator.start();
     }
 
+    /**
+     * Page entrance (spec motion-home-contacts): after {@code delayMs} the arc draws itself from 12
+     * o'clock to its length and the glow fades in with it ({@link #REVEAL_MS}, decelerate). The
+     * ring stays empty until then. With system animations off nothing moves.
+     */
+    public void playIn(long delayMs) {
+        playIn(delayMs, 0f);
+    }
+
+    /**
+     * Like {@link #playIn(long)}, but the arc starts at {@code from} (0..1) of its length: the soft
+     * redraw on an ordinary return to a page, where the ring never disappears.
+     */
+    public void playIn(long delayMs, float from) {
+        cancelReveal();
+        if (!ValueAnimator.areAnimatorsEnabled() || closing != null) return;
+        ValueAnimator animator = ValueAnimator.ofFloat(from, 1f);
+        animator.setDuration(REVEAL_MS);
+        animator.setStartDelay(delayMs);
+        animator.setInterpolator(new DecelerateInterpolator());
+        animator.addUpdateListener(
+                a -> {
+                    reveal = (float) a.getAnimatedValue();
+                    invalidate();
+                });
+        revealing = animator;
+        reveal = from;
+        invalidate();
+        animator.start();
+    }
+
+    private void cancelReveal() {
+        ValueAnimator running = revealing;
+        revealing = null;
+        reveal = 1f;
+        if (running != null) running.cancel();
+        invalidate();
+    }
+
     @Override
     protected void onDetachedFromWindow() {
         cancelClosing();
+        cancelReveal();
         super.onDetachedFromWindow();
     }
 
@@ -267,10 +317,11 @@ public class StatusRingView extends View {
         if (status == ConnectionStatus.COLD && closeProgress < 0f) {
             drawColdTrack(canvas, cx, cy, radius, stroke);
         }
-        if (fraction >= 1f) {
+        float shown = fraction * reveal;
+        if (shown >= 1f) {
             canvas.drawCircle(cx, cy, radius, arcPaint);
-        } else {
-            canvas.drawArc(oval, START_ANGLE, FULL_CIRCLE * fraction, false, arcPaint);
+        } else if (shown > 0f) {
+            canvas.drawArc(oval, START_ANGLE, FULL_CIRCLE * shown, false, arcPaint);
         }
         float inner = radius - stroke / 2f - PHOTO_GAP_DP * density;
         drawInside(canvas, cx, cy, inner);
@@ -292,7 +343,7 @@ public class StatusRingView extends View {
     private void drawGlow(
             Canvas canvas, float cx, float cy, float radius, float stroke, float bloom) {
         RingArc.Glow shown = glow;
-        float alpha = glow.alpha;
+        float alpha = glow.alpha * reveal;
         float scale = 1f;
         int color = ringColor;
         if (closeProgress >= 0f) {

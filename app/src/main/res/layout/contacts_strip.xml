@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The horizontal strip of open rings on Contacts (spec motion-home-contacts, item 4); 12dp side
+     padding puts the first ring 20dp from the edge, under the section label. -->
+<androidx.recyclerview.widget.RecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/contacts_strip"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:orientation="horizontal"
+    android:overScrollMode="never"
+    android:paddingHorizontal="12dp"
+    android:paddingBottom="4dp" />
