@@ -19,6 +19,7 @@ import android.util.AttributeSet;
 import android.util.LruCache;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.PathInterpolator;
 
@@ -67,6 +68,13 @@ public class StatusRingView extends View {
 
     /** Entrance: the arc draws itself from 0 to its length ({@link #playIn}). */
     public static final long REVEAL_MS = 620L;
+
+    /** Hold to talk: the arc closes under a held finger ({@link #holdClose}). */
+    public static final long HOLD_MS = 600L;
+
+    private static final long ROLL_BACK_MS = 220L;
+    private static final long HINT_MS = 900L;
+    private static final float HINT_SHARE = 0.35f;
 
     /** Share of {@link #CLOSE_MS} the arc takes to reach the joint. */
     private static final float ARC_SHARE = 0.55f;
@@ -130,6 +138,11 @@ public class StatusRingView extends View {
 
     @Nullable private ValueAnimator revealing;
 
+    /** 0..1: how far a held finger has closed the ring ({@link #holdClose}); 0 at rest. */
+    private float holdProgress;
+
+    @Nullable private ValueAnimator holding;
+
     private boolean landed;
 
     public StatusRingView(Context context, @Nullable AttributeSet attrs) {
@@ -161,6 +174,7 @@ public class StatusRingView extends View {
     /** Status, days without a talk and the contact's limit; the arc is computed by RingArc. */
     public void setStatus(ConnectionStatus status, long daysSilent, int limitDays) {
         cancelClosing();
+        stopHold();
         this.status = status;
         this.daysSilent = Math.max(0, daysSilent);
         this.limitDays = limitDays;
@@ -206,16 +220,22 @@ public class StatusRingView extends View {
      * off the ring jumps to the end state.
      */
     public void animateClose() {
+        // A ring closed by a held finger is already whole and hot_orange: only the bloom is left.
+        boolean held = holdProgress >= 1f;
         cancelClosing();
         cancelReveal();
+        if (holding != null) holding.cancel();
+        holding = null;
+        holdProgress = 0f;
         if (!ValueAnimator.areAnimatorsEnabled()) {
             setStatus(ConnectionStatus.HOT, 0, limitDays);
             return;
         }
-        float fromFraction = fraction;
-        int fromIndex = scaleIndex(status);
+        float fromFraction = held ? 1f : fraction;
+        int fromIndex = held ? SCALE.length - 1 : scaleIndex(status);
         PathInterpolator arcEase = new PathInterpolator(0.45f, 0f, 0.2f, 1f);
-        landed = false;
+        // The hold already ticked on closing.
+        landed = held;
         ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
         animator.setDuration(CLOSE_MS);
         animator.setInterpolator(null);
@@ -283,6 +303,103 @@ public class StatusRingView extends View {
         animator.start();
     }
 
+    /**
+     * A finger is held on the row (spec motion-home-contacts, hold to talk): the arc grows from its
+     * length to the whole circle over {@link #HOLD_MS} while its colour walks the scale to
+     * hot_orange; when it closes the phone ticks and {@code onClosed} runs. With system animations
+     * off nothing is drawn and {@code onClosed} runs after the same time.
+     */
+    public void holdClose(Runnable onClosed) {
+        if (closing != null) return;
+        cancelReveal();
+        if (holding != null) holding.cancel();
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            Runnable close =
+                    () -> {
+                        holding = null;
+                        holdProgress = 1f;
+                        performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+                        onClosed.run();
+                    };
+            ValueAnimator wait = ValueAnimator.ofFloat(0f, 1f);
+            holding = wait;
+            postDelayed(
+                    () -> {
+                        if (holding == wait) close.run();
+                    },
+                    HOLD_MS);
+            return;
+        }
+        ValueAnimator animator = ValueAnimator.ofFloat(holdProgress, 1f);
+        animator.setDuration(Math.round(HOLD_MS * (1f - holdProgress)));
+        animator.setInterpolator(new PathInterpolator(0.3f, 0f, 0.4f, 1f));
+        animator.addUpdateListener(a -> showHold((float) a.getAnimatedValue()));
+        animator.addListener(
+                new AnimatorListenerAdapter() {
+                    private boolean cancelled;
+
+                    @Override
+                    public void onAnimationCancel(Animator animation) {
+                        cancelled = true;
+                    }
+
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        if (cancelled) return;
+                        holding = null;
+                        performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+                        onClosed.run();
+                    }
+                });
+        holding = animator;
+        animator.start();
+    }
+
+    /** The finger left before the ring closed: the arc rolls back to its length. */
+    public void releaseHold() {
+        if (holding != null) holding.cancel();
+        holding = null;
+        if (holdProgress <= 0f || holdProgress >= 1f) return;
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            showHold(0f);
+            return;
+        }
+        ValueAnimator animator = ValueAnimator.ofFloat(holdProgress, 0f);
+        animator.setDuration(ROLL_BACK_MS);
+        animator.setInterpolator(new DecelerateInterpolator());
+        animator.addUpdateListener(a -> showHold((float) a.getAnimatedValue()));
+        holding = animator;
+        animator.start();
+    }
+
+    /** First visit: the ring starts to close by itself a little and rolls back, once. */
+    public void hintHold(long delayMs) {
+        if (!ValueAnimator.areAnimatorsEnabled() || closing != null) return;
+        if (holding != null) holding.cancel();
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, HINT_SHARE, 0f);
+        animator.setStartDelay(delayMs);
+        animator.setDuration(HINT_MS);
+        animator.setInterpolator(new AccelerateDecelerateInterpolator());
+        animator.addUpdateListener(a -> showHold((float) a.getAnimatedValue()));
+        holding = animator;
+        animator.start();
+    }
+
+    private void showHold(float progress) {
+        holdProgress = progress;
+        float base = RingArc.fraction(status, daysSilent, limitDays);
+        fraction = base + (1f - base) * progress;
+        setRingColor(scaleColor(scaleIndex(status), progress));
+        invalidate();
+    }
+
+    private void stopHold() {
+        ValueAnimator running = holding;
+        holding = null;
+        holdProgress = 0f;
+        if (running != null) running.cancel();
+    }
+
     private void cancelReveal() {
         ValueAnimator running = revealing;
         revealing = null;
@@ -295,6 +412,7 @@ public class StatusRingView extends View {
     protected void onDetachedFromWindow() {
         cancelClosing();
         cancelReveal();
+        stopHold();
         super.onDetachedFromWindow();
     }
 

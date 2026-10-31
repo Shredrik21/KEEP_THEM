@@ -124,19 +124,15 @@
         </LinearLayout>
 
         <!-- Screen 1: the portrait card of the most urgent open contact (spec
-             motion-home-contacts, item 2). Swiping it right marks the talk like the button; the
-             strip under it shows "✓ Поговорили". The background is PortraitCardDrawable, set in
+             motion-home-contacts, item 2). Holding a finger on it closes the ring and marks the
+             talk like the button. The background is PortraitCardDrawable, set in
              code by the person's status. -->
-        <com.example.keepthem.frontend.helpers.SwipeTalkLayout
-            android:id="@+id/home_now_swipe"
+        <com.example.keepthem.frontend.helpers.HoldTalkLayout
+            android:id="@+id/home_now_hold"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:clipChildren="false">
-
-            <include
-                android:id="@+id/home_now_strip"
-                layout="@layout/view_swipe_talk_strip" />
 
             <LinearLayout
                 android:id="@+id/home_now_card"
@@ -259,7 +255,7 @@
                         android:visibility="invisible" />
                 </FrameLayout>
             </LinearLayout>
-        </com.example.keepthem.frontend.helpers.SwipeTalkLayout>
+        </com.example.keepthem.frontend.helpers.HoldTalkLayout>
 
         <TextView
             android:id="@+id/home_also_title"

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One ring of the "Пора пообщаться" grid on Contacts (spec motion-home-contacts, item 4, four a
+     row since 2026-10-31): a 68dp ring (the view has 8dp of glow room around it), the name 13sp and
+     "N дней" 12sp in the person's status colour, centred in a quarter of the width. A tap opens
+     the contact card; a held finger closes the ring and marks the talk. -->
+<com.example.keepthem.frontend.helpers.HoldTalkLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false">
+
+    <LinearLayout
+        android:id="@+id/ring_cell"
+        android:layout_width="84dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/row_ripple"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <com.example.keepthem.frontend.helpers.StatusRingView
+            android:id="@+id/ring_cell_ring"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/ring_cell_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="4dp"
+            android:textColor="@color/primary_text"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/ring_cell_days"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textSize="12sp" />
+    </LinearLayout>
+</com.example.keepthem.frontend.helpers.HoldTalkLayout>

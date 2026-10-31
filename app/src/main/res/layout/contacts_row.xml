@@ -3,19 +3,12 @@
      code on row_glow; its padding is room for the halo). 44dp ring, name, caption; open rings
      get the round "we talked" check, closed ones the date of the last talk in the status colour.
      The card does not clip to its padding: the ring glow reaches into it (bug 29.10 #1).
-     Swiping the card right marks the talk (spec motion-home-contacts, item 6): row_glow moves with
-     its halo, the strip under the card shows "✓ Поговорили". -->
-<com.example.keepthem.frontend.helpers.SwipeTalkLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     Holding a finger on the card closes its ring and marks the talk (spec motion-home-contacts,
+     hold to talk). -->
+<com.example.keepthem.frontend.helpers.HoldTalkLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
-
-    <include
-        layout="@layout/view_swipe_talk_strip"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginHorizontal="@dimen/w_row_halo_x"
-        android:layout_marginVertical="@dimen/w_row_halo_y" />
 
     <FrameLayout
         android:id="@+id/row_glow"
@@ -92,4 +85,4 @@
                 app:tint="@color/hot_orange_text" />
         </LinearLayout>
     </FrameLayout>
-</com.example.keepthem.frontend.helpers.SwipeTalkLayout>
+</com.example.keepthem.frontend.helpers.HoldTalkLayout>
