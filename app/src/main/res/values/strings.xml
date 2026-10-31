@@ -172,7 +172,7 @@
     <!-- Iteration C, P2 -->
     <string name="settings_reminder_time">Напоминать в %1$s</string>
     <string name="settings_reminder_time_title">Во сколько напоминать</string>
-    <string name="settings_reminder_hint">Одно уведомление в день: кому пора написать.</string>
+    <string name="settings_reminder_hint">Одно уведомление в день: кому пора написать</string>
     <string name="detail_field_name">Кто это?</string>
     <string name="detail_field_limit">Хочу общаться</string>
 
