@@ -123,104 +123,143 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- Screen 1: the large card of the most urgent open contact. -->
-        <LinearLayout
-            android:id="@+id/home_now_card"
+        <!-- Screen 1: the portrait card of the most urgent open contact (spec
+             motion-home-contacts, item 2). Swiping it right marks the talk like the button; the
+             strip under it shows "✓ Поговорили". The background is PortraitCardDrawable, set in
+             code by the person's status. -->
+        <com.example.keepthem.frontend.helpers.SwipeTalkLayout
+            android:id="@+id/home_now_swipe"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:background="@drawable/home_now_card"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:clipChildren="false">
+
+            <include
+                android:id="@+id/home_now_strip"
+                layout="@layout/view_swipe_talk_strip" />
 
             <LinearLayout
-                android:id="@+id/home_now_header"
+                android:id="@+id/home_now_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/row_ripple"
                 android:clipChildren="false"
-                android:gravity="center_vertical"
-                android:minHeight="60dp"
-                android:orientation="horizontal">
-
-                <!-- 60dp ring with 18dp of room for its glow and the closing wave; the negative
-                     margins keep the ring where a 60dp view would stand. -->
-                <com.example.keepthem.frontend.helpers.StatusRingView
-                    android:id="@+id/home_now_ring"
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    android:layout_margin="-18dp"
-                    android:importantForAccessibility="no"
-                    app:glowRoom="18dp" />
+                android:clipToPadding="false"
+                android:orientation="vertical"
+                android:padding="18dp">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/home_now_header"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:background="@drawable/row_ripple"
+                    android:clipChildren="false"
+                    android:gravity="center_vertical"
+                    android:minHeight="88dp"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/home_now_name"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textAppearance="@style/TextAppearance.KeepThem.LargeCardName" />
+                    <!-- 88dp ring with 18dp of room for its glow and the closing wave; the
+                         negative margins keep the ring where an 88dp view would stand. -->
+                    <com.example.keepthem.frontend.helpers.StatusRingView
+                        android:id="@+id/home_now_ring"
+                        android:layout_width="124dp"
+                        android:layout_height="124dp"
+                        android:layout_margin="-18dp"
+                        android:importantForAccessibility="no"
+                        app:glowRoom="18dp" />
 
-                    <TextView
-                        android:id="@+id/home_now_line"
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textSize="14sp" />
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/home_now_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.KeepThem.LargeCardName"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <!-- "25 дней без связи": 14sp, one line, the number in the status
+                             colour (HomeFragment.nowLine). -->
+                        <TextView
+                            android:id="@+id/home_now_line"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/secondary_text"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/chevron" />
                 </LinearLayout>
 
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
-                    app:tint="@color/chevron" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/home_now_channels"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:orientation="vertical" />
-
-            <LinearLayout
-                android:id="@+id/home_now_talked"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/button_main_on_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_check"
-                    app:tint="@color/hot_orange_text" />
-
-                <TextView
-                    android:layout_width="wrap_content"
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/home_now_channels"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/detail_log_button"
-                    android:textColor="@color/primary_text"
-                    android:textSize="15sp" />
+                    android:layout_marginTop="18dp"
+                    app:chipSpacingHorizontal="10dp"
+                    app:chipSpacingVertical="10dp" />
+
+                <!-- The main action of the screen, as before the redesign (developer 2026-10-31):
+                     the 1.5dp gradient outline on the dark card surface, light text, orange
+                     check. The sheen runs across it once on the first entrance; the outline
+                     clips it. -->
+                <FrameLayout
+                    android:id="@+id/home_now_talked"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/button_main_on_card"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_check"
+                            app:tint="@color/hot_orange_text" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/detail_log_button"
+                            android:textColor="@color/primary_text"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/home_now_sheen"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/button_sheen"
+                        android:importantForAccessibility="no"
+                        android:visibility="invisible" />
+                </FrameLayout>
             </LinearLayout>
-        </LinearLayout>
+        </com.example.keepthem.frontend.helpers.SwipeTalkLayout>
 
         <TextView
             android:id="@+id/home_also_title"

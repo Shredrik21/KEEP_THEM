@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strip under Home's large card swiped right: the action gradient, radius 28dp like the card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="@color/neon_pink"
+        android:startColor="@color/hot_orange" />
+    <corners android:radius="28dp" />
+</shape>
