@@ -41,7 +41,7 @@
                 <EditText
                     android:id="@+id/settings_default_limit"
                     style="@style/SheetField"
-                    android:layout_width="80dp"
+                    android:layout_width="64dp"
                     android:layout_height="48dp"
                     android:background="@drawable/outlined_card_background"
                     android:gravity="center"
@@ -55,7 +55,11 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="12dp"
+                    android:autoSizeMaxTextSize="15sp"
+                    android:autoSizeMinTextSize="12sp"
+                    android:autoSizeTextType="uniform"
+                    android:maxLines="1"
                     android:text="@string/settings_limit_unit"
                     android:textColor="@color/secondary_text"
                     android:textSize="15sp" />
@@ -67,7 +71,7 @@
                     android:layout_marginStart="8dp"
                     android:background="?attr/selectableItemBackground"
                     android:gravity="center"
-                    android:paddingHorizontal="12dp"
+                    android:paddingHorizontal="8dp"
                     android:text="@string/detail_save_button"
                     android:textColor="@color/hot_orange_text"
                     android:textSize="15sp" />
@@ -106,6 +110,7 @@
                 android:id="@+id/settings_reminder_hint"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="@string/settings_reminder_hint"
                 android:textColor="@color/secondary_text"
                 android:textSize="13sp" />
 
