@@ -178,13 +178,15 @@ public class StatisticsFragment extends Fragment {
     }
 
     /**
-     * "Как общались за месяц": hidden until a talk with a channel; then "Чаще всего — звонки" when
-     * one channel leads, and a row per channel with a bar scaled to the most used one.
+     * "Как общались за месяц": hidden until the first talk ever (with a channel or without); "За
+     * месяц разговоров не было" when none fell into the last 30 days; otherwise "Чаще всего —
+     * звонки" when one channel leads, a row per channel with a bar scaled to the most used one, and
+     * a caption for talks without a channel.
      */
     private void renderChannels(View view, Statistics stats) {
         List<ChannelShare.Row> rows = ChannelShare.rows(stats.byChannelLastMonth);
-        view.findViewById(R.id.stats_channels_card).setVisibility(
-                rows.isEmpty() ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.stats_channels_card)
+                .setVisibility(stats.hasTalks ? View.VISIBLE : View.GONE);
         TextView headline = view.findViewById(R.id.stats_channels_headline);
         ChannelType favourite = ChannelShare.favourite(rows);
         headline.setVisibility(favourite == null ? View.GONE : View.VISIBLE);
@@ -194,20 +196,30 @@ public class StatisticsFragment extends Fragment {
         }
         LinearLayout container = view.findViewById(R.id.stats_channels);
         container.removeAllViews();
-        if (rows.isEmpty()) return;
+        int noChannel = stats.noChannelLastMonth;
+        if (rows.isEmpty()) {
+            container.addView(
+                    caption(
+                            noChannel == 0
+                                    ? getString(R.string.stats_channels_none_month)
+                                    : getString(R.string.stats_channel_none_only, noChannel)));
+            return;
+        }
         int max = rows.get(0).count;
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (ChannelShare.Row row : rows) {
             View item = inflater.inflate(R.layout.item_stats_channel, container, false);
             ((ImageView) item.findViewById(R.id.stats_channel_icon))
                     .setImageResource(DetailIcons.of(row.type));
-            ((TextView) item.findViewById(R.id.stats_channel_name))
-                    .setText(channelLabel(row.type));
+            ((TextView) item.findViewById(R.id.stats_channel_name)).setText(channelLabel(row.type));
             ((TextView) item.findViewById(R.id.stats_channel_count))
                     .setText(String.valueOf(row.count));
             weigh(item.findViewById(R.id.stats_channel_fill), row.count);
             weigh(item.findViewById(R.id.stats_channel_rest), max - row.count);
             container.addView(item);
+        }
+        if (noChannel > 0) {
+            container.addView(caption(getString(R.string.stats_channel_none_hint, noChannel)));
         }
     }
 

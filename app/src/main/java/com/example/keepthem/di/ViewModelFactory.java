@@ -9,7 +9,6 @@ import com.example.keepthem.backend.interaction.InteractionRepository;
 import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.frontend.activity_contacts.ContactsViewModel;
 import com.example.keepthem.frontend.activity_main.MainViewModel;
-import com.example.keepthem.frontend.activity_statistics.Statistics;
 import com.example.keepthem.frontend.activity_statistics.StatisticsViewModel;
 import com.example.keepthem.usecase.home.DailyQuotaUseCase;
 
@@ -21,6 +20,7 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
     private final InteractionRepository interactionRepository;
     private final ContactChannelRepository channelRepository;
     private final DailyQuotaUseCase dailyQuota;
+    private final long startMarksSince;
     private final LongSupplier clock;
 
     ViewModelFactory(
@@ -28,11 +28,13 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
             InteractionRepository interactionRepository,
             ContactChannelRepository channelRepository,
             DailyQuotaUseCase dailyQuota,
+            long startMarksSince,
             LongSupplier clock) {
         this.contactRepository = contactRepository;
         this.interactionRepository = interactionRepository;
         this.channelRepository = channelRepository;
         this.dailyQuota = dailyQuota;
+        this.startMarksSince = startMarksSince;
         this.clock = clock;
     }
 
@@ -58,11 +60,13 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
                             clock);
         }
         if (modelClass.isAssignableFrom(StatisticsViewModel.class)) {
-            long since = clock.getAsLong() - Statistics.WEEKS * 7L * 24 * 60 * 60 * 1000;
+            // All talks, not only the 8 weeks of the chart: the channels card waits for the first
+            // talk ever (Statistics.hasTalks).
             return (T)
                     new StatisticsViewModel(
                             contactRepository.observeAll(),
-                            interactionRepository.observeSince(since),
+                            interactionRepository.observeSince(0),
+                            startMarksSince,
                             clock);
         }
         throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());

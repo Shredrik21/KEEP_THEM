@@ -1,6 +1,8 @@
 package com.example.keepthem.frontend.activity_statistics;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
@@ -17,6 +19,7 @@ public class StatisticsTest {
     private static final long DAY = 24L * 60 * 60 * 1000;
     private static final long NOW = 1000 * DAY;
     private static final UUID ID = UUID.randomUUID();
+    private static final UUID OTHER = UUID.randomUUID();
 
     @Test
     public void inTouchCountsOnlyClosedRings() {
@@ -118,5 +121,89 @@ public class StatisticsTest {
         assertEquals(0, stats.inTouchPercent);
         assertEquals(0, stats.missingLongest.size());
         assertEquals(0, stats.niceToTalk.size());
+        assertFalse(stats.hasTalks);
+    }
+
+    @Test
+    public void hasTalks_falseWhenOnlyMarkedCreationEntries() {
+        List<Interaction> interactions =
+                List.of(Interaction.start(ID, NOW - DAY), Interaction.start(OTHER, NOW));
+
+        Statistics stats = Statistics.of(List.of(), interactions, NOW);
+
+        assertFalse(stats.hasTalks);
+        assertEquals(0, stats.noChannelLastMonth);
+    }
+
+    @Test
+    public void hasTalks_trueForTalkWithoutChannel_creationEntryNotCounted() {
+        List<Interaction> interactions =
+                List.of(
+                        Interaction.start(ID, NOW - 10 * DAY),
+                        Interaction.create(ID, NOW - DAY, null, null));
+
+        Statistics stats = Statistics.of(List.of(), interactions, NOW);
+
+        assertTrue(stats.hasTalks);
+        assertTrue(stats.byChannelLastMonth.isEmpty());
+        assertEquals(1, stats.noChannelLastMonth);
+    }
+
+    @Test
+    public void unmarkedEntriesBeforeTheMark_earliestOfAContactIsItsCreation() {
+        long marksSince = NOW - 5 * DAY;
+        List<Interaction> interactions =
+                List.of(
+                        // Written before the mark existed: creation entries of two contacts.
+                        Interaction.create(ID, NOW - 40 * DAY, null, null),
+                        Interaction.create(OTHER, NOW - 20 * DAY, null, null));
+
+        Statistics stats = Statistics.of(List.of(), interactions, NOW, marksSince);
+
+        assertFalse(stats.hasTalks);
+        assertEquals(0, stats.noChannelLastMonth);
+    }
+
+    @Test
+    public void unmarkedEntriesBeforeTheMark_laterOnesAreTalks() {
+        long marksSince = NOW - 5 * DAY;
+        List<Interaction> interactions =
+                List.of(
+                        Interaction.create(ID, NOW - 40 * DAY, null, null),
+                        Interaction.create(ID, NOW - 10 * DAY, null, null),
+                        // After the mark: a talk even as the contact's first entry.
+                        Interaction.create(OTHER, NOW - DAY, null, null));
+
+        Statistics stats = Statistics.of(List.of(), interactions, NOW, marksSince);
+
+        assertTrue(stats.hasTalks);
+        assertEquals(2, stats.noChannelLastMonth);
+    }
+
+    @Test
+    public void hasTalks_trueForOldTalk_whileTheMonthIsEmpty() {
+        List<Interaction> interactions =
+                List.of(
+                        Interaction.start(ID, NOW - 300 * DAY),
+                        Interaction.create(ID, NOW - 200 * DAY, ChannelType.TELEGRAM, null));
+
+        Statistics stats = Statistics.of(List.of(), interactions, NOW);
+
+        // The card stays visible and says "За месяц разговоров не было".
+        assertTrue(stats.hasTalks);
+        assertTrue(stats.byChannelLastMonth.isEmpty());
+        assertEquals(0, stats.noChannelLastMonth);
+    }
+
+    @Test
+    public void hasTalks_trueForTalkWithChannelThisMonth() {
+        Statistics stats =
+                Statistics.of(
+                        List.of(),
+                        List.of(Interaction.create(ID, NOW - DAY, ChannelType.CALL, null)),
+                        NOW);
+
+        assertTrue(stats.hasTalks);
+        assertEquals(1, (int) stats.byChannelLastMonth.get(ChannelType.CALL));
     }
 }

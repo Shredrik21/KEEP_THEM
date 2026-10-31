@@ -28,38 +28,33 @@
 
             <TextView
                 style="@style/StatsCardTitle"
+                android:labelFor="@+id/settings_default_limit"
                 android:text="@string/settings_default_limit_title" />
 
+            <!-- "[14] дней без связи  Сохранить": the number first, the unit follows its plural. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:text="@string/limit_prefix"
-                    android:textColor="@color/primary_text"
-                    android:textSize="15sp" />
-
                 <EditText
                     android:id="@+id/settings_default_limit"
                     style="@style/SheetField"
-                    android:layout_width="0dp"
+                    android:layout_width="80dp"
                     android:layout_height="48dp"
-                    android:layout_weight="1"
                     android:background="@drawable/outlined_card_background"
-                    android:hint="@string/add_contact_threshold_days_hint"
+                    android:gravity="center"
+                    android:maxLength="3"
                     android:textAppearance="@style/TextAppearance.KeepThem.Number"
                     android:importantForAutofill="no"
                     android:inputType="number" />
 
                 <TextView
                     android:id="@+id/settings_limit_unit_view"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:layout_marginStart="8dp"
                     android:text="@string/settings_limit_unit"
                     android:textColor="@color/secondary_text"

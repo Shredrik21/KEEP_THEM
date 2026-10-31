@@ -10,8 +10,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Immutable statistics snapshot computed from contacts and their interactions at {@code now}. */
@@ -57,7 +60,13 @@ public final class Statistics {
     /** Interactions of the last 30 days that have a channel, by channel. */
     public final Map<ChannelType, Integer> byChannelLastMonth;
 
-    /** Interactions of the last 30 days without a channel (contact created, logged by hand). */
+    /**
+     * At least one talk at any time, with a channel or without ("Мы пообщались"): "Как общались за
+     * месяц" stays hidden until then. The entry written with a new contact is not a talk.
+     */
+    public final boolean hasTalks;
+
+    /** Talks of the last 30 days without a channel; contact creation entries left out. */
     public final int noChannelLastMonth;
 
     /**
@@ -77,19 +86,52 @@ public final class Statistics {
         interactionsLastMonth = b.month;
         weekly = Collections.unmodifiableList(b.weekly);
         byChannelLastMonth = Collections.unmodifiableMap(b.byChannel);
+        hasTalks = b.hasTalks;
         noChannelLastMonth = b.noChannel;
         niceToTalk = Collections.unmodifiableList(b.niceToTalk);
         missingLongest = Collections.unmodifiableList(b.missing);
     }
 
+    /** All creation entries carry {@link Interaction#START_COMMENT}. */
     public static Statistics of(List<Contact> contacts, List<Interaction> interactions, long now) {
+        return of(contacts, interactions, now, 0);
+    }
+
+    /**
+     * {@code startMarksSince}: from then on creation entries carry {@link
+     * Interaction#START_COMMENT}; before it they had no mark, and the creation entry is the
+     * earliest entry of its contact without a channel and a comment.
+     */
+    public static Statistics of(
+            List<Contact> contacts,
+            List<Interaction> interactions,
+            long now,
+            long startMarksSince) {
         Builder b = new Builder();
         List<Contact> contactList = contacts == null ? List.of() : contacts;
         b.total = contactList.size();
         b.byStatus = StatusCounts.of(contactList, now);
         collectContacts(b, contactList, now);
-        collectInteractions(b, interactions == null ? List.of() : interactions, now);
+        List<Interaction> list = interactions == null ? List.of() : interactions;
+        collectInteractions(b, list, unmarkedStarts(list, startMarksSince), now);
         return new Statistics(b);
+    }
+
+    /** Ids of creation entries written before the mark existed. */
+    private static Set<UUID> unmarkedStarts(List<Interaction> interactions, long startMarksSince) {
+        Map<UUID, Interaction> earliest = new HashMap<>();
+        for (Interaction interaction : interactions) {
+            if (interaction.getTimestamp() >= startMarksSince) continue;
+            Interaction known = earliest.get(interaction.getContactId());
+            if (known == null || interaction.getTimestamp() < known.getTimestamp()) {
+                earliest.put(interaction.getContactId(), interaction);
+            }
+        }
+        Set<UUID> starts = new HashSet<>();
+        for (Interaction first : earliest.values()) {
+            if (first.getChannel() == null && first.getComment() == null) starts.add(first.getId());
+        }
+        return starts;
     }
 
     private static void collectContacts(Builder b, List<Contact> contacts, long now) {
@@ -118,15 +160,21 @@ public final class Statistics {
                 / (double) (contact.getThresholdDays() * DAY_MS);
     }
 
-    private static void collectInteractions(Builder b, List<Interaction> interactions, long now) {
+    private static void collectInteractions(
+            Builder b, List<Interaction> interactions, Set<UUID> unmarkedStarts, long now) {
         for (Interaction interaction : interactions) {
+            boolean talk = !interaction.isStart() && !unmarkedStarts.contains(interaction.getId());
+            if (talk) b.hasTalks = true;
             long since = now - interaction.getTimestamp();
             if (since < 0) continue;
             if (since <= 7 * DAY_MS) b.week++;
             if (since <= 30 * DAY_MS) {
                 b.month++;
-                if (interaction.getChannel() == null) b.noChannel++;
-                else b.byChannel.merge(interaction.getChannel(), 1, Integer::sum);
+                if (interaction.getChannel() != null) {
+                    b.byChannel.merge(interaction.getChannel(), 1, Integer::sum);
+                } else if (talk) {
+                    b.noChannel++;
+                }
             }
             int weeksAgo = (int) (since / WEEK_MS);
             if (weeksAgo < WEEKS) {
@@ -173,6 +221,7 @@ public final class Statistics {
         int week;
         int month;
         int noChannel;
+        boolean hasTalks;
         final List<Integer> weekly = new ArrayList<>(Collections.nCopies(WEEKS, 0));
         final Map<ChannelType, Integer> byChannel = new EnumMap<>(ChannelType.class);
         List<ContactDays> niceToTalk = new ArrayList<>();

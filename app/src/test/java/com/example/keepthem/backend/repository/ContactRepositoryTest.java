@@ -10,6 +10,7 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.example.keepthem.backend.contact.data.ContactMapper;
 import com.example.keepthem.backend.contact.domain.Contact;
 import com.example.keepthem.backend.interaction.data.InteractionEntity;
+import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.testutil.DirectExecutorService;
 import com.example.keepthem.testutil.FakeContactDao;
 
@@ -135,7 +136,8 @@ public class ContactRepositoryTest {
         assertEquals(contact.getId(), first.contactId);
         assertEquals(5_000L, first.timestamp);
         assertNull(first.channel);
-        assertNull(first.comment);
+        // Marked as the start of the history, not a talk (statistics skip it).
+        assertEquals(Interaction.START_COMMENT, first.comment);
     }
 
     private static <R> ContactRepository.CallbackRead<R> readCallback(List<R> sink) {

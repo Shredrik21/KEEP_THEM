@@ -17,9 +17,11 @@ import java.util.function.LongSupplier;
 public class StatisticsViewModel extends ViewModel {
     private final MediatorLiveData<Statistics> statistics = new MediatorLiveData<>();
 
+    /** {@code startMarksSince}: see {@link Statistics#of(List, List, long, long)}. */
     public StatisticsViewModel(
             LiveData<List<Contact>> contacts,
             LiveData<List<Interaction>> interactions,
+            long startMarksSince,
             LongSupplier clock) {
         Runnable recompute =
                 () -> {
@@ -28,7 +30,8 @@ public class StatisticsViewModel extends ViewModel {
                             Statistics.of(
                                     contacts.getValue(),
                                     interactions.getValue(),
-                                    clock.getAsLong()));
+                                    clock.getAsLong(),
+                                    startMarksSince));
                 };
         statistics.addSource(contacts, list -> recompute.run());
         statistics.addSource(interactions, list -> recompute.run());

@@ -30,7 +30,7 @@ public class StatisticsViewModelTest {
     public void setUp() {
         contacts = new MutableLiveData<>();
         interactions = new MutableLiveData<>();
-        new StatisticsViewModel(contacts, interactions, () -> NOW)
+        new StatisticsViewModel(contacts, interactions, 0, () -> NOW)
                 .getStatistics()
                 .observeForever(emitted::add);
     }

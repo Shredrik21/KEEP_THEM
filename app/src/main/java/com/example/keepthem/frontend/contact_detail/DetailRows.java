@@ -347,6 +347,7 @@ final class DetailRows {
     }
 
     private static String describe(Context context, Interaction interaction) {
+        if (interaction.isStart()) return context.getString(R.string.history_start);
         ChannelType channel = interaction.getChannel();
         if (channel == null) {
             String manual = context.getString(R.string.history_manual);
