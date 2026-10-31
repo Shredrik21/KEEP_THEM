@@ -15,7 +15,6 @@
     <string name="add_contact_name_hint">Имя контакта: </string>
 
     <string name="add_contact_title">Добавить контакт</string>
-    <string name="add_contact_threshold_days_hint">Раз в сколько дней?</string>
     <string name="contact_created_message">Контакт добавлен</string>
     <string name="add_note_button_message">+ Добавить заметку</string>
     <string name="connect_with_title">Связать с:</string>
@@ -78,7 +77,7 @@
     <string name="statistics_period_title">Связь за период</string>
     <string name="statistics_missing_title">Не общались дольше, чем хотели</string>
     <string name="statistics_nobody_missing">Со всеми на связи вовремя</string>
-    <string name="settings_default_limit_title">С новыми контактами хочу общаться</string>
+    <string name="settings_default_limit_title">Лимит по умолчанию</string>
     <string name="settings_limit_error">Впиши число дней: от 1 и больше</string>
     <string name="settings_saved">Сохранено</string>
     <string name="settings_reminders_enabled">Уведомления включены</string>
@@ -158,6 +157,12 @@
         <item>дня</item>
         <item>дней</item>
     </string-array>
+    <!-- Settings, default limit: "[14] дней без связи" -->
+    <string-array name="days_without_contact">
+        <item>день без связи</item>
+        <item>дня без связи</item>
+        <item>дней без связи</item>
+    </string-array>
     <string name="detail_ring_description">%1$s: %2$s без связи</string>
     <string name="detail_add_channel">+ Способ связи</string>
     <string name="channel_sheet_title">Добавить способ связи</string>
@@ -167,7 +172,7 @@
     <!-- Iteration C, P2 -->
     <string name="settings_reminder_time">Напоминать в %1$s</string>
     <string name="settings_reminder_time_title">Во сколько напоминать</string>
-    <string name="settings_reminder_hint">В %1$s напомню, кому из сегодняшних ещё стоит написать.</string>
+    <string name="settings_reminder_hint">Одно уведомление в день: кому пора написать</string>
     <string name="detail_field_name">Кто это?</string>
     <string name="detail_field_limit">Хочу общаться</string>
 
@@ -215,7 +220,7 @@
     <string name="stats_weeks_first">8 недель назад</string>
     <string name="stats_weeks_last">Эта неделя</string>
     <string name="stats_no_data">—</string>
-    <string name="settings_limit_unit">дней</string>
+    <string name="settings_limit_unit">дней без связи</string>
     <string name="reminder_public_text">Пора пообщаться</string>
     <string name="limit_prefix">Раз в</string>
     <string name="edit_contact_title">Изменить контакт</string>

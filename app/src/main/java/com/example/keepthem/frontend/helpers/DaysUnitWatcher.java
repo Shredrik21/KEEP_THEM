@@ -4,15 +4,23 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.TextView;
 
+import androidx.annotation.ArrayRes;
+
 import com.example.keepthem.R;
 
-/** Keeps "день / дня / дней" after a days field in step with the typed number. */
+/** Keeps "день / дня / дней" (or other three forms) after a days field in step with the number. */
 public final class DaysUnitWatcher implements TextWatcher {
     private static final long FALLBACK_DAYS = 5;
     private final TextView unit;
+    @ArrayRes private final int forms;
 
     public DaysUnitWatcher(TextView unit) {
+        this(unit, R.array.days_word);
+    }
+
+    public DaysUnitWatcher(TextView unit, @ArrayRes int forms) {
         this.unit = unit;
+        this.forms = forms;
     }
 
     @Override
@@ -29,6 +37,6 @@ public final class DaysUnitWatcher implements TextWatcher {
         } catch (NumberFormatException e) {
             days = FALLBACK_DAYS;
         }
-        unit.setText(RuPlurals.word(unit.getContext(), R.array.days_word, days));
+        unit.setText(RuPlurals.word(unit.getContext(), forms, days));
     }
 }

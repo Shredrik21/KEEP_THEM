@@ -47,7 +47,7 @@ public class SettingsFragment extends Fragment {
 
         EditText limit = view.findViewById(R.id.settings_default_limit);
         TextView unit = view.findViewById(R.id.settings_limit_unit_view);
-        limit.addTextChangedListener(new DaysUnitWatcher(unit));
+        limit.addTextChangedListener(new DaysUnitWatcher(unit, R.array.days_without_contact));
         limit.setText(String.valueOf(app.getDefaultThresholdDays()));
         view.findViewById(R.id.settings_default_limit_save)
                 .setOnClickListener(
@@ -64,13 +64,6 @@ public class SettingsFragment extends Fragment {
         MaterialSwitch enabled = view.findViewById(R.id.settings_reminders_enabled);
         TextView time = view.findViewById(R.id.settings_reminder_time);
         enabled.setChecked(reminders.isEnabled());
-        int minutes = reminders.getReminderMinutes();
-        ((TextView) view.findViewById(R.id.settings_reminder_hint))
-                .setText(
-                        getString(
-                                R.string.settings_reminder_hint,
-                                String.format(
-                                        Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60)));
         renderTime(time, reminders);
         enabled.setOnCheckedChangeListener(
                 (button, checked) -> {
@@ -135,11 +128,6 @@ public class SettingsFragment extends Fragment {
         int minutes = reminders.getReminderMinutes();
         String clock = String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
         time.setText(getString(R.string.settings_reminder_time, clock));
-        View root = getView();
-        if (root != null) {
-            ((TextView) root.findViewById(R.id.settings_reminder_hint))
-                    .setText(getString(R.string.settings_reminder_hint, clock));
-        }
         time.setEnabled(reminders.isEnabled());
         time.setAlpha(reminders.isEnabled() ? 1f : DISABLED_ALPHA);
     }

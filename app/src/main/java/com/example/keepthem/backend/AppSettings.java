@@ -11,6 +11,7 @@ public final class AppSettings {
     public static final int DEFAULT_THRESHOLD_DAYS = 14;
     private static final String FILE = "app";
     private static final String KEY_DEFAULT_THRESHOLD = "default_threshold_days";
+    private static final String KEY_START_MARKS_SINCE = "start_marks_since";
 
     private final SharedPreferences prefs;
 
@@ -31,5 +32,17 @@ public final class AppSettings {
     public void setDefaultThresholdDays(int days) {
         if (days < ContactRules.THRESHOLD_DAYS_MIN) return;
         prefs.edit().putInt(KEY_DEFAULT_THRESHOLD, days).apply();
+    }
+
+    /**
+     * Since when new contacts get a marked first entry ({@code Interaction.start}): the first run
+     * of the version that writes the mark, kept from then on; {@code now} on that first call.
+     * Entries before it are told apart without the mark (see {@code Statistics}).
+     */
+    public long startMarksSince(long now) {
+        long since = prefs.getLong(KEY_START_MARKS_SINCE, -1L);
+        if (since >= 0) return since;
+        prefs.edit().putLong(KEY_START_MARKS_SINCE, now).apply();
+        return now;
     }
 }

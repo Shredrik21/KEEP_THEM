@@ -77,11 +77,10 @@ public class ContactRepository {
 
     /**
      * Saves a new contact and the first entry of its history (at {@code lastInteraction}, no
-     * channel) in one transaction.
+     * channel, marked {@link Interaction#start}) in one transaction.
      */
     public void createContact(Contact contact, CallbackWrite callback) {
-        Interaction first =
-                Interaction.create(contact.getId(), contact.getLastInteraction(), null, null);
+        Interaction first = Interaction.start(contact.getId(), contact.getLastInteraction());
         writer.run(
                 () ->
                         contactDao.insertContactWithFirstInteraction(

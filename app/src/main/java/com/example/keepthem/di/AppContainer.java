@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.keepthem.backend.AppSettings;
 import com.example.keepthem.backend.HomeQuotaPrefs;
 import com.example.keepthem.backend.KEEP_THEM_APP;
 import com.example.keepthem.backend.channel.ContactChannelRepository;
@@ -69,6 +70,7 @@ public final class AppContainer {
                         interactionRepository,
                         contactChannelRepository,
                         new DailyQuotaUseCase(HomeQuotaPrefs.of(appContext)),
+                        AppSettings.of(appContext).startMarksSince(clock.getAsLong()),
                         clock);
     }
 
