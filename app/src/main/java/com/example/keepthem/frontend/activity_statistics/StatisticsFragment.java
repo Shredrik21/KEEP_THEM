@@ -1,5 +1,6 @@
 package com.example.keepthem.frontend.activity_statistics;
 
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.SpannableString;
@@ -180,8 +181,8 @@ public class StatisticsFragment extends Fragment {
     /**
      * "Как общались за месяц": hidden until the first talk ever (with a channel or without); "За
      * месяц разговоров не было" when none fell into the last 30 days; otherwise "Чаще всего —
-     * звонки" when one channel leads, a row per channel with a bar scaled to the most used one, and
-     * a caption for talks without a channel.
+     * звонки" when one channel leads, a row per channel and, last, "Неизвестно" for talks without a
+     * channel; bars are scaled to the largest row.
      */
     private void renderChannels(View view, Statistics stats) {
         List<ChannelShare.Row> rows = ChannelShare.rows(stats.byChannelLastMonth);
@@ -197,30 +198,49 @@ public class StatisticsFragment extends Fragment {
         LinearLayout container = view.findViewById(R.id.stats_channels);
         container.removeAllViews();
         int noChannel = stats.noChannelLastMonth;
-        if (rows.isEmpty()) {
-            container.addView(
-                    caption(
-                            noChannel == 0
-                                    ? getString(R.string.stats_channels_none_month)
-                                    : getString(R.string.stats_channel_none_only, noChannel)));
+        if (rows.isEmpty() && noChannel == 0) {
+            container.addView(caption(getString(R.string.stats_channels_none_month)));
             return;
         }
-        int max = rows.get(0).count;
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        int max = ChannelShare.scaleMax(rows, noChannel);
         for (ChannelShare.Row row : rows) {
-            View item = inflater.inflate(R.layout.item_stats_channel, container, false);
-            ((ImageView) item.findViewById(R.id.stats_channel_icon))
-                    .setImageResource(DetailIcons.of(row.type));
-            ((TextView) item.findViewById(R.id.stats_channel_name)).setText(channelLabel(row.type));
-            ((TextView) item.findViewById(R.id.stats_channel_count))
-                    .setText(String.valueOf(row.count));
-            weigh(item.findViewById(R.id.stats_channel_fill), row.count);
-            weigh(item.findViewById(R.id.stats_channel_rest), max - row.count);
-            container.addView(item);
+            container.addView(
+                    channelRow(
+                            container,
+                            DetailIcons.of(row.type),
+                            getString(channelLabel(row.type)),
+                            row.count,
+                            max,
+                            0));
         }
         if (noChannel > 0) {
-            container.addView(caption(getString(R.string.stats_channel_none_hint, noChannel)));
+            container.addView(
+                    channelRow(
+                            container,
+                            R.drawable.ic_help_outline,
+                            getString(R.string.stats_channel_unknown),
+                            noChannel,
+                            max,
+                            R.color.secondary_text));
         }
+    }
+
+    /** One row of "Как общались за месяц"; {@code barColor} 0 keeps the layout's hot_orange. */
+    private View channelRow(
+            LinearLayout container, int icon, String name, int count, int max, int barColor) {
+        View item =
+                LayoutInflater.from(requireContext())
+                        .inflate(R.layout.item_stats_channel, container, false);
+        ((ImageView) item.findViewById(R.id.stats_channel_icon)).setImageResource(icon);
+        ((TextView) item.findViewById(R.id.stats_channel_name)).setText(name);
+        ((TextView) item.findViewById(R.id.stats_channel_count)).setText(String.valueOf(count));
+        View fill = item.findViewById(R.id.stats_channel_fill);
+        if (barColor != 0) {
+            fill.setBackgroundTintList(ColorStateList.valueOf(requireContext().getColor(barColor)));
+        }
+        weigh(fill, count);
+        weigh(item.findViewById(R.id.stats_channel_rest), max - count);
+        return item;
     }
 
     private static void weigh(View part, int weight) {

@@ -46,4 +46,13 @@ public final class ChannelShare {
         if (rows.size() < 2 || rows.get(0).count == rows.get(1).count) return null;
         return rows.get(0).type;
     }
+
+    /**
+     * The count every bar is scaled to: the most used channel or the "Неизвестно" row (talks
+     * without a channel), whichever is larger; at least 1.
+     */
+    public static int scaleMax(List<Row> rows, int unknown) {
+        int top = rows.isEmpty() ? 0 : rows.get(0).count;
+        return Math.max(1, Math.max(top, unknown));
+    }
 }
