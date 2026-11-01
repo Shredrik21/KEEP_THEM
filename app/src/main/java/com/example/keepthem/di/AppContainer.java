@@ -69,6 +69,7 @@ public final class AppContainer {
                         contactRepository,
                         interactionRepository,
                         contactChannelRepository,
+                        noteRepository,
                         new DailyQuotaUseCase(HomeQuotaPrefs.of(appContext)),
                         AppSettings.of(appContext).startMarksSince(clock.getAsLong()),
                         clock);

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.keepthem.backend.channel.ContactChannelRepository;
 import com.example.keepthem.backend.interaction.InteractionRepository;
+import com.example.keepthem.backend.note.NoteRepository;
 import com.example.keepthem.backend.repository.ContactRepository;
 import com.example.keepthem.frontend.activity_contacts.ContactsViewModel;
 import com.example.keepthem.frontend.activity_main.MainViewModel;
@@ -19,6 +20,7 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
     private final ContactRepository contactRepository;
     private final InteractionRepository interactionRepository;
     private final ContactChannelRepository channelRepository;
+    private final NoteRepository noteRepository;
     private final DailyQuotaUseCase dailyQuota;
     private final long startMarksSince;
     private final LongSupplier clock;
@@ -27,12 +29,14 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
             ContactRepository contactRepository,
             InteractionRepository interactionRepository,
             ContactChannelRepository channelRepository,
+            NoteRepository noteRepository,
             DailyQuotaUseCase dailyQuota,
             long startMarksSince,
             LongSupplier clock) {
         this.contactRepository = contactRepository;
         this.interactionRepository = interactionRepository;
         this.channelRepository = channelRepository;
+        this.noteRepository = noteRepository;
         this.dailyQuota = dailyQuota;
         this.startMarksSince = startMarksSince;
         this.clock = clock;
@@ -48,6 +52,7 @@ final class ViewModelFactory implements ViewModelProvider.Factory {
                             contactRepository.observeAll(),
                             interactionRepository.observeSince(0),
                             channelRepository.observeAll(),
+                            noteRepository.observeWithReminder(),
                             dailyQuota,
                             clock);
         }

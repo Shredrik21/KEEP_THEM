@@ -22,9 +22,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.keepthem.R;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
+import com.example.keepthem.frontend.activity_main.MainViewModel;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.Entrance;
 import com.example.keepthem.frontend.helpers.HoldTalkLayout;
+import com.example.keepthem.frontend.helpers.ReminderPick;
 import com.example.keepthem.frontend.helpers.RingArc;
 import com.example.keepthem.frontend.helpers.StatusRingView;
 import com.example.keepthem.frontend.helpers.TalkLogger;
@@ -56,6 +58,7 @@ public class ContactsFragment extends Fragment {
     private static final long RINGS_FROM_MS = 120L;
     private static final long COUNT_MS = 600L;
     private static final long HINT_DELAY_MS = 900L;
+    private static final long GRID_MOTION_MS = 250L;
 
     /** The hold hint plays once per process: "при первом входе за сессию". */
     private static boolean hinted;
@@ -114,6 +117,14 @@ public class ContactsFragment extends Fragment {
                 });
         recyclerView.setLayoutManager(layout);
         recyclerView.setAdapter(new ConcatAdapter(openHeader, grid, closedHeader, closed));
+        // A tap on "Пора пообщаться" folds the opened section; rows move softly in 250 ms.
+        openHeader.setOnClick(() -> grid.collapse());
+        RecyclerView.ItemAnimator animator = recyclerView.getItemAnimator();
+        if (animator != null) {
+            animator.setAddDuration(GRID_MOTION_MS);
+            animator.setRemoveDuration(GRID_MOTION_MS);
+            animator.setMoveDuration(GRID_MOTION_MS);
+        }
         recyclerView.addItemDecoration(new HaloDecoration());
 
         view.findViewById(R.id.contacts_add_contact_button)
@@ -149,6 +160,22 @@ public class ContactsFragment extends Fragment {
                                 AppContainer.from(requireContext()).getViewModelFactory())
                         .get(ContactsViewModel.class);
         model = viewModel;
+        // Bell marks come from the notes Home already watches (activity-scoped MainViewModel).
+        new ViewModelProvider(
+                        requireActivity(),
+                        AppContainer.from(requireContext()).getViewModelFactory())
+                .get(MainViewModel.class)
+                .getReminders()
+                .observe(
+                        getViewLifecycleOwner(),
+                        notes -> {
+                            ReminderPick.Marks marks =
+                                    new ReminderPick.Marks(
+                                            ReminderPick.byContact(notes),
+                                            ReminderPick.endOfToday(System.currentTimeMillis()));
+                            grid.setReminders(marks);
+                            closed.setReminders(marks);
+                        });
         viewModel
                 .getContacts()
                 .observe(

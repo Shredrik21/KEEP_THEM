@@ -13,8 +13,15 @@
     <string name="w_card_add_channel_label">Способ связи</string>
     <string name="w_talked_title">Поговорили? · %1$s</string>
     <string name="w_talked_when">%1$s · только что</string>
-    <!-- Last cell of the "Пора пообщаться" grid while more people wait (motion-home-contacts). -->
+    <!-- Fourth cell of the "Пора пообщаться" row while more people wait (motion-home-contacts). -->
     <string name="w_contacts_more">ещё</string>
     <!-- Spoken by that cell: "Показать ещё 5". -->
     <string name="w_contacts_more_description">Показать ещё %1$d</string>
+    <!-- Last cell of the opened "Пора пообщаться" section: folds it back to one row. -->
+    <string name="w_contacts_collapse">Свернуть</string>
+    <string name="w_contacts_collapse_arrow" translatable="false">↑</string>
+    <!-- "⋯" of Home's card A when a person has three or more ways to get in touch. -->
+    <string name="w_channels_all">Все способы связи</string>
+    <!-- Bell mark on a ring: a note reminder is due today or overdue. -->
+    <string name="w_reminder_badge">Есть напоминание</string>
 </resources>

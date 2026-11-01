@@ -12,9 +12,12 @@ import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.util.LruCache;
 import android.view.HapticFeedbackConstants;
@@ -72,7 +75,18 @@ public class StatusRingView extends View {
     /** Hold to talk: the arc closes under a held finger ({@link #holdClose}). */
     public static final long HOLD_MS = 600L;
 
-    private static final long ROLL_BACK_MS = 220L;
+    private static final long ROLL_BACK_MS = 200L;
+    private static final float HOLD_GROWTH = 0.06f;
+    private static final float HOLD_STROKE_EXTRA_DP = 1.5f;
+    private static final long CHECK_MS = 700L;
+    private static final float CHECK_SHARE = 0.45f;
+    private static final float CHECK_STROKE_SHARE = 0.12f;
+    private static final float BIG_RING_DP = 68f;
+    private static final float MARK_DP = 18f;
+    private static final float MARK_BIG_DP = 20f;
+    private static final float MARK_EDGE_DP = 2f;
+    private static final float MARK_BELL_DP = 11f;
+    private static final double MARK_ANGLE = 45.0;
     private static final long HINT_MS = 900L;
     private static final float HINT_SHARE = 0.35f;
 
@@ -111,6 +125,19 @@ public class StatusRingView extends View {
     private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint captionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint holdPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint checkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path checkPath = new Path();
+    @Nullable private HoldProgressListener holdProgressListener;
+
+    /** Uptime until which ✓ stands in place of the initial. */
+    private long checkUntil;
+
+    private final Paint markPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint markEdgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    @Nullable private final Drawable bell;
+    private boolean reminderMark;
+
     private final ArgbEvaluator argb = new ArgbEvaluator();
     private final RectF oval = new RectF();
     private final Matrix photoMatrix = new Matrix();
@@ -168,6 +195,20 @@ public class StatusRingView extends View {
         textPaint.setTextAlign(Paint.Align.CENTER);
         captionPaint.setColor(ContextCompat.getColor(context, R.color.secondary_text));
         captionPaint.setTextAlign(Paint.Align.CENTER);
+        int white = ContextCompat.getColor(context, R.color.primary_text);
+        holdPaint.setStyle(Paint.Style.STROKE);
+        holdPaint.setStrokeCap(Paint.Cap.ROUND);
+        holdPaint.setColor(white);
+        checkPaint.setStyle(Paint.Style.STROKE);
+        checkPaint.setStrokeCap(Paint.Cap.ROUND);
+        checkPaint.setStrokeJoin(Paint.Join.ROUND);
+        checkPaint.setColor(white);
+        markPaint.setColor(ContextCompat.getColor(context, R.color.hot_orange));
+        int page = ContextCompat.getColor(context, R.color.background);
+        markEdgePaint.setColor(page);
+        Drawable icon = ContextCompat.getDrawable(context, R.drawable.ic_bell);
+        bell = icon == null ? null : icon.mutate();
+        if (bell != null) bell.setTint(page);
         setStatus(ConnectionStatus.HOT, 0, 0);
     }
 
@@ -224,9 +265,7 @@ public class StatusRingView extends View {
         boolean held = holdProgress >= 1f;
         cancelClosing();
         cancelReveal();
-        if (holding != null) holding.cancel();
-        holding = null;
-        holdProgress = 0f;
+        stopHold();
         if (!ValueAnimator.areAnimatorsEnabled()) {
             setStatus(ConnectionStatus.HOT, 0, limitDays);
             return;
@@ -319,6 +358,7 @@ public class StatusRingView extends View {
                         holding = null;
                         holdProgress = 1f;
                         performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+                        showCheck();
                         onClosed.run();
                     };
             ValueAnimator wait = ValueAnimator.ofFloat(0f, 1f);
@@ -348,6 +388,7 @@ public class StatusRingView extends View {
                         if (cancelled) return;
                         holding = null;
                         performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+                        showCheck();
                         onClosed.run();
                     }
                 });
@@ -385,8 +426,18 @@ public class StatusRingView extends View {
         animator.start();
     }
 
+    /** Gets the hold progress 0..1 on every frame, e.g. to fill the row behind the ring. */
+    public interface HoldProgressListener {
+        void onHoldProgress(float progress);
+    }
+
+    public void setHoldProgressListener(@Nullable HoldProgressListener listener) {
+        holdProgressListener = listener;
+    }
+
     private void showHold(float progress) {
         holdProgress = progress;
+        if (holdProgressListener != null) holdProgressListener.onHoldProgress(progress);
         float base = RingArc.fraction(status, daysSilent, limitDays);
         fraction = base + (1f - base) * progress;
         setRingColor(scaleColor(scaleIndex(status), progress));
@@ -398,6 +449,14 @@ public class StatusRingView extends View {
         holding = null;
         holdProgress = 0f;
         if (running != null) running.cancel();
+        if (holdProgressListener != null) holdProgressListener.onHoldProgress(0f);
+    }
+
+    /** The hold closed the ring: ✓ inside for {@link #CHECK_MS}, then the initial again. */
+    private void showCheck() {
+        checkUntil = SystemClock.uptimeMillis() + CHECK_MS;
+        invalidate();
+        postInvalidateDelayed(CHECK_MS);
     }
 
     private void cancelReveal() {
@@ -428,6 +487,8 @@ public class StatusRingView extends View {
         drawGlow(canvas, cx, cy, radius, stroke, bloom);
         drawWave(canvas, cx, cy, radius, stroke, bloom);
         float pulse = 1f + RING_PULSE * (float) Math.sin(Math.PI * bloom);
+        // A held finger grows the ring a little, the same for every status colour.
+        pulse *= 1f + HOLD_GROWTH * holdProgress;
         canvas.save();
         canvas.scale(pulse, pulse, cx, cy);
         oval.set(cx - radius, cy - radius, cx + radius, cy + radius);
@@ -441,10 +502,65 @@ public class StatusRingView extends View {
         } else if (shown > 0f) {
             canvas.drawArc(oval, START_ANGLE, FULL_CIRCLE * shown, false, arcPaint);
         }
+        if (holdProgress > 0f) {
+            // The progress of a hold: a white arc over the ring, thicker than it.
+            holdPaint.setStrokeWidth(stroke + HOLD_STROKE_EXTRA_DP * density);
+            canvas.drawArc(oval, START_ANGLE, FULL_CIRCLE * holdProgress, false, holdPaint);
+        }
         float inner = radius - stroke / 2f - PHOTO_GAP_DP * density;
-        drawInside(canvas, cx, cy, inner);
+        if (SystemClock.uptimeMillis() < checkUntil) {
+            canvas.drawCircle(cx, cy, inner, discPaint);
+            drawCheck(canvas, cx, cy, inner);
+        } else {
+            drawInside(canvas, cx, cy, inner);
+        }
         drawHead(canvas, cx, cy, radius, stroke);
         canvas.restore();
+        if (reminderMark) drawReminderMark(canvas, cx, cy, radius + stroke / 2f, size);
+    }
+
+    /**
+     * A note reminder is due today or overdue: a bell mark on the top-right edge of the ring
+     * (developer 2026-11-01), so mini rings in lists show it without text.
+     */
+    public void setReminderMark(boolean due) {
+        if (reminderMark == due) return;
+        reminderMark = due;
+        updateDescription();
+        invalidate();
+    }
+
+    /**
+     * hot_orange circle (18dp, 20dp on rings of 68dp and more) with a 2dp ring of the page
+     * background and a dark 11dp bell, centred on the ring's edge at 45°.
+     */
+    private void drawReminderMark(Canvas canvas, float cx, float cy, float outer, float size) {
+        float diameter = (size >= BIG_RING_DP * density ? MARK_BIG_DP : MARK_DP) * density;
+        float r = diameter / 2f;
+        float offset = (float) (outer * Math.cos(Math.toRadians(MARK_ANGLE)));
+        float mx = cx + offset;
+        float my = cy - offset;
+        canvas.drawCircle(mx, my, r, markEdgePaint);
+        canvas.drawCircle(mx, my, r - MARK_EDGE_DP * density, markPaint);
+        if (bell == null) return;
+        int half = Math.round(MARK_BELL_DP * density / 2f);
+        bell.setBounds(
+                Math.round(mx) - half,
+                Math.round(my) - half,
+                Math.round(mx) + half,
+                Math.round(my) + half);
+        bell.draw(canvas);
+    }
+
+    /** ✓ in place of the initial for {@link #CHECK_MS} after a hold closed the ring. */
+    private void drawCheck(Canvas canvas, float cx, float cy, float inner) {
+        float s = inner * CHECK_SHARE;
+        checkPath.reset();
+        checkPath.moveTo(cx - s, cy);
+        checkPath.lineTo(cx - s * 0.3f, cy + s * 0.7f);
+        checkPath.lineTo(cx + s, cy - s * 0.6f);
+        checkPaint.setStrokeWidth(Math.max(2f * density, inner * CHECK_STROKE_SHARE));
+        canvas.drawPath(checkPath, checkPaint);
     }
 
     /** 0 until the arc is about to land, then 0..1 over the rest of closing; 0 when idle. */
@@ -612,10 +728,14 @@ public class StatusRingView extends View {
         Context context = getContext();
         String days = RuPlurals.format(context, R.array.ring_days_silence, daysSilent);
         String label = context.getString(StatusCopy.label(status));
-        setContentDescription(
+        String description =
                 name == null
                         ? context.getString(R.string.ring_description, label, days)
-                        : context.getString(R.string.ring_description_named, name, label, days));
+                        : context.getString(R.string.ring_description_named, name, label, days);
+        if (reminderMark) {
+            description = description + ", " + context.getString(R.string.w_reminder_badge);
+        }
+        setContentDescription(description);
     }
 
     /** Colour at {@code t} of the walk from the scale stop {@code from} to HOT. */

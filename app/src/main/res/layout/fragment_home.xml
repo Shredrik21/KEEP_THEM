@@ -150,15 +150,15 @@
                     android:background="@drawable/row_ripple"
                     android:clipChildren="false"
                     android:gravity="center_vertical"
-                    android:minHeight="88dp"
+                    android:minHeight="72dp"
                     android:orientation="horizontal">
 
-                    <!-- 88dp ring with 18dp of room for its glow and the closing wave; the
-                         negative margins keep the ring where an 88dp view would stand. -->
+                    <!-- 72dp ring (card A) with 18dp of room for its glow and the closing wave;
+                         the negative margins keep the ring where a 72dp view would stand. -->
                     <com.example.keepthem.frontend.helpers.StatusRingView
                         android:id="@+id/home_now_ring"
-                        android:layout_width="124dp"
-                        android:layout_height="124dp"
+                        android:layout_width="108dp"
+                        android:layout_height="108dp"
                         android:layout_margin="-18dp"
                         android:importantForAccessibility="no"
                         app:glowRoom="18dp" />
@@ -201,13 +201,75 @@
                         app:tint="@color/chevron" />
                 </LinearLayout>
 
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/home_now_channels"
+                <!-- A note with a reminder (card A, developer 2026-11-01): bell, note title in one
+                     line, the reminder date in hot_orange and "+N" for more; only when the person
+                     has one (ReminderPick). A tap opens the person on the notes. -->
+                <LinearLayout
+                    android:id="@+id/home_now_note"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
-                    app:chipSpacingHorizontal="10dp"
-                    app:chipSpacingVertical="10dp" />
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/home_note_row"
+                    android:gravity="center_vertical"
+                    android:minHeight="44dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bell"
+                        app:tint="@color/hot_orange" />
+
+                    <TextView
+                        android:id="@+id/home_now_note_title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/primary_text"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/home_now_note_when"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:maxLines="1"
+                        android:textColor="@color/hot_orange"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/home_now_note_more"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:maxLines="1"
+                        android:textColor="@color/secondary_text"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- One 52dp row (card A): round buttons of the ways to get in touch on the left
+                     (HomeFragment#renderActions: 0–2 of them, or the most used one and "⋯"),
+                     "Мы пообщались" over the rest of the width, 10dp apart. -->
+                <LinearLayout
+                    android:id="@+id/home_now_actions"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/home_now_channels"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal" />
 
                 <!-- The main action of the screen, as before the redesign (developer 2026-10-31):
                      the 1.5dp gradient outline on the dark card surface, light text, orange
@@ -215,9 +277,9 @@
                      clips it. -->
                 <FrameLayout
                     android:id="@+id/home_now_talked"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="18dp"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
                     android:background="@drawable/button_main_on_card"
                     android:clickable="true"
                     android:focusable="true">
@@ -254,6 +316,7 @@
                         android:importantForAccessibility="no"
                         android:visibility="invisible" />
                 </FrameLayout>
+                </LinearLayout>
             </LinearLayout>
         </com.example.keepthem.frontend.helpers.HoldTalkLayout>
 
