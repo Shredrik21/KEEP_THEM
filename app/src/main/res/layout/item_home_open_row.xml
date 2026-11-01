@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Row of "Также стоит пообщаться" (redesign W): 44dp open ring, name, line, round 44dp check.
-     Swiping the row right marks the talk like the check (spec motion-home-contacts, item 3). -->
-<com.example.keepthem.frontend.helpers.SwipeTalkLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     Holding a finger on the row closes its ring and marks the talk like the check (spec
+     motion-home-contacts, hold to talk). -->
+<com.example.keepthem.frontend.helpers.HoldTalkLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
     android:clipChildren="false">
-
-    <include layout="@layout/view_swipe_talk_strip" />
 
     <LinearLayout
         android:id="@+id/home_row_card"
@@ -66,4 +65,4 @@
             android:src="@drawable/ic_check"
             app:tint="@color/hot_orange_text" />
     </LinearLayout>
-</com.example.keepthem.frontend.helpers.SwipeTalkLayout>
+</com.example.keepthem.frontend.helpers.HoldTalkLayout>

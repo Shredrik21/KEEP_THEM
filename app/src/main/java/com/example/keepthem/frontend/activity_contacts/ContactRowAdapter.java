@@ -19,7 +19,7 @@ import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 import com.example.keepthem.frontend.helpers.ContactTexts;
 import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.frontend.helpers.StatusRingView;
-import com.example.keepthem.frontend.helpers.SwipeTalkLayout;
+import com.example.keepthem.frontend.helpers.HoldTalkLayout;
 
 /**
  * Rows of the W contacts page (spec, screen 3). The status is only colour: ring, card glow and, on
@@ -73,7 +73,7 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
         ContactListItem item = getItem(position);
         holder.bind(item);
         holder.card.setOnClickListener(v -> onOpen.onAction(item));
-        // The check and the swipe right (spec motion-home-contacts, item 6) are one action.
+        // The check and a held finger (spec motion-home-contacts, hold to talk) are one action.
         Runnable talk =
                 () -> {
                     if (holder.talking) return;
@@ -83,11 +83,11 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
                     holder.itemView.postDelayed(() -> onTalked.onAction(item), CLOSE_MS);
                 };
         holder.check.setOnClickListener(v -> talk.run());
-        holder.swipe.setListener(talk::run);
+        holder.hold.setListener(talk::run);
     }
 
     static class Holder extends RecyclerView.ViewHolder {
-        final SwipeTalkLayout swipe;
+        final HoldTalkLayout hold;
         final View glow;
         final View card;
         final StatusRingView ring;
@@ -100,7 +100,7 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
 
         Holder(@NonNull View itemView) {
             super(itemView);
-            swipe = (SwipeTalkLayout) itemView;
+            hold = (HoldTalkLayout) itemView;
             glow = itemView.findViewById(R.id.row_glow);
             card = itemView.findViewById(R.id.row_card);
             ring = itemView.findViewById(R.id.row_ring);

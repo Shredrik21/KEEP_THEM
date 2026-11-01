@@ -39,7 +39,7 @@ import com.example.keepthem.frontend.helpers.Feedback;
 import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.frontend.helpers.StatusRingView;
 import com.example.keepthem.frontend.helpers.StatusTheme;
-import com.example.keepthem.frontend.helpers.SwipeTalkLayout;
+import com.example.keepthem.frontend.helpers.HoldTalkLayout;
 import com.example.keepthem.frontend.helpers.TalkLogger;
 
 import java.util.ArrayList;
@@ -142,8 +142,6 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         shown = null;
         cardStatus = null;
-        view.findViewById(R.id.home_now_strip)
-                .setBackgroundResource(R.drawable.swipe_talk_strip_card);
         view.findViewById(R.id.home_now_talked).setClipToOutline(true);
         ViewModelProvider.Factory factory =
                 AppContainer.from(requireContext()).getViewModelFactory();
@@ -302,7 +300,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void enter(View root, ViewGroup content) {
-        View card = root.findViewById(R.id.home_now_swipe);
+        View card = root.findViewById(R.id.home_now_hold);
         int head = 0;
         int step = 0;
         for (int i = 0; i < content.getChildCount(); i++) {
@@ -486,14 +484,14 @@ public class HomeFragment extends Fragment {
 
     /** Large card: the most urgent open contact. */
     private void renderNow(View root, HomeState state) {
-        SwipeTalkLayout swipe = root.findViewById(R.id.home_now_swipe);
+        HoldTalkLayout hold = root.findViewById(R.id.home_now_hold);
         stopCounting();
         if (state.open().isEmpty()) {
-            swipe.setVisibility(View.GONE);
-            swipe.setListener(null);
+            hold.setVisibility(View.GONE);
+            hold.setListener(null);
             return;
         }
-        swipe.setVisibility(View.VISIBLE);
+        hold.setVisibility(View.VISIBLE);
         HomeState.Item item = state.open().get(0);
         if (item.status() != cardStatus) {
             cardStatus = item.status();
@@ -528,7 +526,7 @@ public class HomeFragment extends Fragment {
         talked.setEnabled(true);
         talked.setContentDescription(getString(R.string.contact_mark_talked, item.name()));
         talked.setOnClickListener(v -> talk(item, ring, v));
-        swipe.setListener(() -> talk(item, ring, talked));
+        hold.setListener(() -> talk(item, ring, talked));
     }
 
     /** "Также стоит пообщаться": every open contact after the first one. */
@@ -540,8 +538,8 @@ public class HomeFragment extends Fragment {
         list.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (HomeState.Item item : rest) {
-            SwipeTalkLayout row =
-                    (SwipeTalkLayout) inflater.inflate(R.layout.item_home_open_row, list, false);
+            HoldTalkLayout row =
+                    (HoldTalkLayout) inflater.inflate(R.layout.item_home_open_row, list, false);
             StatusRingView ring = row.findViewById(R.id.home_row_ring);
             bindRing(ring, item);
             String line = HomeTexts.openLine(requireContext(), item.status(), item.daysSilent());
@@ -597,7 +595,7 @@ public class HomeFragment extends Fragment {
 
     /** Closes the ring first, then logs the talk; the new state moves the lists. */
     private void talk(HomeState.Item item, StatusRingView ring, View button) {
-        // A swipe and a tap on one row: one talk.
+        // A hold and a tap on one row: one talk.
         if (!button.isEnabled()) return;
         button.setEnabled(false);
         ring.animateClose();

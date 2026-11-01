@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.ConcatAdapter;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -23,9 +24,9 @@ import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.di.AppContainer;
 import com.example.keepthem.frontend.contact_detail.ContactDetailFragment;
 import com.example.keepthem.frontend.helpers.Entrance;
+import com.example.keepthem.frontend.helpers.HoldTalkLayout;
 import com.example.keepthem.frontend.helpers.RingArc;
 import com.example.keepthem.frontend.helpers.StatusRingView;
-import com.example.keepthem.frontend.helpers.SwipeTalkLayout;
 import com.example.keepthem.frontend.helpers.TalkLogger;
 
 import java.util.ArrayList;
@@ -35,10 +36,12 @@ import java.util.List;
 /**
  * Contacts page of redesign W (spec, screen 3): search "Найти среди N" (case and ё/е ignored), the
  * round "+" that opens the add-contact sheet, and two sections from {@link ContactSections}: open
- * rings as a horizontal strip on top, closed rings as row cards by the freshest talk (spec
- * motion-home-contacts, item 4). A row swiped right marks the talk. Each time the page comes on
+ * rings as a grid of rings four a row on top, closed rings as row cards by the freshest talk (spec
+ * motion-home-contacts, item 4). A finger held on a ring or a row closes the ring and marks the
+ * talk; horizontal swipes only page. Each time the page comes on
  * screen its items rise in one after another, their rings draw themselves in and the number in the
- * search counts up (item 5); on the first visit of the session one row shows the swipe (item 6).
+ * search counts up (item 5); on the first visit of the session one ring starts to close and rolls
+ * back as a hint of the hold (item 6).
  * Fed by {@link ContactsViewModel}.
  */
 public class ContactsFragment extends Fragment {
@@ -54,7 +57,7 @@ public class ContactsFragment extends Fragment {
     private static final long COUNT_MS = 600L;
     private static final long HINT_DELAY_MS = 900L;
 
-    /** The swipe hint plays once per process: "при первом входе за сессию". */
+    /** The hold hint plays once per process: "при первом входе за сессию". */
     private static boolean hinted;
 
     /** The list the full cascade last played for, shared by every copy of the page. */
@@ -65,7 +68,7 @@ public class ContactsFragment extends Fragment {
     private final SectionHeaderAdapter closedHeader =
             new SectionHeaderAdapter(R.string.w_contacts_section_closed);
     private List<ContactListItem> allItems = Collections.emptyList();
-    private StripSectionAdapter strip;
+    private RingGridAdapter grid;
     private ContactRowAdapter closed;
     private String query = "";
     private boolean loaded;
@@ -95,11 +98,22 @@ public class ContactsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         loaded = false;
 
-        strip = new StripSectionAdapter(this::openContact);
+        grid = new RingGridAdapter(this::openContact, this::logTalk);
         closed = new ContactRowAdapter(this::openContact, this::logTalk);
         RecyclerView recyclerView = view.findViewById(R.id.contacts_recycler_view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        recyclerView.setAdapter(new ConcatAdapter(openHeader, strip, closedHeader, closed));
+        GridLayoutManager layout = new GridLayoutManager(requireContext(), RingGridAdapter.COLUMNS);
+        // Rings take a quarter of the width; headers and row cards the whole row.
+        layout.setSpanSizeLookup(
+                new GridLayoutManager.SpanSizeLookup() {
+                    @Override
+                    public int getSpanSize(int position) {
+                        int first = openHeader.getItemCount();
+                        boolean ring = position >= first && position < first + grid.getItemCount();
+                        return ring ? 1 : RingGridAdapter.COLUMNS;
+                    }
+                });
+        recyclerView.setLayoutManager(layout);
+        recyclerView.setAdapter(new ConcatAdapter(openHeader, grid, closedHeader, closed));
         recyclerView.addItemDecoration(new HaloDecoration());
 
         view.findViewById(R.id.contacts_add_contact_button)
@@ -154,7 +168,7 @@ public class ContactsFragment extends Fragment {
 
     private void render(TextView emptyText) {
         ContactSections sections = ContactSections.of(allItems, query);
-        strip.submitList(sections.open);
+        grid.submitPeople(sections.open);
         closed.submitList(sections.closed);
         openHeader.setCount(sections.open.size());
         openHeader.setVisible(!sections.open.isEmpty());
@@ -198,26 +212,19 @@ public class ContactsFragment extends Fragment {
     }
 
     /**
-     * The search row, then every item of the list, the strip's rings one by one, rise 14dp and fade
-     * in 40ms apart; each ring draws itself in with its item and "Найти среди N" counts up.
+     * The search row, then every item of the list (each ring of the grid on its own) rise 8dp from
+     * 85% 40ms apart; each ring draws itself in with its item and "Найти среди N" counts up.
      */
     private void cascade(View root, RecyclerView list) {
         int step = 0;
         Entrance.rise(root.findViewById(R.id.contacts_top_row), CASCADE_RISE_DP, CASCADE_MS, 0L);
         step++;
-        SwipeTalkLayout firstRow = null;
+        HoldTalkLayout firstRow = null;
         for (int i = 0; i < list.getChildCount(); i++) {
             View item = list.getChildAt(i);
-            if (item.getId() == R.id.contacts_strip) {
-                ViewGroup rings = (ViewGroup) item;
-                for (int r = 0; r < rings.getChildCount(); r++) {
-                    enterItem(rings.getChildAt(r), step++);
-                }
-                continue;
-            }
             enterItem(item, step++);
-            if (firstRow == null && item instanceof SwipeTalkLayout) {
-                firstRow = (SwipeTalkLayout) item;
+            if (firstRow == null && item instanceof HoldTalkLayout) {
+                firstRow = (HoldTalkLayout) item;
             }
         }
         EditText search = root.findViewById(R.id.contacts_search);
@@ -293,7 +300,7 @@ public class ContactsFragment extends Fragment {
         if (search.length() > 0) search.setText("");
         int position = 0;
         if (status != null && RingArc.isClosed(status)) {
-            position = openHeader.getItemCount() + strip.getItemCount();
+            position = openHeader.getItemCount() + grid.getItemCount();
         }
         RecyclerView list = root.findViewById(R.id.contacts_recycler_view);
         ((LinearLayoutManager) list.getLayoutManager()).scrollToPositionWithOffset(position, 0);

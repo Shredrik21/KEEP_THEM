@@ -12,7 +12,9 @@
     <string name="w_card_more">Ещё: изменить, удалить</string>
     <string name="w_card_add_channel_label">Способ связи</string>
     <string name="w_talked_title">Поговорили? · %1$s</string>
-    <!-- Strip under a row while it is swiped right (motion-home-contacts). -->
-    <string name="w_swipe_talked">Поговорили</string>
     <string name="w_talked_when">%1$s · только что</string>
+    <!-- Last cell of the "Пора пообщаться" grid while more people wait (motion-home-contacts). -->
+    <string name="w_contacts_more">ещё</string>
+    <!-- Spoken by that cell: "Показать ещё 5". -->
+    <string name="w_contacts_more_description">Показать ещё %1$d</string>
 </resources>

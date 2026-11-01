@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "ещё N" cell of the Contacts ring grid: a dashed 2dp border_strong circle, no fill. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@android:color/transparent" />
+    <stroke
+        android:width="2dp"
+        android:color="@color/border_strong"
+        android:dashGap="4dp"
+        android:dashWidth="3dp" />
+</shape>
