@@ -1,5 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Gap between ChannelGrid tiles, both ways (redesign W). -->
-    <dimen name="channel_grid_gap">8dp</dimen>
 </resources>

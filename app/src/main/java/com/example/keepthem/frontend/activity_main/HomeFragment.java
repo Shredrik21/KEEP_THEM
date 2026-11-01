@@ -36,15 +36,18 @@ import com.example.keepthem.frontend.helpers.ChannelGrid;
 import com.example.keepthem.frontend.helpers.ConnectionStatusColorHelper;
 import com.example.keepthem.frontend.helpers.Entrance;
 import com.example.keepthem.frontend.helpers.Feedback;
+import com.example.keepthem.frontend.helpers.HoldTalkLayout;
+import com.example.keepthem.frontend.helpers.ReminderPick;
 import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.frontend.helpers.StatusRingView;
 import com.example.keepthem.frontend.helpers.StatusTheme;
-import com.example.keepthem.frontend.helpers.HoldTalkLayout;
 import com.example.keepthem.frontend.helpers.TalkLogger;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -101,6 +104,9 @@ public class HomeFragment extends Fragment {
     private static final long RINGS_FROM_MS = 520L;
     private static final long BLOCK_STEP_MS_IN = 60L;
 
+    /** Corners of the portrait card (PortraitCardDrawable). */
+    private static final float CARD_RADIUS_DP = 28f;
+
     /** Ordinary return to the page: the rings only finish drawing from 70% of their length. */
     private static final float SOFT_RING_FROM = 0.7f;
 
@@ -119,6 +125,9 @@ public class HomeFragment extends Fragment {
 
     @Nullable private ValueAnimator counting;
     @Nullable private ConnectionStatus cardStatus;
+
+    /** Reminders picked per person (ReminderPick), for the note line and the bell marks. */
+    private Map<UUID, ReminderPick.Reminder> reminders = Collections.emptyMap();
 
     public HomeFragment() {
         super(R.layout.fragment_home);
@@ -143,6 +152,9 @@ public class HomeFragment extends Fragment {
         shown = null;
         cardStatus = null;
         view.findViewById(R.id.home_now_talked).setClipToOutline(true);
+        // The hold fills the whole card (radius 28dp, PortraitCardDrawable).
+        ((HoldTalkLayout) view.findViewById(R.id.home_now_hold))
+                .setFillTarget(view.findViewById(R.id.home_now_card), CARD_RADIUS_DP);
         ViewModelProvider.Factory factory =
                 AppContainer.from(requireContext()).getViewModelFactory();
         // Shared with MainActivity, which lights the whole app while the day is closed.
@@ -164,6 +176,13 @@ public class HomeFragment extends Fragment {
                                         requireContext(), getChildFragmentManager());
                             }
                             render(view, state);
+                        });
+        model.getReminders()
+                .observe(
+                        getViewLifecycleOwner(),
+                        notes -> {
+                            reminders = ReminderPick.byContact(notes);
+                            if (shown != null) draw(view, shown);
                         });
     }
 
@@ -509,24 +528,52 @@ public class HomeFragment extends Fragment {
         ChannelGrid.bind(
                 root.findViewById(R.id.home_now_channels),
                 item.channels(),
+                model.favouriteChannel(item.id(), item.channels()),
                 ContextCompat.getColor(
                         requireContext(), ConnectionStatusColorHelper.textOf(item.status())),
-                new ChannelGrid.Listener() {
-                    @Override
-                    public void onOpen(ContactChannel channel) {
-                        openChannel(item.id(), channel);
-                    }
-
-                    @Override
-                    public void onAdd() {
-                        openContact(item.id());
-                    }
-                });
+                channel -> openChannel(item.id(), channel));
+        renderNote(root, item);
         View talked = root.findViewById(R.id.home_now_talked);
         talked.setEnabled(true);
         talked.setContentDescription(getString(R.string.contact_mark_talked, item.name()));
         talked.setOnClickListener(v -> talk(item, ring, v));
         hold.setListener(() -> talk(item, ring, talked));
+    }
+
+    /**
+     * The reminder line of card A: the person's note picked by {@link ReminderPick}, its date
+     * ("сегодня", "вчера", "3 ноября") and "+N" for more; gone without a reminder.
+     */
+    private void renderNote(View root, HomeState.Item item) {
+        View row = root.findViewById(R.id.home_now_note);
+        ReminderPick.Reminder reminder = reminders.get(item.id());
+        if (reminder == null) {
+            row.setVisibility(View.GONE);
+            return;
+        }
+        row.setVisibility(View.VISIBLE);
+        TextView title = root.findViewById(R.id.home_now_note_title);
+        TextView when = root.findViewById(R.id.home_now_note_when);
+        TextView more = root.findViewById(R.id.home_now_note_more);
+        title.setText(reminder.note().getTitle());
+        when.setText(
+                ReminderPick.when(
+                        requireContext(),
+                        reminder.note().getNotificationDate(),
+                        System.currentTimeMillis()));
+        more.setVisibility(visible(reminder.more() > 0));
+        more.setText("+" + reminder.more());
+        row.setContentDescription(title.getText() + ", " + when.getText());
+        // The contact card has no entry straight to its notes yet: it opens at the top.
+        row.setOnClickListener(v -> openContact(item.id()));
+    }
+
+    /** The bell mark on a mini ring: a note reminder is due today or overdue. */
+    private void markReminder(StatusRingView ring, UUID contactId) {
+        ReminderPick.Reminder reminder = reminders.get(contactId);
+        ring.setReminderMark(
+                reminder != null
+                        && reminder.isDue(ReminderPick.endOfToday(System.currentTimeMillis())));
     }
 
     /** "Также стоит пообщаться": every open contact after the first one. */
@@ -542,6 +589,7 @@ public class HomeFragment extends Fragment {
                     (HoldTalkLayout) inflater.inflate(R.layout.item_home_open_row, list, false);
             StatusRingView ring = row.findViewById(R.id.home_row_ring);
             bindRing(ring, item);
+            markReminder(ring, item.id());
             String line = HomeTexts.openLine(requireContext(), item.status(), item.daysSilent());
             ((TextView) row.findViewById(R.id.home_row_name)).setText(item.name());
             ((TextView) row.findViewById(R.id.home_row_line)).setText(line);

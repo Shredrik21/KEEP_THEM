@@ -26,6 +26,11 @@ public class NoteRepository {
         return Transformations.map(noteDao.observeForContact(contactId), NoteMapper::toDomain);
     }
 
+    /** Every note with a reminder, earliest first (Home marks the person and shows one). */
+    public LiveData<List<Note>> observeWithReminder() {
+        return Transformations.map(noteDao.observeWithReminder(), NoteMapper::toDomain);
+    }
+
     public void insertNote(Note note, ContactRepository.CallbackWrite callback) {
         writer.run(() -> noteDao.insertNote(NoteMapper.toEntity(note)), callback);
     }

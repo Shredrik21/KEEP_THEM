@@ -1,6 +1,13 @@
 package com.example.keepthem.frontend.helpers;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -10,6 +17,9 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.example.keepthem.R;
 
 /**
  * Hold to mark a talk (spec motion-home-contacts, chosen by the developer 2026-10-31 instead of the
@@ -24,6 +34,20 @@ import androidx.annotation.Nullable;
  */
 public class HoldTalkLayout extends FrameLayout {
     public static final long HOLD_DELAY_MS = 150L;
+
+    private static final float DEFAULT_RADIUS_DP = 18f;
+
+    /** The action gradient behind a held ring, the same for every status colour. */
+    private static final float FILL_ALPHA = 0.14f;
+
+    private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Rect fillRect = new Rect();
+    private final RectF fillBounds = new RectF();
+    private final Path clip = new Path();
+    @Nullable private View fillTarget;
+    private float fillRadius;
+    private float fillShaderWidth = -1f;
+    private float fill;
 
     /** The ring closed under the finger. */
     public interface Listener {
@@ -41,12 +65,64 @@ public class HoldTalkLayout extends FrameLayout {
     public HoldTalkLayout(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+        fillRadius = DEFAULT_RADIUS_DP * getResources().getDisplayMetrics().density;
+        setWillNotDraw(false);
     }
 
     /** Null switches the hold off. */
     public void setListener(@Nullable Listener listener) {
         this.listener = listener;
+        StatusRingView ring = ring(this);
+        if (ring != null) ring.setHoldProgressListener(listener == null ? null : this::fill);
         if (listener == null) cancelHold();
+    }
+
+    /**
+     * The card that fills with the action gradient while the ring closes: {@code target} with
+     * corners of {@code radiusDp}; by default the first child with {@link #DEFAULT_RADIUS_DP}.
+     */
+    public void setFillTarget(View target, float radiusDp) {
+        fillTarget = target;
+        fillRadius = radiusDp * getResources().getDisplayMetrics().density;
+    }
+
+    /** Hold progress 0..1 from the ring: the card fills from the left in step with it. */
+    private void fill(float progress) {
+        fill = progress;
+        invalidate();
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        super.dispatchDraw(canvas);
+        View target = fillTarget != null ? fillTarget : getChildCount() > 0 ? getChildAt(0) : null;
+        if (fill <= 0f || target == null) return;
+        fillRect.set(0, 0, target.getWidth(), target.getHeight());
+        offsetDescendantRectToMyCoords(target, fillRect);
+        fillBounds.set(fillRect);
+        if (fillPaint.getShader() == null || fillShaderWidth != fillBounds.width()) {
+            fillShaderWidth = fillBounds.width();
+            fillPaint.setShader(
+                    new LinearGradient(
+                            0f,
+                            0f,
+                            fillShaderWidth,
+                            0f,
+                            StatusTheme.withAlpha(
+                                    ContextCompat.getColor(getContext(), R.color.hot_orange),
+                                    FILL_ALPHA),
+                            StatusTheme.withAlpha(
+                                    ContextCompat.getColor(getContext(), R.color.neon_pink),
+                                    FILL_ALPHA),
+                            Shader.TileMode.CLAMP));
+        }
+        canvas.save();
+        clip.reset();
+        clip.addRoundRect(fillBounds, fillRadius, fillRadius, Path.Direction.CW);
+        canvas.clipPath(clip);
+        canvas.translate(fillBounds.left, fillBounds.top);
+        canvas.drawRect(0f, 0f, fillBounds.width() * fill, fillBounds.height(), fillPaint);
+        canvas.restore();
     }
 
     /** First visit: the ring of this row starts to close by itself and rolls back, once. */

@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -16,6 +17,7 @@ class SectionHeaderAdapter extends RecyclerView.Adapter<SectionHeaderAdapter.Hol
     @StringRes private final int title;
     private boolean visible;
     private int count;
+    @Nullable private Runnable onClick;
 
     SectionHeaderAdapter(@StringRes int title) {
         this.title = title;
@@ -26,6 +28,11 @@ class SectionHeaderAdapter extends RecyclerView.Adapter<SectionHeaderAdapter.Hol
         if (this.count == count) return;
         this.count = count;
         if (visible) notifyItemChanged(0);
+    }
+
+    /** A tap on the label, e.g. to fold the open section back to one row. */
+    void setOnClick(@Nullable Runnable onClick) {
+        this.onClick = onClick;
     }
 
     void setVisible(boolean visible) {
@@ -48,6 +55,8 @@ class SectionHeaderAdapter extends RecyclerView.Adapter<SectionHeaderAdapter.Hol
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         ((TextView) holder.itemView)
                 .setText(holder.itemView.getContext().getString(title, count));
+        holder.itemView.setOnClickListener(onClick == null ? null : v -> onClick.run());
+        holder.itemView.setClickable(onClick != null);
     }
 
     @Override

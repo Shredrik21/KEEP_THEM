@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 52dp round way to get in touch on Home's card A: surface_field circle, a warm ripple. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26FF8A00">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/surface_field" />
+        </shape>
+    </item>
+</ripple>

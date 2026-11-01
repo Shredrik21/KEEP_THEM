@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Eighth cell of the "Пора пообщаться" grid while more than eight people wait: a dashed 68dp ring
-     with "+N" inside and "ещё" under it; a tap opens the whole section. -->
+<!-- Fourth cell of the "Пора пообщаться" row while more than four people wait: a dashed 68dp ring
+     with "+N" inside and "ещё" under it; a tap opens the whole section. The last cell of the opened
+     section is the same view with "↑" and "Свернуть". -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -33,6 +34,7 @@
         </FrameLayout>
 
         <TextView
+            android:id="@+id/ring_more_caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"

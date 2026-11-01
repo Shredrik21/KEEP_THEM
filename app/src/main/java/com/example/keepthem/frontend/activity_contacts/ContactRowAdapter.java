@@ -20,6 +20,7 @@ import com.example.keepthem.frontend.helpers.ContactTexts;
 import com.example.keepthem.frontend.helpers.RuPlurals;
 import com.example.keepthem.frontend.helpers.StatusRingView;
 import com.example.keepthem.frontend.helpers.HoldTalkLayout;
+import com.example.keepthem.frontend.helpers.ReminderPick;
 
 /**
  * Rows of the W contacts page (spec, screen 3). The status is only colour: ring, card glow and, on
@@ -46,17 +47,27 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
     /** Ring closing time of StatusRingView; the talk is logged after it, so the row moves last. */
     private static final long CLOSE_MS = StatusRingView.CLOSE_MS;
 
+    /** Corners of the row card (GlowCardDrawable). */
+    private static final float CARD_RADIUS_DP = 18f;
+
     interface OnRowAction {
         void onAction(ContactListItem contact);
     }
 
     private final OnRowAction onOpen;
     private final OnRowAction onTalked;
+    private ReminderPick.Marks marks = ReminderPick.Marks.NONE;
 
     ContactRowAdapter(OnRowAction onOpen, OnRowAction onTalked) {
         super(DIFF);
         this.onOpen = onOpen;
         this.onTalked = onTalked;
+    }
+
+    /** Bell marks: a note reminder due today or overdue (ReminderPick). */
+    void setReminders(ReminderPick.Marks marks) {
+        this.marks = marks;
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -72,6 +83,7 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         ContactListItem item = getItem(position);
         holder.bind(item);
+        holder.ring.setReminderMark(marks.isDue(item.getId()));
         holder.card.setOnClickListener(v -> onOpen.onAction(item));
         // The check and a held finger (spec motion-home-contacts, hold to talk) are one action.
         Runnable talk =
@@ -103,6 +115,8 @@ class ContactRowAdapter extends ListAdapter<ContactListItem, ContactRowAdapter.H
             hold = (HoldTalkLayout) itemView;
             glow = itemView.findViewById(R.id.row_glow);
             card = itemView.findViewById(R.id.row_card);
+            // The hold fills the card itself, not its halo room.
+            hold.setFillTarget(card, CARD_RADIUS_DP);
             ring = itemView.findViewById(R.id.row_ring);
             name = itemView.findViewById(R.id.row_name);
             caption = itemView.findViewById(R.id.row_caption);

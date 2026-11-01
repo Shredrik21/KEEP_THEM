@@ -25,6 +25,10 @@ public interface NoteDao {
     @Query("SELECT * FROM notes WHERE contact_id = :contactId ORDER BY notification_date ASC")
     LiveData<List<NoteEntity>> observeForContact(UUID contactId);
 
+    /** Every note with a reminder (set or already past), for the reminder marks on Home. */
+    @Query("SELECT * FROM notes WHERE notification_date > 0 ORDER BY notification_date ASC")
+    LiveData<List<NoteEntity>> observeWithReminder();
+
     @Insert
     void insertNote(NoteEntity note);
 
