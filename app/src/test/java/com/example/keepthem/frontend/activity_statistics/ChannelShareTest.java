@@ -56,4 +56,14 @@ public class ChannelShareTest {
                         ChannelShare.rows(counts(ChannelType.MEET, 2, ChannelType.CALL, 2))));
         assertNull(ChannelShare.favourite(ChannelShare.rows(counts())));
     }
+
+    @Test
+    public void scaleMax_isTheLargestRowIncludingUnknown() {
+        List<ChannelShare.Row> rows = ChannelShare.rows(counts(ChannelType.MEET, 1));
+
+        assertEquals(23, ChannelShare.scaleMax(rows, 23));
+        assertEquals(1, ChannelShare.scaleMax(rows, 0));
+        assertEquals(4, ChannelShare.scaleMax(ChannelShare.rows(counts()), 4));
+        assertEquals(1, ChannelShare.scaleMax(ChannelShare.rows(counts()), 0));
+    }
 }

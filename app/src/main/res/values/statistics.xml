@@ -11,8 +11,7 @@
     <string name="stats_channels_title">Как общались за месяц</string>
     <string name="stats_channels_favourite">Чаще всего — %1$s</string>
     <string name="stats_channels_none_month">За месяц разговоров не было</string>
-    <string name="stats_channel_none_hint">Ещё %1$d — без отметки, как общались</string>
-    <string name="stats_channel_none_only">Без отметки, как общались: %1$d</string>
+    <string name="stats_channel_unknown">Неизвестно</string>
     <string name="stats_channel_call_many">звонки</string>
     <string name="stats_channel_meet_many">встречи</string>
     <string name="stats_channel_call">Звонок</string>

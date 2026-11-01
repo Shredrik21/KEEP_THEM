@@ -16,6 +16,8 @@
 
 Enum values (`ChannelType`) are stored by name: renaming a constant needs a migration.
 
+**Creation entry mark (2026-10-31, no schema change).** The interaction written together with a new contact has `channel` NULL and `comment` = `keepthem:start` (`Interaction.START_COMMENT`, `Interaction.start(...)`, `isStart()`); it is not a talk for the statistics, and the contact history shows it as «Добавили в контакты». Entries written before this version have no mark: before the moment kept in SharedPreferences `app`, key `start_marks_since` (long, epoch ms, set on the first run of this version by `AppSettings.startMarksSince(now)` from `AppContainer`), the earliest interaction of a contact with `channel` and `comment` NULL is taken for its creation entry (`Statistics.unmarkedStarts`). Changing the mark string needs a data migration.
+
 ## v2 history format (for the record)
 
 `contacts.interaction_checker` held a Gson JSON `List<String>`. v2 code never added items (always `[]` or null). `Migration2To3` rules: numeric item → interaction at that timestamp; text item → comment at `last_interaction`; empty, null or broken JSON → one interaction at `last_interaction`. Broken JSON never fails the migration.
