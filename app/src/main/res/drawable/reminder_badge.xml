@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Bell mark on a person's ring when a note reminder is due today or overdue: hot_orange circle
-     with a 2dp ring of the page background, so it stands off the avatar. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/hot_orange" />
-    <stroke android:width="2dp" android:color="@color/background" />
-</shape>
