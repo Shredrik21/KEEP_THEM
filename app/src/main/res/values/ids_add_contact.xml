@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tags of the add sheet v6 (Reveal: the running height animator and the open state). -->
+<resources>
+    <item name="add_contact_reveal" type="id" />
+    <item name="add_contact_reveal_open" type="id" />
+</resources>

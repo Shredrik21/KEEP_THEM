@@ -12,6 +12,7 @@ import com.example.keepthem.backend.repository.ContactRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.LongSupplier;
 
 /**
@@ -22,6 +23,11 @@ public class CreateContactUseCase {
 
     public interface Listener {
         void onCreated();
+
+        /** Same, with the new contact's id (the add sheet opens its card); calls onCreated(). */
+        default void onCreated(UUID contactId) {
+            onCreated();
+        }
 
         void onFailed(String error);
     }
@@ -144,7 +150,7 @@ public class CreateContactUseCase {
                     new ContactRepository.CallbackWrite() {
                         @Override
                         public void onSuccess() {
-                            listener.onCreated();
+                            listener.onCreated(contact.getId());
                         }
 
                         @Override
@@ -179,7 +185,7 @@ public class CreateContactUseCase {
         List<ContactChannel> channels = channelsOf(contact, handles);
         List<Note> notes = notesOf(contact, noteTitles);
         if (extrasWriter == null || (channels.isEmpty() && notes.isEmpty())) {
-            listener.onCreated();
+            listener.onCreated(contact.getId());
             return;
         }
         extrasWriter.write(
@@ -188,7 +194,7 @@ public class CreateContactUseCase {
                 new ContactRepository.CallbackWrite() {
                     @Override
                     public void onSuccess() {
-                        listener.onCreated();
+                        listener.onCreated(contact.getId());
                     }
 
                     @Override

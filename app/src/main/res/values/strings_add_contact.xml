@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Add sheet v6 (mockup docs/design/mockups/add-contact-v6.html). -->
+<resources>
+    <string name="add_contact_name_hint">Имя</string>
+    <string name="add_contact_duplicate">%1$s уже есть в контактах</string>
+    <string name="add_contact_open">Открыть</string>
+    <string name="add_contact_phone_book">Из телефонной книги</string>
+    <string name="add_contact_remind_label">Напомнить, если не общались</string>
+    <string name="add_contact_remind_value_description">Напомнить, если не общались: %1$s</string>
+    <string name="add_contact_segment_week">Неделя</string>
+    <string name="add_contact_segment_two_weeks">2 Недели</string>
+    <string name="add_contact_segment_month">Месяц</string>
+    <string name="add_contact_segment_custom">Свой срок</string>
+    <string name="add_contact_value_week">неделю</string>
+    <string name="add_contact_value_two_weeks">2 недели</string>
+    <string name="add_contact_value_month">месяц</string>
+    <string-array name="add_contact_days_without">
+        <item>день без связи</item>
+        <item>дня без связи</item>
+        <item>дней без связи</item>
+    </string-array>
+    <string name="add_contact_ruler_description">Дней без связи</string>
+    <string name="add_contact_channel_phone">Телефон</string>
+    <string name="add_contact_channel_other">Другое</string>
+    <string name="add_contact_more_channels">Ещё способы связи</string>
+    <string name="add_contact_hint_phone">+7 900 000-00-00</string>
+    <string name="add_contact_hint_telegram">\@ник или ссылка</string>
+    <string name="add_contact_hint_vk">ссылка на страницу</string>
+    <string name="add_contact_done">Готово</string>
+    <string name="add_contact_note">Заметка</string>
+    <string name="add_contact_note_remind">Напомнить</string>
+    <string name="add_contact_created">%1$s в контактах</string>
+</resources>

@@ -14,6 +14,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class CreateContactAtomicTest {
     private static final long NOW = 1_700_000_000_000L;
@@ -105,6 +106,37 @@ public class CreateContactAtomicTest {
 
         assertEquals(List.of(CreateContactUseCase.SAVE_ERROR), errors);
         assertEquals(0, contacts.size());
+    }
+
+    @Test
+    public void created_reportsTheNewContactsId() {
+        List<UUID> ids = new ArrayList<>();
+        CreateContactUseCase.Listener withId =
+                new CreateContactUseCase.Listener() {
+                    @Override
+                    public void onCreated() {}
+
+                    @Override
+                    public void onCreated(UUID contactId) {
+                        ids.add(contactId);
+                    }
+
+                    @Override
+                    public void onFailed(String error) {
+                        errors.add(error);
+                    }
+                };
+
+        useCase(false)
+                .execute(
+                        "Anna",
+                        "7",
+                        CreateContactUseCase.LAST_TALK_UNKNOWN,
+                        Map.of(),
+                        List.of(),
+                        withId);
+
+        assertEquals(List.of(contacts.get(0).getId()), ids);
     }
 
     @Test

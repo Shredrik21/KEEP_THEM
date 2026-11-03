@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main button of the add sheet v6: sheet-coloured pill in a 1.5dp hot_orange to neon_pink outline. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FF4FD8">
+    <item>
+        <layer-list>
+            <item>
+                <shape>
+                    <corners android:radius="999dp" />
+                    <gradient
+                        android:angle="0"
+                        android:endColor="@color/neon_pink"
+                        android:startColor="@color/hot_orange" />
+                </shape>
+            </item>
+            <item
+                android:bottom="1.5dp"
+                android:left="1.5dp"
+                android:right="1.5dp"
+                android:top="1.5dp">
+                <shape>
+                    <corners android:radius="999dp" />
+                    <solid android:color="@color/surface_sheet" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

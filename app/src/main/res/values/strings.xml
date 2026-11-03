@@ -12,10 +12,8 @@
     <string name="statistics_stub_message">Статистика</string>
     <string name="settings_stub_message">Настройки</string>
     <string name="cute_motto">Ближе к тем, кто важен</string>
-    <string name="add_contact_name_hint">Имя контакта: </string>
 
     <string name="add_contact_title">Добавить контакт</string>
-    <string name="contact_created_message">Контакт добавлен</string>
     <string name="add_note_button_message">+ Добавить заметку</string>
     <string name="connect_with_title">Связать с:</string>
     <string name="notes_title">Заметки</string>
@@ -40,26 +38,9 @@
     <string name="channel_meet">Встреча</string>
     <string name="add_contact_channel_hint">Номер, ник или ссылка</string>
     <string name="add_contact_note_hint">Текст заметки</string>
-    <string name="add_contact_channels_format">Связать с: %1$s</string>
     <string name="add_contact_sheet_title">Новый контакт</string>
-    <string name="add_contact_name_label">Кто это?</string>
-    <string name="add_contact_name_field_hint">Имя или как ты зовёшь</string>
-    <string name="add_contact_limit_label">Хочу общаться</string>
-    <string name="add_contact_limit_three_days">Раз в 3 дня</string>
-    <string name="add_contact_limit_week">Раз в неделю</string>
-    <string name="add_contact_limit_two_weeks">Раз в 2 недели</string>
-    <string name="add_contact_limit_month">Раз в месяц</string>
-    <string name="add_contact_limit_custom">Свой ритм</string>
-    <string name="add_contact_custom_days_hint">Раз в сколько дней?</string>
-    <string-array name="add_contact_cold_after">
-        <item>Напомню через %1$d день тишины</item>
-        <item>Напомню через %1$d дня тишины</item>
-        <item>Напомню через %1$d дней тишины</item>
-    </string-array>
-    <string name="add_contact_channels_label">Способы связи</string>
-    <string name="add_contact_add_note">+ Добавить заметку</string>
     <string name="add_contact_cancel">Отмена</string>
-    <string name="add_contact_save">Сохранить</string>
+    <string name="add_contact_save">Добавить</string>
     <string name="reminder_channel_name">Напоминания</string>
     <string name="reminder_channel_description">С кем пора пообщаться и напоминания из заметок</string>
     <string name="reminder_note_title">Напоминание из заметки</string>
@@ -173,8 +154,8 @@
     <string name="settings_reminder_time">Напоминать в %1$s</string>
     <string name="settings_reminder_time_title">Во сколько напоминать</string>
     <string name="settings_reminder_hint">Одно уведомление в день: кому пора написать</string>
-    <string name="detail_field_name">Кто это?</string>
-    <string name="detail_field_limit">Хочу общаться</string>
+    <string name="detail_field_name">Имя</string>
+    <string name="detail_field_limit">Напомнить, если не общались</string>
 
     <!-- Iteration C, bonus: "Трое главных" -->
     <string name="three_title">Трое главных</string>
@@ -190,11 +171,6 @@
     <string name="today_pick">Выбрать троих из контактов</string>
 
     <!-- Iteration D, P1 -->
-    <string name="add_contact_last_talk_label">Последний разговор</string>
-    <string name="add_contact_last_talk_today">Сегодня</string>
-    <string name="add_contact_last_talk_week">Неделю назад</string>
-    <string name="add_contact_last_talk_month">Месяц назад</string>
-    <string name="add_contact_last_talk_unknown">Не помню</string>
     <string name="history_start">Добавили в контакты</string>
     <string-array name="days_count">
         <item>%1$d день</item>

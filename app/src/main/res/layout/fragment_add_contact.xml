@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Add-contact bottom sheet in the language of redesign W (bug 29.10 #4), like "Поговорили?": sheet
-     surface, scale-gradient handle, a closed ring whose initial follows the typed name, a title in
-     Exo 2 Bold Italic, the form in a scroll, and the 56dp main button pinned under it (the scroll
-     gives way when the sheet is taller than the screen, so the button never hides). No "Отмена":
-     the sheet closes by swipe or Back. -->
+<!-- Add sheet v6 (mockup docs/design/mockups/add-contact-v6.html), above the keyboard: the name is
+     the headline next to a ring that closes with the first letter; one plate "Напомнить, если не
+     общались · <срок>" opens a segment and an own-term ruler in place; channel tiles open their
+     field right under the row; notes are typed in the sheet. "Добавить" is pinned under the scroll. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/add_contact_underlay"
@@ -19,276 +18,572 @@
         android:background="@drawable/w_sheet_handle" />
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/add_contact_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false">
 
         <LinearLayout
+            android:id="@+id/add_contact_form"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="24dp">
+            android:paddingHorizontal="18dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="4dp">
 
+            <!-- Who: the 64dp ring (80dp view, room for the glow) and the name as the headline. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <com.example.keepthem.frontend.helpers.StatusRingView
+                <com.example.keepthem.frontend.activity_add_contact.NameRingView
                     android:id="@+id/add_contact_ring"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_margin="-8dp"
-                    android:importantForAccessibility="no" />
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="-8dp" />
 
-                <TextView
-                    android:id="@+id/add_contact_text_view"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="22dp"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
-                    android:accessibilityHeading="true"
-                    android:text="@string/add_contact_sheet_title"
-                    android:textAppearance="@style/TextAppearance.KeepThem.CardTitle"
-                    android:textSize="24sp" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:letterSpacing="0.09"
+                        android:text="@string/add_contact_sheet_title"
+                        android:textAllCaps="true"
+                        android:textColor="@color/secondary_text"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/contact_name_text_field"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:background="@drawable/add_contact_name_line"
+                        android:fontFamily="@font/exo2"
+                        android:hint="@string/add_contact_name_hint"
+                        android:imeOptions="actionDone"
+                        android:importantForAutofill="no"
+                        android:inputType="textPersonName|textCapWords"
+                        android:maxLines="1"
+                        android:paddingHorizontal="0dp"
+                        android:paddingTop="2dp"
+                        android:paddingBottom="6dp"
+                        android:textColor="@color/primary_text"
+                        android:textColorHint="@color/name_hint"
+                        android:textSize="26sp"
+                        android:textStyle="bold|italic" />
+                </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                style="@style/SheetLabel"
-                android:layout_marginTop="24dp"
-                android:text="@string/add_contact_name_label" />
-
-            <EditText
-                android:id="@+id/contact_name_text_field"
-                style="@style/SheetField"
-                android:hint="@string/add_contact_name_field_hint"
-                android:importantForAutofill="no"
-                android:inputType="textPersonName|textCapWords"
-                android:maxLines="1" />
-
-            <TextView
-                style="@style/SheetLabel"
-                android:text="@string/add_contact_limit_label" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/threshold_chip_group"
+            <!-- "<Имя> уже есть в контактах · Открыть": adding is still allowed. -->
+            <LinearLayout
+                android:id="@+id/add_contact_duplicate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_three_days"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/add_contact_limit_three_days" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_week"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/add_contact_limit_week" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_two_weeks"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/add_contact_limit_two_weeks" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_month"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/add_contact_limit_month" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_custom"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/add_contact_limit_custom" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <EditText
-                android:id="@+id/threshold_days_text_field"
-                style="@style/SheetField"
-                android:layout_marginTop="8dp"
-                android:hint="@string/add_contact_custom_days_hint"
-                android:importantForAutofill="no"
-                android:inputType="number"
-                android:maxLength="4"
-                android:visibility="gone" />
-
-            <!-- What the choice leads to: a bell line on the field surface instead of the old
-                 four-colour scale. -->
-            <TextView
-                android:id="@+id/threshold_cold_hint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/field_background"
-                android:drawablePadding="10dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/add_contact_dup_background"
                 android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="10dp"
-                android:textColor="@color/primary_text"
-                android:textSize="14sp"
-                app:drawableStartCompat="@drawable/ic_bell"
-                app:drawableTint="@color/secondary_text" />
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="4dp"
+                android:visibility="gone">
 
-            <TextView
-                style="@style/SheetLabel"
-                android:text="@string/add_contact_last_talk_label" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/last_talk_chip_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/last_talk_today"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/add_contact_duplicate_text"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="@string/add_contact_last_talk_today" />
+                    android:layout_weight="1"
+                    android:paddingVertical="8dp"
+                    android:textColor="@color/danger_text"
+                    android:textSize="13.5sp" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/last_talk_week"
-                    style="@style/SheetChip"
+                <TextView
+                    android:id="@+id/add_contact_duplicate_open"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/add_contact_last_talk_week" />
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/add_contact_open"
+                    android:textColor="@color/hot_orange_text"
+                    android:textSize="13.5sp" />
+            </LinearLayout>
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/last_talk_month"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/add_contact_last_talk_month" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/last_talk_unknown"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/add_contact_last_talk_unknown" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <TextView
-                style="@style/SheetLabel"
-                android:text="@string/add_contact_channels_label" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/channels_chip_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/connect_with_calls_button"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/channel_call"
-                    app:chipIcon="@drawable/ic_channel_call"
-                    app:chipIconSize="20dp"
-                    app:chipIconTint="@color/primary_text"
-                    app:chipIconVisible="true" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/connect_with_telegram_button"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/channel_telegram"
-                    app:chipIcon="@drawable/ic_channel_telegram"
-                    app:chipIconSize="20dp"
-                    app:chipIconTint="@color/primary_text"
-                    app:chipIconVisible="true" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/connect_with_vk_button"
-                    style="@style/SheetChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/channel_vk"
-                    app:chipIcon="@drawable/ic_channel_vk"
-                    app:chipIconSize="20dp"
-                    app:chipIconTint="@color/primary_text"
-                    app:chipIconVisible="true" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <TextView
-                android:id="@+id/connect_with_text_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="@color/secondary_text"
-                android:textSize="13sp"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/add_note_button"
+            <!-- Shown while the name is empty: picks a person from the phone book. -->
+            <LinearLayout
+                android:id="@+id/add_contact_phone_book"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginTop="12dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
-                android:text="@string/add_contact_add_note"
-                android:textColor="@color/hot_orange_text"
-                android:textSize="15sp" />
+                android:orientation="horizontal">
 
-            <!-- Notes of the form as cards (NoteSheet.card): tap or "⋯" edits, with its reminder. -->
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_phone_book"
+                    app:tint="@color/hot_orange_text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/add_contact_phone_book"
+                    android:textColor="@color/hot_orange_text"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- "Напомнить, если не общались · <срок>": the value opens the term drawer in place. -->
+            <LinearLayout
+                android:id="@+id/add_contact_remind"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/add_contact_plate"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="44dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:importantForAccessibility="no"
+                        android:maxLines="1"
+                        android:text="@string/add_contact_remind_label"
+                        android:textColor="@color/icon_secondary"
+                        android:textSize="14.5sp" />
+
+                    <LinearLayout
+                        android:id="@+id/term_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/add_contact_value_button"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="36dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <TextView
+                            android:id="@+id/term_value_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:textColor="@color/hot_orange_text"
+                            android:textFontWeight="500"
+                            android:textSize="15sp" />
+
+                        <ImageView
+                            android:id="@+id/term_value_chevron"
+                            android:layout_width="11dp"
+                            android:layout_height="11dp"
+                            android:layout_marginStart="6dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron_down"
+                            app:tint="@color/hot_orange_text" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/term_drawer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <FrameLayout
+                        android:id="@+id/term_segment"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="6dp"
+                        android:background="@drawable/add_contact_segment"
+                        android:padding="3dp">
+
+                        <View
+                            android:id="@+id/term_thumb"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/add_contact_segment_thumb" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/term_seg_week"
+                                style="@style/AddContactSegment"
+                                android:text="@string/add_contact_segment_week" />
+
+                            <TextView
+                                android:id="@+id/term_seg_two_weeks"
+                                style="@style/AddContactSegment"
+                                android:text="@string/add_contact_segment_two_weeks" />
+
+                            <TextView
+                                android:id="@+id/term_seg_month"
+                                style="@style/AddContactSegment"
+                                android:text="@string/add_contact_segment_month" />
+
+                            <ImageView
+                                android:id="@+id/term_seg_custom"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="?attr/selectableItemBackground"
+                                android:contentDescription="@string/add_contact_segment_custom"
+                                android:scaleType="center"
+                                android:src="@drawable/ic_timer"
+                                app:tint="@color/secondary_text" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:id="@+id/term_custom"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="4dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:baselineAligned="true"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/term_custom_number"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/exo2"
+                                android:includeFontPadding="false"
+                                android:textColor="@color/primary_text"
+                                android:textSize="34sp"
+                                android:textStyle="bold|italic" />
+
+                            <TextView
+                                android:id="@+id/term_custom_unit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:textColor="@color/secondary_text"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <com.example.keepthem.frontend.activity_add_contact.DaysRulerView
+                            android:id="@+id/term_ruler"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:contentDescription="@string/add_contact_ruler_description" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Channels: Телефон · Telegram · Другое (ВКонтакте takes the place of Другое). -->
+            <LinearLayout
+                android:id="@+id/add_contact_channels"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:clipChildren="false"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/channel_tile_call"
+                    layout="@layout/item_add_contact_channel"
+                    android:layout_width="0dp"
+                    android:layout_height="62dp"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/channel_tile_telegram"
+                    layout="@layout/item_add_contact_channel"
+                    android:layout_width="0dp"
+                    android:layout_height="62dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/channel_tile_vk"
+                    layout="@layout/item_add_contact_channel"
+                    android:layout_width="0dp"
+                    android:layout_height="62dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/channel_tile_more"
+                    layout="@layout/item_add_contact_channel"
+                    android:layout_width="0dp"
+                    android:layout_height="62dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/channel_more_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/add_contact_picker"
+                android:orientation="vertical"
+                android:padding="4dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/add_contact_more_channels"
+                    android:textAllCaps="true"
+                    android:textColor="@color/secondary_text"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/channel_pick_vk"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_channel_vk"
+                        app:tint="@color/vk_blue" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/w_channel_vk"
+                        android:textColor="@color/primary_text"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- The handle of the tapped channel, framed in its colour. -->
+            <LinearLayout
+                android:id="@+id/channel_handle_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="6dp"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/channel_handle_input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:maxLength="100"
+                    android:maxLines="1"
+                    android:paddingVertical="13dp"
+                    android:textColor="@color/primary_text"
+                    android:textColorHint="@color/chevron"
+                    android:textSize="15.5sp" />
+
+                <TextView
+                    android:id="@+id/channel_handle_done"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:text="@string/add_contact_done"
+                    android:textColor="@color/hot_orange_text"
+                    android:textFontWeight="500"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <!-- Notes: finished ones as two-line cards, the one being typed, then "Заметка". -->
             <LinearLayout
                 android:id="@+id/add_contact_notes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:orientation="vertical" />
+
+            <LinearLayout
+                android:id="@+id/note_editor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/add_contact_note_editor"
+                android:orientation="vertical"
+                android:paddingHorizontal="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="6dp"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/note_editor_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:gravity="top|start"
+                    android:hint="@string/add_contact_note_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:maxLength="200"
+                    android:minHeight="44dp"
+                    android:padding="0dp"
+                    android:textColor="@color/primary_text"
+                    android:textColorHint="@color/chevron"
+                    android:textSize="15sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/note_editor_bell"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="10dp"
+                        android:text="@string/add_contact_note_remind"
+                        android:textColor="@color/secondary_text"
+                        android:textSize="13sp" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/note_editor_done"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:gravity="center"
+                        android:paddingHorizontal="6dp"
+                        android:text="@string/add_contact_done"
+                        android:textColor="@color/hot_orange_text"
+                        android:textFontWeight="500"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/add_note_button"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginTop="2dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_note_add"
+                    app:tint="@color/hot_orange_text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/add_contact_note"
+                    android:textColor="@color/hot_orange_text"
+                    android:textSize="14.5sp" />
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Pinned bottom: the main W button with the warm check. -->
+    <!-- Pinned "Добавить": dim without a name, a pink glow with one. -->
     <FrameLayout
         android:id="@+id/add_contact_bottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="20dp">
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="14dp">
 
         <LinearLayout
             android:id="@+id/add_contact_accept_button"
-            style="@style/Widget.KeepThem.MainButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:alpha="0.35"
+            android:background="@drawable/add_contact_button"
+            android:clickable="true"
             android:contentDescription="@string/add_contact_save"
+            android:enabled="false"
+            android:focusable="true"
+            android:gravity="center"
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginEnd="10dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="8dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_check"
-                app:tint="@color/hot_orange_text" />
+                app:tint="@color/hot_orange" />
 
             <TextView
-                style="@style/TextAppearance.KeepThem.MainButtonText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:importantForAccessibility="no"
-                android:text="@string/add_contact_save" />
+                android:text="@string/add_contact_save"
+                android:textColor="@color/primary_text"
+                android:textFontWeight="500"
+                android:textSize="16sp" />
         </LinearLayout>
     </FrameLayout>
 </LinearLayout>
