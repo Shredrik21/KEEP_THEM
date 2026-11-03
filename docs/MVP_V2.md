@@ -48,6 +48,7 @@ The value is the moment "I remember them and know what to say", not the bookkeep
 | D9 | A backup to Google Drive is needed now (BK1 + BK2) |
 | D10 | addContact is reworked again: the developer dislikes v6. Mockup first |
 | D11 | No calendar tab. The need behind it — see when I talk to whom, spread talks out or batch them — is covered by a quota forecast shown as a load strip in addContact (F1, F2) and by a per-weekday quota (F3) |
+| D12 | The final `applicationId` is `keepthem.shredrik`. On 2026-11-03 no Google Play app used `keepthem.project`; the nickname makes the id unique for good |
 
 ### Defaults chosen by the reviewer
 
@@ -180,7 +181,7 @@ Run them in this order. Size: S — up to a day, M — 2–4 days, L — a week 
 Output: a list of findings in the phase file, no code. P0 findings feed the later iterations.
 
 **I0.1. Final `applicationId`.**
-- **Ask** the developer for the id.
+- The id is `keepthem.shredrik` (D12).
 - Change only `applicationId` in `app/build.gradle:10`.
 - Keep the Java `namespace` and the packages `com.example.keepthem`: renaming them is a huge diff with no value.
 - A new id is a new app on the phone; the old app keeps its data (DF3).
@@ -524,7 +525,7 @@ Ask each one before the task that needs it.
 
 | # | Question | Blocks |
 |---|---|---|
-| Q1 | The final `applicationId` | I0.1 |
+| Q1 | The final `applicationId` — answered: `keepthem.shredrik` (D12) | — |
 | Q2 | adb and a phone with USB debugging | A0, and the check of every iteration |
 | Q3 | Which «нет» button stays in «Поговорили?» | B6 |
 | Q4 | When the docs move to Notion (D7). If soon, do not update module cards that will be dropped | every iteration |

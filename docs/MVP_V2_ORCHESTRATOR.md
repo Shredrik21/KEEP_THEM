@@ -38,7 +38,7 @@ No separate Planner or Summarizer threads are needed. If the developer asks for 
 ## 3. Before iteration 0 (once)
 
 1. **Docs in `master`.** `docs/MVP_V2.md` and this file must be there: worktrees branch off `master`. The developer merges.
-2. **Q1 and Q2** of `MVP_V2.md` §10. Q1 is the final `applicationId`. Q2 is adb plus a phone with USB debugging. Without Q2 no iteration passes its phone check, so I0.3 and I0.4 can start, but nothing else can finish.
+2. **Q2** of `MVP_V2.md` §10: adb plus a phone with USB debugging. Without Q2 no iteration passes its phone check, so I0.1, I0.3 and I0.4 can start, but nothing else can finish. Q1 is answered: `applicationId` is `keepthem.shredrik` (D12).
 3. **Defaults DF1–DF5** (`MVP_V2.md` §2). Ask the developer whether they stand. Changes go to the Librarian, who edits §2 before the iteration that depends on them.
 4. **Q4: when the docs move to Notion.** Until the move, executors follow the doc rules of `CLAUDE.md`.
 
