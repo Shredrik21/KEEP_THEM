@@ -1,0 +1,459 @@
+<title>Новый контакт: вариант А</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800&family=Roboto:wght@400;500;700&display=swap">
+<style>
+/* Layout: one live phone on the left, state switcher + spec on the right (stacked on narrow). App tokens from docs/design/tokens.md, dark only */
+:root{
+  --bg:#090C10; --sheet:#0F131A; --field:#151A22; --tile:#0E131A; --key:#2A303A; --kbd:#1A1F27;
+  --border:#2A323D; --border-soft:#1C232D;
+  --text:#FFFFFF; --muted:#9AA5B1; --faint:#6B7684;
+  --hot:#FF8A00; --hot-text:#FFB463; --pink:#FF4FD8; --violet:#7B61FF; --blue:#4FACFE; --danger:#FF6B81;
+  --tg:#279bd8; --vk:#0077FF;
+  --display:"Exo 2","Roboto",system-ui,sans-serif;
+  --body:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 56px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hot-text);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font-family:var(--display);font-style:italic;font-weight:800;font-size:30px;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:64ch}
+.layout{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:36px;align-items:start}
+@media (max-width:760px){.layout{grid-template-columns:1fr}}
+
+/* ---------- phone ---------- */
+.phone{width:100%;max-width:380px;aspect-ratio:9/19;margin:0 auto;border-radius:38px;border:1px solid var(--border);
+  background:var(--bg);position:relative;overflow:hidden;box-shadow:0 30px 80px -40px rgba(255,138,0,.25)}
+.home{position:absolute;inset:0;padding:46px 18px;filter:blur(3px);opacity:.5}
+.home .tabs{display:flex;gap:18px;margin-bottom:22px}.home .tabs i{height:10px;width:56px;border-radius:5px;background:#1c232d}
+.home .hero{height:120px;border-radius:22px;background:radial-gradient(80% 90% at 30% 40%,rgba(255,138,0,.28),transparent 70%),#131922;margin-bottom:14px}
+.home .row{height:64px;border-radius:18px;background:#131922;margin-bottom:10px}
+.dim{position:absolute;inset:0;background:rgba(5,7,10,.74)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:26px 26px 0 0;border-top:1px solid var(--border-soft);
+  display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,0,0,1)}
+.sheet.gone{transform:translateY(105%)}
+.inner{padding:10px 18px 14px;display:flex;flex-direction:column;gap:14px}
+.handle{width:36px;height:4px;border-radius:2px;margin:0 auto;background:linear-gradient(90deg,var(--hot),var(--pink),var(--violet),var(--blue))}
+
+/* identity: ring + name as the headline */
+.who{display:flex;align-items:center;gap:14px;padding-top:4px}
+.ring{position:relative;width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(closest-side,#18120c,transparent)}
+.ring svg{position:absolute;inset:0;overflow:visible}
+.ring .base{stroke:#2A323D;stroke-dasharray:3 5}
+.ring .arc{stroke:var(--hot);stroke-linecap:round;transition:stroke-dashoffset .45s cubic-bezier(.2,0,0,1),filter .3s}
+.ring.on .arc{filter:drop-shadow(0 0 7px rgba(255,138,0,.75))}
+.ring.pulse{animation:pulse .7s ease-out}
+@keyframes pulse{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+.ini{font-family:var(--display);font-style:italic;font-weight:800;font-size:26px;color:var(--faint);transition:color .2s}
+.ring.on .ini{color:var(--text)}
+.namebox{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.name{width:100%;background:transparent;border:0;border-bottom:1.5px solid var(--border);color:var(--text);outline:none;caret-color:var(--hot);
+  font-family:var(--display);font-style:italic;font-weight:800;font-size:26px;padding:2px 0 6px;transition:border-color .2s}
+.name::placeholder{color:#3D4652}
+.name:focus{border-bottom-color:var(--hot)}
+.book{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 0;color:var(--hot-text);font-size:14px;cursor:pointer;align-self:flex-start}
+.dup{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--danger);background:rgba(255,107,129,.08);border-radius:12px;padding:8px 12px}
+.dup button{background:none;border:0;color:var(--hot-text);cursor:pointer;padding:2px 0}
+
+/* reminder sentence */
+.remind{background:var(--field);border-radius:16px;padding:6px 6px 6px 14px;display:flex;flex-direction:column;gap:0;transition:padding .25s}
+.remind .line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.remind .bell{display:flex;align-items:center;gap:10px;color:#C9D2DC;font-size:14.5px;white-space:nowrap}
+.remind .bell svg{color:var(--muted);flex:none}
+.val{display:inline-flex;align-items:center;gap:6px;background:rgba(255,138,0,.10);border:1px solid rgba(255,138,0,.35);color:var(--hot-text);
+  font-weight:500;padding:7px 12px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.val svg{transition:transform .25s}
+.val[aria-expanded="true"] svg{transform:rotate(180deg)}
+.drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.2,0,0,1)}
+.drawer.open{grid-template-rows:1fr}
+.drawer>div{overflow:hidden}
+.seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);background:var(--tile);border-radius:12px;padding:3px;margin:8px 8px 6px 0}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border-radius:10px;background:#1E2530;box-shadow:inset 0 0 0 1px rgba(255,138,0,.55);transition:transform .25s cubic-bezier(.2,0,0,1)}
+.seg button{position:relative;border:0;background:none;color:var(--muted);padding:9px 0;font-size:13.5px;cursor:pointer;border-radius:10px}
+.seg button[aria-pressed="true"]{color:var(--text)}
+.seg button svg{display:block;margin:0 auto}
+.custom{display:flex;flex-direction:column;gap:6px;padding:6px 8px 8px 0}
+.custom .big{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.custom .big output{font-family:var(--display);font-style:italic;font-weight:800;font-size:34px;line-height:1;color:var(--text);font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.custom .big span{color:var(--muted);font-size:14px}
+.ruler{position:relative;height:40px}
+.ruler .ticks{position:absolute;left:11px;right:11px;top:22px;height:12px;
+  background:repeating-linear-gradient(90deg,#3A4350 0 1px,transparent 1px calc(100%/88)),repeating-linear-gradient(90deg,#6B7684 0 1.5px,transparent 1.5px calc(100%/8.8));
+  -webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ruler .fill{position:absolute;left:11px;top:16px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--hot),var(--pink))}
+.ruler input{position:absolute;inset:0;width:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.ruler input::-webkit-slider-runnable-track{height:3px;margin-top:16px;background:#222A35;border-radius:2px}
+.ruler input::-moz-range-track{height:3px;background:#222A35;border-radius:2px}
+.ruler input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9.5px;border-radius:50%;background:#fff;border:3px solid var(--hot);box-shadow:0 0 12px rgba(255,138,0,.7);position:relative;z-index:2}
+.ruler input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--hot);box-shadow:0 0 12px rgba(255,138,0,.7)}
+.ruler .scale{position:absolute;left:11px;right:11px;top:36px;display:flex;justify-content:space-between;font-size:11px;color:var(--faint)}
+.custom .hint{height:14px}
+/* notes */
+.addnote{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--hot-text);font-size:14.5px;cursor:pointer;align-self:flex-start}
+.noteedit{background:var(--field);border:1px solid rgba(255,138,0,.5);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.noteedit textarea{background:none;border:0;outline:none;resize:none;color:var(--text);font:inherit;font-size:15px;min-height:44px;caret-color:var(--hot)}
+.noteedit textarea::placeholder{color:var(--faint)}
+.noteedit .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bellbtn{display:inline-flex;align-items:center;gap:6px;background:var(--tile);border:1px solid var(--border);border-radius:10px;color:var(--muted);padding:6px 10px;font-size:13px;cursor:pointer}
+.bellbtn.on{color:var(--hot-text);border-color:rgba(255,138,0,.45)}
+.noteedit .done{background:none;border:0;color:var(--hot-text);font-weight:500;cursor:pointer;padding:6px 4px}
+.notecard{display:flex;align-items:flex-start;gap:10px;background:var(--field);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;border:1px solid var(--border-soft);width:100%}
+.notecard .tx{flex:1;min-width:0;color:#E6EBF0;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.notecard .when{flex:none;font-size:12.5px;color:var(--hot-text);display:flex;align-items:center;gap:4px;padding-top:2px}
+
+/* channels */
+.chs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.ch.more{border-style:dashed}
+.picker{display:flex;flex-direction:column;gap:2px;background:var(--field);border:1px solid var(--border);border-radius:14px;padding:4px;margin-top:2px}
+.picker button{display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:10px;padding:10px 12px;color:var(--text);cursor:pointer;text-align:left;font-size:15px}
+.picker button svg{color:var(--c)}
+.picker .cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 12px 2px}
+.ch{height:62px;border-radius:14px;background:var(--tile);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:var(--muted);font-size:12.5px;cursor:pointer;position:relative;transition:border-color .2s,box-shadow .2s,color .2s}
+.ch svg{color:#C9D2DC}
+.ch.filled{border-color:var(--c);color:var(--text);box-shadow:0 0 16px -6px var(--c)}
+.ch.filled svg{color:var(--c)}
+.ch.filled::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.ch.active{border-color:var(--c)}
+.handlebox{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s cubic-bezier(.2,0,0,1)}
+.handlebox.open{grid-template-rows:1fr}
+.handlebox>div{overflow:hidden}
+.hfield{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--c,var(--border));border-radius:14px;padding:4px 6px 4px 14px;margin-top:2px}
+.hfield input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font-size:15.5px;padding:10px 0;caret-color:var(--hot)}
+.hfield input::placeholder{color:var(--faint)}
+.hfield .ok{border:0;background:none;color:var(--hot-text);font-weight:500;padding:8px 10px;cursor:pointer}
+
+/* save */
+.save{height:54px;border-radius:27px;border:1.5px solid transparent;color:var(--text);font-weight:500;font-size:16px;cursor:pointer;
+  background:linear-gradient(var(--sheet),var(--sheet)) padding-box,linear-gradient(90deg,var(--hot),var(--pink)) border-box;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s,box-shadow .3s}
+.save .ck{color:var(--hot);font-size:17px}
+.save:disabled{opacity:.35;cursor:default}
+.save:not(:disabled){box-shadow:0 0 22px -8px rgba(255,79,216,.55)}
+
+/* keyboard */
+.kbd{background:var(--kbd);border-top:1px solid var(--border-soft);padding:8px 4px 12px;display:flex;flex-direction:column;gap:6px}
+.kbd .r{display:flex;gap:4px;justify-content:center}
+.kbd span{height:34px;flex:1;max-width:30px;border-radius:5px;background:var(--key);display:grid;place-items:center;font-size:13px;color:#C9D2DC}
+.kbd .r.last span{max-width:none}
+.kbd .sp{flex:5!important}
+.kbd .go{background:var(--hot)!important;color:#1a0e00!important;font-weight:700}
+.kbd.hide{display:none}
+
+/* toast (after save, on Главная) */
+.toast{position:absolute;left:16px;right:16px;bottom:28px;background:#1E2530;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:14px;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast b{font-weight:500}
+.toast button{background:none;border:0;color:var(--hot-text);cursor:pointer}
+
+/* ---------- right column ---------- */
+.side{display:flex;flex-direction:column;gap:26px;min-width:0}
+.states{display:flex;flex-wrap:wrap;gap:8px}
+.states button{background:var(--field);border:1px solid var(--border);border-radius:12px;padding:8px 14px;cursor:pointer;color:#C9D2DC;font-size:14px}
+.states button[aria-pressed="true"]{border-color:rgba(255,138,0,.6);color:var(--text)}
+h2{font-family:var(--display);font-style:italic;font-weight:700;font-size:21px;margin:0 0 10px}
+.list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:22px 1fr;gap:10px;color:#C9D2DC;font-size:14.5px}
+.list li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hot);margin-top:7px;justify-self:center}
+.list li.fn::before{background:var(--pink)}
+.list b{color:var(--text);font-weight:500}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;border-radius:50%}
+.tbl{overflow-x:auto;border:1px solid var(--border-soft);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:420px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border-soft);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+td.old{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,107,129,.6)}
+.note{color:var(--muted);font-size:14px;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Новый контакт</h1>
+  <p>Вариант А, доработанный. Макет живой: напиши имя, открой срок напоминания, нажми способ связи или «Из телефонной книги». Справа кнопки, которые сразу показывают каждое состояние.</p>
+</header>
+
+<div class="layout">
+  <!-- phone -->
+  <div class="phone" id="phone">
+    <div class="home"><div class="tabs"><i></i><i></i><i></i></div><div class="hero"></div><div class="row"></div><div class="row"></div><div class="row"></div></div>
+    <div class="dim" id="dim"></div>
+    <div class="toast" id="toast"><span><b id="t-name">Аня</b> в контактах</span><button id="t-open">Открыть</button></div>
+
+    <div class="sheet" id="sheet">
+      <div class="inner">
+        <div class="handle"></div>
+
+        <div class="who">
+          <div class="ring" id="ring">
+            <svg viewBox="0 0 64 64"><circle class="base" cx="32" cy="32" r="29" fill="none" stroke-width="1.5"/>
+              <circle class="arc" id="arc" cx="32" cy="32" r="29" fill="none" stroke-width="3" transform="rotate(-90 32 32)"/></svg>
+            <span class="ini" id="ini">?</span>
+          </div>
+          <div class="namebox">
+            <span class="eyebrow">Новый контакт</span>
+            <input class="name" id="name" placeholder="Имя" autocomplete="off" enterkeyhint="done" aria-label="Имя">
+          </div>
+        </div>
+
+        <div class="dup" id="dup" hidden><span><span id="dup-name">Ван</span> уже есть в контактах</span><button>Открыть</button></div>
+        <button class="book" id="book"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/></svg>Из телефонной книги</button>
+
+        <div class="remind">
+          <div class="line">
+            <span class="bell">Напомнить, если не общались</span>
+            <button class="val" id="val" aria-expanded="false" aria-controls="drawer"><span id="val-t">2 недели</span><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="drawer" id="drawer"><div>
+            <div class="seg" id="seg" role="group" aria-label="Срок">
+              <span class="thumb" id="thumb"></span>
+              <button data-d="7" aria-pressed="false">Неделя</button>
+              <button data-d="14" aria-pressed="true">2 Недели</button>
+              <button data-d="30" aria-pressed="false">Месяц</button>
+              <button data-d="custom" aria-pressed="false" aria-label="Свой срок"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg></button>
+            </div>
+            <div class="custom" id="custom" hidden>
+              <div class="big"><output id="c-out">10</output><span id="c-unit">дней без связи</span></div>
+              <div class="ruler"><div class="ticks"></div><div class="fill" id="c-fill"></div><input type="range" id="c-range" min="2" max="90" value="10" aria-label="Дней без связи"><div class="scale"><span>2</span><span>30</span><span>60</span><span>90</span></div></div>
+              <div class="hint"></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="chs" id="chs">
+            <button class="ch" data-k="phone" style="--c:#FF8A00"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>Телефон</button>
+            <button class="ch" data-k="tg" style="--c:#279bd8"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg>Telegram</button>
+            <button class="ch" data-k="vk" style="--c:#0077FF" hidden><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c1 6 4 10 9 10V12c2 0 3 2 4 5h4c-1-3-3-5-4-6 1-1 3-3 3-4h-4c-1 2-2 3-3 4V7H9v6c-2-1-3-4-3-6z"/></svg>ВКонтакте</button>
+            <button class="ch more" id="more" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>Другое</button>
+          </div>
+          <div class="handlebox" id="obox"><div>
+            <div class="picker"><span class="cap">Ещё способы связи</span>
+              <button id="pick-vk" style="--c:#0077FF"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c1 6 4 10 9 10V12c2 0 3 2 4 5h4c-1-3-3-5-4-6 1-1 3-3 3-4h-4c-1 2-2 3-3 4V7H9v6c-2-1-3-4-3-6z"/></svg>ВКонтакте</button>
+            </div>
+          </div></div>
+          <div class="handlebox" id="hbox"><div>
+            <label class="hfield" id="hfield"><input id="hinput" aria-label="Номер или ник"><button class="ok" id="hok" type="button">Готово</button></label>
+          </div></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px" id="notes">
+          <div id="notelist" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div class="noteedit" id="noteedit" hidden>
+            <textarea id="notetext" rows="2" placeholder="Текст заметки" aria-label="Заметка"></textarea>
+            <div class="bar"><button class="bellbtn" id="notebell" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><span id="notebell-t">Напомнить</span></button><button class="done" id="notedone" type="button">Готово</button></div>
+          </div>
+          <button class="addnote" id="addnote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9.5 12h6M12.5 9v6"/></svg>Заметка</button>
+        </div>
+
+        <button class="save" id="save" disabled><span class="ck">✓</span><span id="save-t">Добавить</span></button>
+      </div>
+
+      <div class="kbd" id="kbd" aria-hidden="true">
+        <div class="r"><span>й</span><span>ц</span><span>у</span><span>к</span><span>е</span><span>н</span><span>г</span><span>ш</span><span>щ</span><span>з</span><span>х</span></div>
+        <div class="r"><span>ф</span><span>ы</span><span>в</span><span>а</span><span>п</span><span>р</span><span>о</span><span>л</span><span>д</span><span>ж</span><span>э</span></div>
+        <div class="r"><span>⇧</span><span>я</span><span>ч</span><span>с</span><span>м</span><span>и</span><span>т</span><span>ь</span><span>б</span><span>ю</span><span>⌫</span></div>
+        <div class="r last"><span>?123</span><span>,</span><span class="sp">русский</span><span>.</span><span class="go">✓</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- side -->
+  <div class="side">
+    <div>
+      <h2>Состояния</h2>
+      <div class="states" id="states">
+        <button data-s="empty" aria-pressed="true">Открыли</button>
+        <button data-s="typed" aria-pressed="false">Ввели имя</button>
+        <button data-s="term" aria-pressed="false">Выбор срока</button>
+        <button data-s="own" aria-pressed="false">Свой срок</button>
+        <button data-s="channel" aria-pressed="false">Ввод Telegram</button>
+        <button data-s="other" aria-pressed="false">Другое</button>
+        <button data-s="note" aria-pressed="false">Заметки</button>
+        <button data-s="dup" aria-pressed="false">Такой уже есть</button>
+        <button data-s="saved" aria-pressed="false">Добавили</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>Что доработано</h2>
+      <div class="legend"><span><i style="background:var(--hot)"></i>вид</span><span><i style="background:var(--pink)"></i>функции</span></div>
+      <ul class="list" style="margin-top:12px">
+        <li><span><b>Имя стало заголовком.</b> Пишется крупно рядом с кольцом, над ним маленькая подпись «Новый контакт». Отдельного поля в рамке и заголовка шторки больше нет: на один ряд меньше.</span></li>
+        <li><span><b>Кольцо откликается.</b> Пустое — тонкий пунктир и «?». С первой буквой кольцо замыкается оранжевым, внутри инициал. После «Добавить» кольцо коротко вспыхивает.</span></li>
+        <li><span><b>Срок напоминания читается фразой</b> «Напомнить, если не общались · 2 недели». Значение выделено как кнопка. Варианты выезжают внутри той же плашки, подсветка переезжает между ними. Четвёртая кнопка — иконка таймера: крупное число и линейка от 2 до 90 дней, тянешь пальцем, без клавиатуры.</span></li>
+        <li><span><b>Способы связи — Телефон, Telegram и «Другое»</b>, плитки как на карточке человека. «Другое» раскрывает список, где есть ВКонтакте; выбранный способ встаёт на место «Другого».</span></li>
+        <li><span><b>Свой срок начинается с лимита из Настроек</b> (сейчас 14 дней), а не с случайного числа.</span></li>
+        <li><span> Заполненная светится цветом канала и получает точку.</span></li>
+        <li><span><b>Кнопка «Добавить»</b> гаснет, пока нет имени, и светится, когда оно есть.</span></li>
+        <li class="fn"><span><b>Из телефонной книги.</b> Выбрал человека — подставились имя и номер. Обычно это и есть «добавить за секунду».</span></li>
+        <li class="fn"><span><b>Номер или ник вводятся прямо тут.</b> Нажал на плитку — под ней раскрылось поле с нужной подсказкой, отдельная шторка не открывается.</span></li>
+        <li class="fn"><span><b>Заметки прямо в форме.</b> «Заметка» раскрывает поле в той же шторке, рядом кнопка «Напомнить» (в приложении откроет выбор даты). Готовая заметка становится карточкой в две строки, нажал — снова правка; пустая удаляется. Заметок можно несколько.</span></li>
+        <li class="fn"><span><b>Галочка на клавиатуре = «Добавить».</b> Набрал имя, нажал галочку, готово.</span></li>
+        <li class="fn"><span><b>Повторы ловятся.</b> Если такое имя уже есть, под полем строка «Ван уже есть в контактах · Открыть». Добавить всё равно можно.</span></li>
+        <li class="fn"><span><b>После добавления</b> шторка уходит вниз, на Главной плашка «Аня в контактах · Открыть» ведёт на карточку. Заметки и встречи добавляются там.</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>Тексты</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Было</th><th>Стало</th></tr></thead>
+        <tbody>
+          <tr><td class="old">Кто это? · Имя или как ты зовёшь</td><td>Имя</td></tr>
+          <tr><td class="old">Хочу общаться · 5 чипов</td><td>Напомнить, если не общались · 2 недели</td></tr>
+          <tr><td class="old">Свой ритм</td><td>иконка таймера → «21 день без связи» и линейка</td></tr>
+          <tr><td class="old">Напомню через 14 дней тишины</td><td>убрано</td></tr>
+          <tr><td class="old">Последний разговор · 4 чипа</td><td>убрано, отсчёт с сегодня</td></tr>
+          <tr><td class="old">+ Добавить заметку</td><td>Заметка · Напомнить · Готово</td></tr>
+          <tr><td class="old">Сохранить</td><td>Добавить</td></tr>
+          <tr><td>—</td><td>Из телефонной книги · Ван уже есть в контактах · Аня в контактах</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note" style="margin-top:10px">Значение по умолчанию берётся из Настроек («Лимит по умолчанию · 14 дней без связи»), поэтому в линейке та же фраза «дней без связи».</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const name = $("name"), ini = $("ini"), ring = $("ring"), arc = $("arc"), save = $("save"), dup = $("dup");
+  const C = 2 * Math.PI * 29; arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C;
+  const EXIST = ["ван"];
+  function syncName(){
+    const v = name.value.trim();
+    ini.textContent = v ? v[0].toUpperCase() : "?";
+    ring.classList.toggle("on", !!v);
+    arc.style.strokeDashoffset = v ? 0 : C;
+    save.disabled = !v;
+    const isDup = EXIST.includes(v.toLowerCase());
+    dup.hidden = !isDup; $("dup-name").textContent = v;
+    $("book").hidden = !!v;
+  }
+  name.addEventListener("input", syncName);
+  name.addEventListener("keydown", e => { if (e.key === "Enter" && !save.disabled) doSave(); });
+
+  // term
+  const val = $("val"), drawer = $("drawer"), thumb = $("thumb"), custom = $("custom"), out = $("c-out"), valT = $("val-t");
+  const plural = n => { const a = n % 10, b = n % 100; if (a === 1 && b !== 11) return "день"; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "дня"; return "дней"; };
+  const words = {7:"неделю", 14:"2 недели", 30:"месяц"};
+  let customDays = 10;
+  function openTerm(open){ drawer.classList.toggle("open", open); val.setAttribute("aria-expanded", String(open)); }
+  val.addEventListener("click", () => openTerm(!drawer.classList.contains("open")));
+  const segBtns = [...document.querySelectorAll("#seg button")];
+  function pick(btn, close){
+    const i = segBtns.indexOf(btn);
+    segBtns.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    thumb.style.transform = "translateX(" + (i * 100) + "%)";
+    if (btn.dataset.d === "custom") { custom.hidden = false; valT.textContent = customDays + " " + plural(customDays); }
+    else { custom.hidden = true; valT.textContent = words[btn.dataset.d]; if (close) setTimeout(() => openTerm(false), 220); }
+  }
+  segBtns.forEach(b => b.addEventListener("click", () => pick(b, true)));
+  const range = $("c-range"), fill = $("c-fill"), unit = $("c-unit");
+  function setCustom(n){
+    customDays = n; range.value = n; out.textContent = n; unit.textContent = plural(n) + " без связи";
+    fill.style.width = "calc((100% - 22px) * " + ((n - 2) / 88) + ")";
+    if (!custom.hidden) valT.textContent = n + " " + plural(n);
+  }
+  range.addEventListener("input", () => setCustom(parseInt(range.value, 10)));
+  setCustom(14);
+
+  // notes
+  const notes = []; let editing = -1; let bellOn = false;
+  const ne = $("noteedit"), nt = $("notetext"), nb = $("notebell"), nbt = $("notebell-t"), nl = $("notelist"), an = $("addnote");
+  const BELL_DATE = "15 ноября";
+  function paintBell(){ nb.classList.toggle("on", bellOn); nbt.textContent = bellOn ? BELL_DATE + ", 10:00" : "Напомнить"; }
+  function renderNotes(){
+    nl.innerHTML = "";
+    notes.forEach((n, i) => {
+      const b = document.createElement("button"); b.className = "notecard"; b.type = "button";
+      const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = n.text; b.appendChild(tx);
+      if (n.bell) { const w = document.createElement("span"); w.className = "when"; w.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>' + BELL_DATE; b.appendChild(w); }
+      b.addEventListener("click", () => openNote(i)); b.hidden = i === editing; nl.appendChild(b);
+    });
+    an.hidden = !ne.hidden;
+  }
+  function openNote(i){ editing = i; const n = notes[i] || {text:"", bell:false}; nt.value = n.text; bellOn = n.bell; paintBell(); ne.hidden = false; renderNotes(); setTimeout(() => nt.focus({preventScroll:true}), 50); }
+  function closeNote(){ const t = nt.value.trim(); if (t) { const n = {text:t, bell:bellOn}; if (editing >= 0 && editing < notes.length) notes[editing] = n; else notes.push(n); } else if (editing >= 0 && editing < notes.length) notes.splice(editing, 1); editing = -1; ne.hidden = true; renderNotes(); }
+  an.addEventListener("click", () => openNote(notes.length));
+  nb.addEventListener("click", () => { bellOn = !bellOn; paintBell(); });
+  $("notedone").addEventListener("click", closeNote);
+  pick(segBtns[1], false);
+
+  // channels
+  const hbox = $("hbox"), hinput = $("hinput"), hfield = $("hfield");
+  const ph = { phone:"+7 900 000-00-00", tg:"@ник или ссылка", vk:"ссылка на страницу" };
+  const handles = {}; let cur = null;
+  const chBtns = [...document.querySelectorAll(".ch:not(.more)")];
+  const more = $("more"), obox = $("obox"), vkTile = chBtns.find(b => b.dataset.k === "vk");
+  function openMore(open){ obox.classList.toggle("open", open); more.setAttribute("aria-expanded", String(open)); more.classList.toggle("active", open); if (open && cur) closeCh(); }
+  more.addEventListener("click", () => openMore(!obox.classList.contains("open")));
+  $("pick-vk").addEventListener("click", () => { openMore(false); vkTile.hidden = false; more.hidden = true; openCh("vk"); });
+  function paint(){ chBtns.forEach(b => { b.classList.toggle("filled", !!handles[b.dataset.k]); b.classList.toggle("active", b.dataset.k === cur); }); }
+  function openCh(k){
+    if (cur === k) { closeCh(); return; }
+    if (obox.classList.contains("open")) openMore(false);
+    cur = k; const b = chBtns.find(x => x.dataset.k === k);
+    hfield.style.setProperty("--c", getComputedStyle(b).getPropertyValue("--c"));
+    hinput.placeholder = ph[k]; hinput.value = handles[k] || "";
+    hinput.setAttribute("inputmode", k === "phone" ? "tel" : "text");
+    hbox.classList.add("open"); paint(); setTimeout(() => hinput.focus({preventScroll:true}), 120);
+  }
+  function closeCh(){ if (cur) handles[cur] = hinput.value.trim(); cur = null; hbox.classList.remove("open"); paint(); }
+  chBtns.forEach(b => b.addEventListener("click", () => openCh(b.dataset.k)));
+  $("hok").addEventListener("click", closeCh);
+  hinput.addEventListener("keydown", e => { if (e.key === "Enter") closeCh(); });
+
+  // phone book
+  $("book").addEventListener("click", () => { name.value = "Аня Соколова"; handles.phone = "+7 912 345-67-89"; syncName(); paint(); });
+
+  // save
+  const sheet = $("sheet"), dim = $("dim"), toast = $("toast");
+  function doSave(){
+    if (save.disabled) return;
+    ring.classList.remove("pulse"); void ring.offsetWidth; ring.classList.add("pulse");
+    $("save-t").textContent = "Добавлено";
+    $("t-name").textContent = name.value.trim().split(" ")[0];
+    setTimeout(() => { sheet.classList.add("gone"); dim.style.transition = "opacity .35s"; dim.style.opacity = "0"; }, 450);
+    setTimeout(() => toast.classList.add("show"), 800);
+  }
+  save.addEventListener("click", doSave);
+  $("t-open").addEventListener("click", () => setState("empty"));
+
+  // states
+  function reset(){
+    name.value = ""; Object.keys(handles).forEach(k => delete handles[k]); cur = null; hbox.classList.remove("open");
+    openMore(false); vkTile.hidden = true; more.hidden = false;
+    openTerm(false); custom.hidden = true; setCustom(14); pick(segBtns[1], false);
+    notes.length = 0; editing = -1; ne.hidden = true; renderNotes();
+    sheet.classList.remove("gone"); dim.style.opacity = "1"; toast.classList.remove("show"); $("save-t").textContent = "Добавить";
+    syncName(); paint();
+  }
+  function setState(s){
+    document.querySelectorAll("#states button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+    reset();
+    if (s === "empty") return;
+    if (s === "dup") { name.value = "Ван"; syncName(); return; }
+    name.value = "Аня"; syncName();
+    if (s === "term") openTerm(true);
+    if (s === "own") { openTerm(true); pick(segBtns[3], false); }
+    if (s === "other") openMore(true);
+    if (s === "note") { notes.push({text:"ДР 12 ноября, любит черничный чизкейк", bell:true}); renderNotes(); openNote(1); nt.value = "Переезжает в Казань в декабре"; }
+    if (s === "channel") { handles.phone = "+7 912 345-67-89"; paint(); openCh("tg"); hinput.value = "@anya_s"; }
+    if (s === "saved") { handles.tg = "@anya_s"; paint(); doSave(); }
+  }
+  document.querySelectorAll("#states button").forEach(b => b.addEventListener("click", () => setState(b.dataset.s)));
+  syncName();
+})();
+</script>
