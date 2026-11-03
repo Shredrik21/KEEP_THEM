@@ -1,19 +1,18 @@
 package com.example.keepthem.usecase.contact;
 
+import android.util.Log;
+
 import com.example.keepthem.backend.channel.domain.ChannelType;
 import com.example.keepthem.backend.channel.domain.ContactChannel;
+import com.example.keepthem.backend.contact.domain.Contact;
+import com.example.keepthem.backend.interaction.domain.Interaction;
 import com.example.keepthem.backend.note.domain.Note;
+import com.example.keepthem.backend.repository.ContactRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
-import android.util.Log;
-
-import com.example.keepthem.backend.contact.domain.Contact;
-import com.example.keepthem.backend.interaction.domain.Interaction;
-import com.example.keepthem.backend.repository.ContactRepository;
-
+import java.util.UUID;
 import java.util.function.LongSupplier;
 
 /**
@@ -24,6 +23,11 @@ public class CreateContactUseCase {
 
     public interface Listener {
         void onCreated();
+
+        /** Same, with the new contact's id (the add sheet opens its card); calls onCreated(). */
+        default void onCreated(UUID contactId) {
+            onCreated();
+        }
 
         void onFailed(String error);
     }
@@ -147,7 +151,7 @@ public class CreateContactUseCase {
                     new ContactRepository.CallbackWrite() {
                         @Override
                         public void onSuccess() {
-                            listener.onCreated();
+                            listener.onCreated(contact.getId());
                         }
 
                         @Override
@@ -182,7 +186,7 @@ public class CreateContactUseCase {
         List<ContactChannel> channels = channelsOf(contact, handles);
         List<Note> notes = notesOf(contact, noteTitles);
         if (extrasWriter == null || (channels.isEmpty() && notes.isEmpty())) {
-            listener.onCreated();
+            listener.onCreated(contact.getId());
             return;
         }
         extrasWriter.write(
@@ -191,7 +195,7 @@ public class CreateContactUseCase {
                 new ContactRepository.CallbackWrite() {
                     @Override
                     public void onSuccess() {
-                        listener.onCreated();
+                        listener.onCreated(contact.getId());
                     }
 
                     @Override
@@ -203,12 +207,14 @@ public class CreateContactUseCase {
     }
 
     /** Blank handles are skipped, long ones cut. */
-    private static List<ContactChannel> channelsOf(Contact contact, Map<ChannelType, String> handles) {
+    private static List<ContactChannel> channelsOf(
+            Contact contact, Map<ChannelType, String> handles) {
         List<ContactChannel> channels = new ArrayList<>();
         for (Map.Entry<ChannelType, String> entry : handles.entrySet()) {
             String handle = entry.getValue() == null ? "" : entry.getValue().trim();
             if (handle.isEmpty()) continue;
-            if (handle.length() > HANDLE_MAX_LENGTH) handle = handle.substring(0, HANDLE_MAX_LENGTH);
+            if (handle.length() > HANDLE_MAX_LENGTH)
+                handle = handle.substring(0, HANDLE_MAX_LENGTH);
             channels.add(ContactChannel.create(contact.getId(), entry.getKey(), handle));
         }
         return channels;
@@ -221,7 +227,10 @@ public class CreateContactUseCase {
             if (title != null && !title.isBlank()) {
                 notes.add(
                         Note.create(
-                                contact.getId(), title.trim(), null, Math.max(0L, draft.reminderAt())));
+                                contact.getId(),
+                                title.trim(),
+                                null,
+                                Math.max(0L, draft.reminderAt())));
             }
         }
         return notes;

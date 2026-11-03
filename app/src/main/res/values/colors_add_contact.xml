@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Add sheet v6 (mockup docs/design/mockups/add-contact-v6.html): shades with no token yet. -->
+<resources>
+    <!-- Hint of the big name field: dimmer than secondary_text, it is a placeholder. -->
+    <color name="name_hint">#3D4652</color>
+    <!-- Selected cell of the term segment. -->
+    <color name="segment_thumb">#1E2530</color>
+    <!-- hot_orange at 10, 35, 50 and 55 percent; danger_text at 8 percent. -->
+    <color name="hot_orange_10">#1AFF8A00</color>
+    <color name="hot_orange_35">#59FF8A00</color>
+    <color name="hot_orange_50">#80FF8A00</color>
+    <color name="hot_orange_55">#8CFF8A00</color>
+    <color name="danger_8">#14FF6B81</color>
+</resources>

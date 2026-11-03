@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- More channels list: surface_field, border_strong, radius 14dp. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/surface_field" />
+    <stroke android:width="1dp" android:color="@color/border_strong" />
+    <corners android:radius="14dp" />
+</shape>

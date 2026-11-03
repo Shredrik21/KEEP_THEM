@@ -20,8 +20,8 @@ import androidx.fragment.app.FragmentManager;
 import com.example.keepthem.R;
 import com.example.keepthem.backend.contact.domain.ConnectionStatus;
 import com.example.keepthem.backend.note.domain.Note;
-import com.example.keepthem.frontend.helpers.StatusTheme;
 import com.example.keepthem.frontend.helpers.Sheets;
+import com.example.keepthem.frontend.helpers.StatusTheme;
 import com.example.keepthem.reminders.ReminderScheduler;
 import com.example.keepthem.reminders.ReminderSettings;
 import com.example.keepthem.usecase.note.SaveNoteUseCase;
@@ -221,7 +221,7 @@ public final class NoteSheet {
      * Day, then hours and minutes: the time starts at the current reminder's time, else at the
      * daily reminder time from Settings.
      */
-    private static void pickDateAndTime(
+    public static void pickDateAndTime(
             Context context, FragmentManager fragments, long current, LongListener listener) {
         int startMinutes =
                 current > 0
@@ -252,7 +252,8 @@ public final class NoteSheet {
                 });
     }
 
-    private interface LongListener {
+    /** A reminder time was picked. */
+    public interface LongListener {
         void onPicked(long at);
     }
 

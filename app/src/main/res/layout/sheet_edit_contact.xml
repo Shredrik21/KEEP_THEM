@@ -46,14 +46,6 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:text="@string/limit_prefix"
-            android:textColor="@color/primary_text"
-            android:textSize="16sp" />
-
         <EditText
             android:id="@+id/edit_days"
             style="@style/SheetField"
